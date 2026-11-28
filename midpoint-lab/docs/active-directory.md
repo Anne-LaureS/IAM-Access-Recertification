@@ -207,7 +207,12 @@ Le recalcul est une tâche midPoint, lancée par le script sur les 121 utilisate
 ![Tâche de recalcul terminée](../captures/64-sod-tache-recalcul.png)
 
 Le script est rejouable (une règle déjà présente n'est pas dupliquée) et écrit les violations relevées par
-midPoint dans [`SoD_Violations_midPoint.csv`](../SoD_Violations_midPoint.csv) :
+midPoint dans [`SoD_Violations_midPoint.csv`](../SoD_Violations_midPoint.csv). Exécution réelle après
+l'ajout des 3 règles « À valider » (saisie du mot de passe retirée de la capture) :
+
+![Exécution de Set-MidpointSoDPolicies.ps1](../captures/68-sod-script-execute.png)
+
+Comparaison avec le script PowerShell :
 
 | | Violations |
 |---|---|
