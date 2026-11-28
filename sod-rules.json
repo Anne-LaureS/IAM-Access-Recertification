@@ -106,5 +106,32 @@
     "Level": "Élevé",
     "Status": "Validée",
     "Comment": "Engager une commande et approuver son règlement comptable concentre toute la chaîne d'achat."
+  },
+  {
+    "RuleName": "KYC — Analyste + Validateur",
+    "Access1": "KYC-LCBFT:KYC-Analyste",
+    "Access2": "KYC-LCBFT:KYC-Validateur",
+    "Archetype": "A1",
+    "Level": "Critique",
+    "Status": "À valider",
+    "Comment": "Proposée par Find-CandidateSoDRules.ps1 : instruire une alerte ou un dossier KYC puis valider soi-même l'identité et le risque client. À confirmer par le propriétaire de KYC-LCBFT."
+  },
+  {
+    "RuleName": "Risques — Admin + Analyste",
+    "Access1": "Risques:Risques-Admin",
+    "Access2": "Risques:Risques-Analyste",
+    "Archetype": "A4",
+    "Level": "Élevé",
+    "Status": "À valider",
+    "Comment": "Proposée par Find-CandidateSoDRules.ps1 : paramétrer l'outil de risques et produire les indicateurs et limites qu'il contrôle. À confirmer par le propriétaire de Risques."
+  },
+  {
+    "RuleName": "SecOps — Admin Sécurité + Analyste",
+    "Access1": "SecOps:Security-Admin",
+    "Access2": "SecOps:SecOps-Analyste",
+    "Archetype": "A4",
+    "Level": "Élevé",
+    "Status": "À valider",
+    "Comment": "Proposée par Find-CandidateSoDRules.ps1 : configurer les outils de sécurité et qualifier les alertes qu'ils produisent. À confirmer par le propriétaire de SecOps."
   }
 ]
