@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Propose des règles SoD candidates en confrontant les rôles réels d'une application à des
     archétypes de conflits (Créer vs Approuver, Payer vs Approuver, Administrer vs Contrôler…).

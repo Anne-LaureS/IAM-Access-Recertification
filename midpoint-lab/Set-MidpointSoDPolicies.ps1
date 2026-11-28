@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Traduit sod-rules.json en règles d'exclusion natives de midPoint, recalcule les
     utilisateurs, puis liste les violations que midPoint détecte lui-même.
