@@ -1,0 +1,56 @@
+[
+  {
+    "RuleName": "CoreBanking — Administrer vs Exécuter une opération métier",
+    "Access1": "CoreBanking:CoreBanking-Admin",
+    "Access2": "CoreBanking:CoreBanking-Operateur",
+    "Archetype": "N2",
+    "Level": "Élevé",
+    "Status": "Candidate",
+    "Comment": "Celui qui paramètre l'application ne doit pas aussi y exécuter les opérations sensibles."
+  },
+  {
+    "RuleName": "KYC-LCBFT — Administrer vs Auditer / Contrôler",
+    "Access1": "KYC-LCBFT:KYC-Admin",
+    "Access2": "KYC-LCBFT:KYC-Analyste",
+    "Archetype": "A4",
+    "Level": "Élevé",
+    "Status": "Candidate",
+    "Comment": "L'administrateur d'un périmètre ne doit pas contrôler les traces ou les alertes de ses propres actions."
+  },
+  {
+    "RuleName": "Monetique — Administrer vs Exécuter une opération métier",
+    "Access1": "Monetique:Monetique-Admin",
+    "Access2": "Monetique:Monetique-Legacy-Operateur",
+    "Archetype": "N2",
+    "Level": "Élevé",
+    "Status": "Candidate",
+    "Comment": "Celui qui paramètre l'application ne doit pas aussi y exécuter les opérations sensibles."
+  },
+  {
+    "RuleName": "Monetique — Administrer vs Exécuter une opération métier",
+    "Access1": "Monetique:Monetique-Admin",
+    "Access2": "Monetique:Monetique-Operateur",
+    "Archetype": "N2",
+    "Level": "Élevé",
+    "Status": "Candidate",
+    "Comment": "Celui qui paramètre l'application ne doit pas aussi y exécuter les opérations sensibles."
+  },
+  {
+    "RuleName": "Paiements-SEPA — Administrer vs Exécuter une opération métier",
+    "Access1": "Paiements-SEPA:Paiements-Admin",
+    "Access2": "Paiements-SEPA:Paiements-Initiateur",
+    "Archetype": "N2",
+    "Level": "Élevé",
+    "Status": "Candidate",
+    "Comment": "Celui qui paramètre l'application ne doit pas aussi y exécuter les opérations sensibles."
+  },
+  {
+    "RuleName": "Tresorerie-Marches — Administrer vs Exécuter une opération métier",
+    "Access1": "Tresorerie-Marches:Tresorerie-Admin",
+    "Access2": "Tresorerie-Marches:Tresorerie-FrontOffice",
+    "Archetype": "N2",
+    "Level": "Élevé",
+    "Status": "Candidate",
+    "Comment": "Celui qui paramètre l'application ne doit pas aussi y exécuter les opérations sensibles."
+  }
+]

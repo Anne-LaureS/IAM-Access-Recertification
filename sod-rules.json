@@ -3,72 +3,135 @@
     "RuleName": "Comptabilité — Admin Comptabilite + accès ERP",
     "Access1": "Comptabilite:Comptabilite-Admin",
     "Access2": "ERP:ERP-Utilisateur",
+    "Archetype": "N2",
+    "Level": "Élevé",
+    "Status": "Validée",
     "Comment": "L'administrateur des comptes ne devrait pas aussi pouvoir opérer dans l'ERP (création de commandes/fournisseurs qu'il contrôlerait ensuite côté comptabilité)."
   },
   {
     "RuleName": "ERP — Admin ERP + accès Comptabilite",
     "Access1": "ERP:ERP-Admin",
     "Access2": "Comptabilite:Comptabilite-Standard",
+    "Archetype": "N2",
+    "Level": "Élevé",
+    "Status": "Validée",
     "Comment": "L'administrateur ERP a déjà un contrôle large sur les flux ; cumuler un accès comptable opérationnel concentre trop de pouvoir sur la même chaîne financière."
   },
   {
     "RuleName": "Admin cross-métier — CRM + SIRH",
     "Access1": "CRM:CRM-Admin",
     "Access2": "SIRH:SIRH-Admin",
+    "Archetype": "N2",
+    "Level": "Élevé",
+    "Status": "Validée",
     "Comment": "Cumuler l'administration des données clients (CRM) et des données RH (SIRH) concentre deux domaines sensibles sans lien fonctionnel chez la même personne."
   },
   {
     "RuleName": "Paiements — Initiateur + Validateur (4 yeux)",
     "Access1": "Paiements-SEPA:Paiements-Initiateur",
     "Access2": "Paiements-SEPA:Paiements-Validateur",
+    "Archetype": "A6",
+    "Level": "Critique",
+    "Status": "Validée",
     "Comment": "Une même personne ne doit pas pouvoir saisir puis valider un ordre de virement : principe des 4 yeux."
   },
   {
     "RuleName": "Crédit — Analyste + Décisionnaire",
     "Access1": "Credit:Credit-Analyste",
     "Access2": "Credit:Credit-Decisionnaire",
+    "Archetype": "A1",
+    "Level": "Critique",
+    "Status": "Validée",
     "Comment": "Instruire un dossier et décider de son octroi doit rester séparé pour éviter l'auto-validation d'un crédit."
   },
   {
     "RuleName": "Trésorerie — Front-office + Back-office",
     "Access1": "Tresorerie-Marches:Tresorerie-FrontOffice",
     "Access2": "Tresorerie-Marches:Tresorerie-BackOffice",
+    "Archetype": "N3",
+    "Level": "Critique",
+    "Status": "Validée",
     "Comment": "Négocier une opération et la confirmer/la régler doit être séparé (risque de fraude interne sur les marchés)."
   },
   {
     "RuleName": "Admin Coeur bancaire + Validateur Paiements",
     "Access1": "CoreBanking:CoreBanking-Admin",
     "Access2": "Paiements-SEPA:Paiements-Validateur",
+    "Archetype": "N2",
+    "Level": "Critique",
+    "Status": "Validée",
     "Comment": "Un administrateur du coeur bancaire pouvant aussi valider des paiements peut créer un compte puis y faire transiter des fonds."
   },
   {
     "RuleName": "Opérateur Coeur bancaire + Validateur KYC",
     "Access1": "CoreBanking:CoreBanking-Operateur",
     "Access2": "KYC-LCBFT:KYC-Validateur",
+    "Archetype": "A1",
+    "Level": "Critique",
+    "Status": "Validée",
     "Comment": "Celui qui ouvre ou modifie un compte ne doit pas valider lui-même sa conformité KYC."
   },
   {
     "RuleName": "Approbateur Comptabilité + Initiateur Paiements",
     "Access1": "Comptabilite:Comptabilite-Approbateur",
     "Access2": "Paiements-SEPA:Paiements-Initiateur",
+    "Archetype": "A6",
+    "Level": "Critique",
+    "Status": "Validée",
     "Comment": "Approuver une écriture comptable et émettre le paiement associé concentre trop de pouvoir sur la chaîne financière."
   },
   {
     "RuleName": "IT — Admin IT + Admin Sécurité",
     "Access1": "ITSM:IT-Admin",
     "Access2": "SecOps:Security-Admin",
+    "Archetype": "A4",
+    "Level": "Élevé",
+    "Status": "Validée",
     "Comment": "Administrer l'infrastructure et administrer les outils qui la surveillent permet de neutraliser sa propre traçabilité."
   },
   {
     "RuleName": "DevOps — Admin Dev + Admin Coeur bancaire (production)",
     "Access1": "DevOps:Dev-Admin",
     "Access2": "CoreBanking:CoreBanking-Admin",
+    "Archetype": "A5",
+    "Level": "Élevé",
+    "Status": "Validée",
     "Comment": "Séparation développement / production : celui qui déploie le code ne doit pas administrer l'environnement de production."
   },
   {
     "RuleName": "Achats — Manager + Approbateur Comptabilité",
     "Access1": "Achats:Achats-Manager",
     "Access2": "Comptabilite:Comptabilite-Approbateur",
+    "Archetype": "A1",
+    "Level": "Élevé",
+    "Status": "Validée",
     "Comment": "Engager une commande et approuver son règlement comptable concentre toute la chaîne d'achat."
+  },
+  {
+    "RuleName": "KYC — Analyste + Validateur",
+    "Access1": "KYC-LCBFT:KYC-Analyste",
+    "Access2": "KYC-LCBFT:KYC-Validateur",
+    "Archetype": "A1",
+    "Level": "Critique",
+    "Status": "À valider",
+    "Comment": "Proposée par Find-CandidateSoDRules.ps1 : instruire une alerte ou un dossier KYC puis valider soi-même l'identité et le risque client. À confirmer par le propriétaire de KYC-LCBFT."
+  },
+  {
+    "RuleName": "Risques — Admin + Analyste",
+    "Access1": "Risques:Risques-Admin",
+    "Access2": "Risques:Risques-Analyste",
+    "Archetype": "A4",
+    "Level": "Élevé",
+    "Status": "À valider",
+    "Comment": "Proposée par Find-CandidateSoDRules.ps1 : paramétrer l'outil de risques et produire les indicateurs et limites qu'il contrôle. À confirmer par le propriétaire de Risques."
+  },
+  {
+    "RuleName": "SecOps — Admin Sécurité + Analyste",
+    "Access1": "SecOps:Security-Admin",
+    "Access2": "SecOps:SecOps-Analyste",
+    "Archetype": "A4",
+    "Level": "Élevé",
+    "Status": "À valider",
+    "Comment": "Proposée par Find-CandidateSoDRules.ps1 : configurer les outils de sécurité et qualifier les alertes qu'ils produisent. À confirmer par le propriétaire de SecOps."
   }
 ]

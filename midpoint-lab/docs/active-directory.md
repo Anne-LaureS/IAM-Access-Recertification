@@ -170,23 +170,99 @@ Les 5 rôles en plus (`Achats-Admin`, `Credit-Admin`, `KYC-Admin`, `Paiements-Ad
 imbriqué. midPoint les voit vides parce que la hiérarchie n'est pas modélisée : sans elle, ce contrôle
 produit des faux positifs.
 
-**Séparation des tâches (SoD).** Les 12 règles de `sod-rules.json` (deux accès incompatibles par règle)
-ont été rejouées sur les attributions de midPoint, en cherchant les utilisateurs qui détiennent les deux
-rôles d'une règle :
+**Séparation des tâches (SoD).** Les 15 règles de `sod-rules.json` (deux accès incompatibles par règle ;
+12 validées, 3 « À valider »)
+sont traduites en **règles d'exclusion natives** de midPoint par
+[`Set-MidpointSoDPolicies.ps1`](../Set-MidpointSoDPolicies.ps1) : chaque rôle `Access1` reçoit une règle de
+politique (`policyRule`) dont la contrainte `exclusion` vise le rôle `Access2`, avec deux actions :
+
+- `record` (**détection**) : après recalcul des utilisateurs, midPoint marque lui-même chaque attribution
+  en conflit (situation `exclusionViolation`, avec le nom de la règle déclenchée) ;
+- `approval` (**prévention**) : une nouvelle demande qui créerait un cumul ouvre un dossier d'approbation ;
+  le rôle n'est attribué qu'après accord de l'approbateur (ici `administrator`, dans le rôle du RSSI).
+
+```powershell
+./Set-MidpointSoDPolicies.ps1 -Recompute   # demande le mot de passe administrator ; -PreventiveAction Approval par défaut
+```
+
+La règle apparaît dans les attributions du rôle `Paiements-Initiateur` : contrainte d'exclusion (`exc`).
+La capture a été prise en détection seule (`record`) ; l'action `approval` a été ajoutée ensuite :
+
+![Règle d'exclusion sur le rôle Paiements-Initiateur](../captures/62-sod-regle-exclusion.png)
+
+`dfabre` détient les deux rôles de cette règle ; c'est sur ces deux attributions que midPoint enregistre
+la situation `exclusionViolation` lors du recalcul :
+
+![Attributions de rôles de dfabre](../captures/63-sod-attributions-utilisateur.png)
+
+Le formulaire d'attribution n'affiche pas cette donnée calculée ; elle se lit dans la vue XML de
+l'utilisateur (« Modifier en mode brut », sans enregistrer). Sur l'attribution `Paiements-Initiateur`, le
+bloc `triggeredPolicyRule` désigne le rôle en conflit (`conflictingObjectRef` : `Paiements-Validateur`),
+et l'attribution a été mise à jour par la tâche de recalcul des règles SoD :
+
+![Violation enregistrée dans l'attribution de dfabre](../captures/65-sod-violation-xml.png)
+
+Le recalcul est une tâche midPoint, lancée par le script sur les 121 utilisateurs :
+
+![Tâche de recalcul terminée](../captures/64-sod-tache-recalcul.png)
+
+Le script est rejouable (une règle déjà présente n'est pas dupliquée) et écrit les violations relevées par
+midPoint dans [`SoD_Violations_midPoint.csv`](../SoD_Violations_midPoint.csv) :
 
 | | Violations |
 |---|---|
-| Script `Find-SoDViolations.ps1` (avec résolution des groupes imbriqués) | 14 |
-| midPoint (attributions directes) | 13 |
-| Communes | 13 |
+| Script `Find-SoDViolations.ps1` (avec résolution des groupes imbriqués) | 17 |
+| midPoint (attributions directes) | 16 |
+| Communes | 16 |
 | Présentes seulement dans midPoint | 0 |
+
+Les 3 règles « À valider » (KYC, Risques, SecOps) ajoutent chacune une violation, des deux côtés. midPoint
+leur applique la détection seule : l'approbation préventive est réservée aux règles validées.
 
 La violation manquante porte sur la règle « Admin cœur bancaire + Validateur paiements » : l'accès
 administrateur y est indirect, par un groupe `G-ROLE-…` imbriqué, donc invisible tant que la hiérarchie
 n'est pas modélisée.
 
-Précision de méthode : ces résultats viennent d'une **requête** sur les attributions, pas d'un rapport
-natif de midPoint.
+Précision de méthode : la SoD est désormais évaluée **nativement** par midPoint (règles d'exclusion),
+et non plus par une requête sur les attributions.
+
+### 🛡️ Contrôle préventif : approbation plutôt que blocage
+
+midPoint propose deux actions préventives sur une règle d'exclusion. Les deux ont été testées sur un
+utilisateur de test (`sod-test`, supprimé ensuite), sur la règle « Paiements — Initiateur + Validateur ».
+
+**Exemple : le blocage (`enforcement`).** L'attribution de `Paiements-Validateur` à un détenteur de
+`Paiements-Initiateur` est refusée net :
+
+![Refus de l'attribution par la règle SoD](../captures/66-sod-enforcement-refus.png)
+
+Mais le blocage s'applique aussi aux comptes **déjà** en violation : le recalcul de `dfabre`, qui cumule
+déjà les deux rôles, échoue avec la même erreur. Tant que le cumul n'est pas retiré, plus aucune
+opération ne passe sur ces comptes, y compris leur désactivation au départ de l'entreprise. Le blocage
+suppose donc d'avoir d'abord retiré tous les cumuls existants.
+
+**Configuration retenue : l'approbation (`approval`).** La même demande n'est ni appliquée ni refusée :
+midPoint ouvre un dossier et attend la décision de l'approbateur. Le rôle n'est pas attribué tant que la
+demande n'est pas approuvée :
+
+![Demande de cumul en attente d'approbation](../captures/67-sod-approbation-en-attente.png)
+
+Avec l'approbation, les comptes déjà en violation restent recalculables (recalcul des 121 utilisateurs
+sans erreur, toutes les violations toujours relevées). Elle a été préférée au blocage pour deux raisons :
+
+- **plus souple** : elle n'immobilise pas les comptes existants, qui sont traités en campagne de
+  recertification selon les délais de `Find-SoDViolations.ps1` ;
+- **adaptative** : un cumul justifié peut être accordé par l'approbateur, et tracé dans le dossier, au lieu
+  d'exiger une modification de la règle. C'est le pendant, dans midPoint, de `sod-exceptions.json`.
+
+Le blocage reste disponible (`-PreventiveAction Enforcement`) pour les règles qu'on voudrait rendre
+strictement non négociables, une fois les cumuls existants retirés.
+
+**Attention à l'horloge.** midPoint refuse de travailler si l'heure recule de plus de 10 secondes
+(« The time has moved back… » dans ses journaux) : la tâche de recalcul s'arrête alors en erreur. Sous
+Windows + WSL, cela arrive quand l'horloge de Windows n'est plus synchronisée : WSL se recale sur un
+serveur de temps, puis reçoit de nouveau l'heure de Windows. Correctif, dans un PowerShell administrateur :
+`Restart-Service w32time ; w32tm /resync /force`.
 
 ## ⚖️ Comparaison à périmètre égal
 
@@ -196,7 +272,7 @@ Les scripts `Get-LdapAppRoleAudit.ps1` et `Find-SoDViolations.ps1` ont été rel
 | | Scripts (directes) | midPoint | Écart |
 |---|---|---|---|
 | Appartenances (compte, rôle) | 158 | 158 | aucun, les mêmes couples |
-| Violations SoD | 13 | 13 | aucun |
+| Violations SoD (12 règles validées, avant l'ajout des 3 règles « À valider ») | 13 | 13 | aucun |
 | Signaux « orphelin », « leaver », « désactivé avec accès » | 6, 2, 1 | 6, 2, 1 | aucun |
 | Rôles alibi (sans membre) | 2 | 7 | définition différente |
 

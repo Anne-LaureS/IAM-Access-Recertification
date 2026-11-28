@@ -1,0 +1,29 @@
+[
+  {
+    "Person": "Nicolas Aubert",
+    "RuleName": "IT — Admin IT + Admin Sécurité",
+    "StartDate": "2026-11-01",
+    "EndDate": "2027-04-30",
+    "CompensatingControl": "Journalisation des actions d'administration et revue mensuelle des journaux par le RSSI.",
+    "ApprovedBy": "RSSI ; propriétaire de l'application SecOps",
+    "Justification": "Équipe IT de deux personnes : séparation impossible avant le recrutement prévu."
+  },
+  {
+    "Person": "Enzo Riou",
+    "RuleName": "DevOps — Admin Dev + Admin Coeur bancaire (production)",
+    "StartDate": "2026-06-01",
+    "EndDate": "2026-10-31",
+    "CompensatingControl": "Mises en production tracées dans l'outil de changement, contrôle a posteriori par un tiers.",
+    "ApprovedBy": "RSSI ; propriétaire de l'application CoreBanking",
+    "Justification": "Migration du coeur bancaire : dérogation limitée à la durée du projet."
+  },
+  {
+    "Person": "Bastien Henry",
+    "RuleName": "Paiements — Initiateur + Validateur (4 yeux)",
+    "StartDate": "2026-11-15",
+    "EndDate": "2027-01-31",
+    "CompensatingControl": "Contrôle a posteriori des virements par le back-office.",
+    "ApprovedBy": "Propriétaire de l'application Paiements-SEPA",
+    "Justification": "Absence du second validateur pendant un congé."
+  }
+]

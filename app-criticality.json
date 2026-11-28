@@ -1,0 +1,29 @@
+{
+  "Levels": {
+    "Très élevé": "Impact financier direct (paiement, crédit, trésorerie, cartes) ou obligation réglementaire forte (LCB-FT). Recertification semestrielle, écarts corrigés sous 15 jours.",
+    "Élevé": "Données sensibles (RH, clients, comptabilité, juridique) ou rôles à privilèges sur l'infrastructure. Recertification semestrielle, écarts corrigés sous 30 jours.",
+    "Non sensible": "Ni impact financier, ni donnée sensible, ni privilège technique. Recertification annuelle, écarts corrigés sous 30 jours."
+  },
+  "Applications": [
+    { "Application": "Paiements-SEPA",     "Criticality": "Très élevé",   "Criteria": "Émission et validation des virements" },
+    { "Application": "CoreBanking",        "Criticality": "Très élevé",   "Criteria": "Tenue des comptes clients" },
+    { "Application": "Credit",             "Criticality": "Très élevé",   "Criteria": "Octroi de financements" },
+    { "Application": "Tresorerie-Marches", "Criticality": "Très élevé",   "Criteria": "Opérations de marché et règlements" },
+    { "Application": "Monetique",          "Criticality": "Très élevé",   "Criteria": "Gestion des cartes et oppositions" },
+    { "Application": "KYC-LCBFT",          "Criticality": "Très élevé",   "Criteria": "Obligation réglementaire LCB-FT" },
+    { "Application": "Comptabilite",       "Criticality": "Élevé",        "Criteria": "Écritures comptables" },
+    { "Application": "ERP",                "Criticality": "Élevé",        "Criteria": "Commandes et fournisseurs" },
+    { "Application": "Achats",             "Criticality": "Élevé",        "Criteria": "Engagement des dépenses" },
+    { "Application": "Risques",            "Criticality": "Élevé",        "Criteria": "Indicateurs et limites de risque" },
+    { "Application": "SIRH",               "Criticality": "Élevé",        "Criteria": "Données personnelles des salariés" },
+    { "Application": "RH",                 "Criticality": "Élevé",        "Criteria": "Données personnelles des salariés" },
+    { "Application": "CRM",                "Criticality": "Élevé",        "Criteria": "Données clients" },
+    { "Application": "Juridique",          "Criticality": "Élevé",        "Criteria": "Dossiers juridiques confidentiels" },
+    { "Application": "ITSM",               "Criticality": "Élevé",        "Criteria": "Administration de l'infrastructure" },
+    { "Application": "SecOps",             "Criticality": "Élevé",        "Criteria": "Outils de sécurité et journaux" },
+    { "Application": "DevOps",             "Criticality": "Élevé",        "Criteria": "Pipelines de mise en production" },
+    { "Application": "Support-N3",         "Criticality": "Élevé",        "Criteria": "Accès technique aux environnements" },
+    { "Application": "Helpdesk",           "Criticality": "Non sensible", "Criteria": "Traitement des tickets utilisateurs" },
+    { "Application": "Marketing",          "Criticality": "Non sensible", "Criteria": "Campagnes marketing" }
+  ]
+}
