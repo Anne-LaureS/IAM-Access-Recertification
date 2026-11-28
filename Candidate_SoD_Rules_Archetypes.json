@@ -1,5 +1,14 @@
 [
   {
+    "RuleName": "Achats — Administrer vs Exécuter une opération métier",
+    "Access1": "Achats:Achats-Admin",
+    "Access2": "Achats:Achats-Manager",
+    "Archetype": "N2",
+    "Level": "Élevé",
+    "Status": "Candidate",
+    "Comment": "Celui qui paramètre l'application ne doit pas aussi y exécuter les opérations sensibles."
+  },
+  {
     "RuleName": "CoreBanking — Administrer vs Exécuter une opération métier",
     "Access1": "CoreBanking:CoreBanking-Admin",
     "Access2": "CoreBanking:CoreBanking-Operateur",
@@ -9,13 +18,31 @@
     "Comment": "Celui qui paramètre l'application ne doit pas aussi y exécuter les opérations sensibles."
   },
   {
-    "RuleName": "KYC-LCBFT — Administrer vs Auditer / Contrôler",
-    "Access1": "KYC-LCBFT:KYC-Admin",
-    "Access2": "KYC-LCBFT:KYC-Analyste",
-    "Archetype": "A4",
+    "RuleName": "Credit — Administrer vs Exécuter une opération métier",
+    "Access1": "Credit:Credit-Admin",
+    "Access2": "Credit:Credit-Analyste",
+    "Archetype": "N2",
     "Level": "Élevé",
     "Status": "Candidate",
-    "Comment": "L'administrateur d'un périmètre ne doit pas contrôler les traces ou les alertes de ses propres actions."
+    "Comment": "Celui qui paramètre l'application ne doit pas aussi y exécuter les opérations sensibles."
+  },
+  {
+    "RuleName": "Credit — Administrer vs Exécuter une opération métier",
+    "Access1": "Credit:Credit-Legacy-Admin",
+    "Access2": "Credit:Credit-Analyste",
+    "Archetype": "N2",
+    "Level": "Élevé",
+    "Status": "Candidate",
+    "Comment": "Celui qui paramètre l'application ne doit pas aussi y exécuter les opérations sensibles."
+  },
+  {
+    "RuleName": "KYC-LCBFT — Administrer vs Exécuter une opération métier",
+    "Access1": "KYC-LCBFT:KYC-Admin",
+    "Access2": "KYC-LCBFT:KYC-Analyste",
+    "Archetype": "N2",
+    "Level": "Élevé",
+    "Status": "Candidate",
+    "Comment": "Celui qui paramètre l'application ne doit pas aussi y exécuter les opérations sensibles."
   },
   {
     "RuleName": "Monetique — Administrer vs Exécuter une opération métier",
@@ -39,6 +66,15 @@
     "RuleName": "Paiements-SEPA — Administrer vs Exécuter une opération métier",
     "Access1": "Paiements-SEPA:Paiements-Admin",
     "Access2": "Paiements-SEPA:Paiements-Initiateur",
+    "Archetype": "N2",
+    "Level": "Élevé",
+    "Status": "Candidate",
+    "Comment": "Celui qui paramètre l'application ne doit pas aussi y exécuter les opérations sensibles."
+  },
+  {
+    "RuleName": "Tresorerie-Marches — Administrer vs Exécuter une opération métier",
+    "Access1": "Tresorerie-Marches:Tresorerie-Admin",
+    "Access2": "Tresorerie-Marches:Tresorerie-BackOffice",
     "Archetype": "N2",
     "Level": "Élevé",
     "Status": "Candidate",

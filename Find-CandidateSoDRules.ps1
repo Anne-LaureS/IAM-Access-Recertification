@@ -19,6 +19,17 @@
     copiées dans sod-rules.json (statut « À valider », puis « Validée »). Les mots-clés sont
     génériques et produisent des faux positifs : c'est un point de départ, pas un catalogue.
 
+    Deux façons de placer un rôle d'un côté d'un archétype :
+      - par FAMILLE (recommandé, -RoleFamilyCsv) : le rattachement rôle -> famille produit par
+        Get-RoleFamilyMapping.ps1 (LDAP-App-Role-Audit) ; l'archétype oppose deux familles
+        (Side1Families / Side2Families). Un même modèle de rôles sert alors à classer les rôles
+        et à détecter les conflits ;
+      - par MOTS-CLÉS (repli, sans -RoleFamilyCsv) : Side1Keywords / Side2Keywords cherchés dans
+        le nom et la description du rôle.
+
+.PARAMETER RoleFamilyCsv
+    (Facultatif) Rattachement rôle -> famille (colonnes Application, Role, Family).
+
 .PARAMETER AuditCsv
     CSV d'audit (colonnes : Application, Role, RoleDescription, Members).
 
@@ -35,13 +46,15 @@
     Détail par candidate, trié par nombre de personnes concernées.
 
 .EXAMPLE
-    .\Find-CandidateSoDRules.ps1 -AuditCsv .\sample-data\LDAP_Applications_Roles_Audit.csv -SoDRulesJson .\sod-rules.json
+    .\Find-CandidateSoDRules.ps1 -AuditCsv .\sample-data\LDAP_Applications_Roles_Audit.csv -RoleFamilyCsv .\sample-data\Role_Family_Mapping.csv -SoDRulesJson .\sod-rules.json
 #>
 
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
     [string]$AuditCsv,
+
+    [string]$RoleFamilyCsv,
 
     [string]$ArchetypesJson = "sod-archetypes.json",
 
@@ -52,7 +65,7 @@ param(
     [string]$EvidenceOutputCsv = "Candidate_SoD_Rules_Archetypes_Evidence.csv"
 )
 
-foreach ($f in @($AuditCsv, $ArchetypesJson, $SoDRulesJson)) {
+foreach ($f in @($AuditCsv, $RoleFamilyCsv, $ArchetypesJson, $SoDRulesJson)) {
     if ($f -and -not (Test-Path $f)) {
         Write-Host "Fichier introuvable : $f" -ForegroundColor Red
         exit 1
@@ -85,7 +98,12 @@ function Test-Keyword([string]$MatchText, [string[]]$Keywords) {
 }
 
 $auditRows  = Import-Csv $AuditCsv
-$archetypes = Get-Content $ArchetypesJson -Raw | ConvertFrom-Json
+$archetypes = Get-Content $ArchetypesJson -Raw -Encoding UTF8 | ConvertFrom-Json
+$familyOf = @{}
+if ($RoleFamilyCsv) {
+    foreach ($m in (Import-Csv $RoleFamilyCsv)) { $familyOf["$($m.Application):$($m.Role)"] = $m.Family }
+}
+$useFamilies = $familyOf.Count -gt 0
 $known = @{}
 if ($SoDRulesJson) {
     foreach ($r in (Get-Content $SoDRulesJson -Raw | ConvertFrom-Json)) {
@@ -102,6 +120,7 @@ foreach ($row in $auditRows) {
     }
     $rolesByApp[$row.Application].Add([PSCustomObject]@{
         Role      = $row.Role
+        Family    = $familyOf["$($row.Application):$($row.Role)"]
         MatchText = ConvertTo-MatchText "$($row.Role) $($row.RoleDescription)"
         Members   = @($row.Members -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
     })
@@ -109,6 +128,12 @@ foreach ($row in $auditRows) {
 
 Write-Host "Applications avec rôles : $($rolesByApp.Count)"
 Write-Host "Archétypes chargés : $($archetypes.Count)"
+if ($useFamilies) {
+    $unmapped = @($rolesByApp.Values | ForEach-Object { $_ } | Where-Object { -not $_.Family }).Count
+    Write-Host "Mode : familles de rôles ($($familyOf.Count) rôles rattachés$(if ($unmapped) { ", $unmapped rôle(s) de l'audit sans famille, ignorés" }))"
+} else {
+    Write-Host "Mode : mots-clés (sans -RoleFamilyCsv)"
+}
 
 $candidates = [System.Collections.ArrayList]::new()
 $seenPairs  = @{}   # une paire n'est proposée qu'une fois, sous le premier archétype qui la trouve
@@ -116,8 +141,13 @@ $seenPairs  = @{}   # une paire n'est proposée qu'une fois, sous le premier arc
 foreach ($app in ($rolesByApp.Keys | Sort-Object)) {
     $roles = $rolesByApp[$app]
     foreach ($arch in $archetypes) {
-        $side1 = @($roles | Where-Object { Test-Keyword $_.MatchText $arch.Side1Keywords })
-        $side2 = @($roles | Where-Object { Test-Keyword $_.MatchText $arch.Side2Keywords })
+        if ($useFamilies) {
+            $side1 = @($roles | Where-Object { $_.Family -and $_.Family -in $arch.Side1Families })
+            $side2 = @($roles | Where-Object { $_.Family -and $_.Family -in $arch.Side2Families })
+        } else {
+            $side1 = @($roles | Where-Object { Test-Keyword $_.MatchText $arch.Side1Keywords })
+            $side2 = @($roles | Where-Object { Test-Keyword $_.MatchText $arch.Side2Keywords })
+        }
         foreach ($r1 in $side1) {
             foreach ($r2 in $side2) {
                 if ($r1.Role -eq $r2.Role) { continue }
@@ -133,6 +163,7 @@ foreach ($app in ($rolesByApp.Keys | Sort-Object)) {
                     Access1           = $access1
                     Access2           = $access2
                     Archetype         = $arch.Code
+                    Families          = if ($useFamilies) { "$($r1.Family) / $($r2.Family)" } else { '' }
                     Level             = $arch.ProposedLevel
                     Status            = 'Candidate'
                     Comment           = $arch.Comment

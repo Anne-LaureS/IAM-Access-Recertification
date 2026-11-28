@@ -1,29 +1,130 @@
 {
+  "Comment": "GÉNÉRÉ par Update-AppCriticality.ps1 à partir de app-criteria.json, de l'audit des rôles et de sod-rules.json : ne pas modifier à la main, modifier les critères.",
   "Levels": {
     "Très élevé": "Impact financier direct (paiement, crédit, trésorerie, cartes) ou obligation réglementaire forte (LCB-FT). Recertification semestrielle, écarts corrigés sous 15 jours.",
-    "Élevé": "Données sensibles (RH, clients, comptabilité, juridique) ou rôles à privilèges sur l'infrastructure. Recertification semestrielle, écarts corrigés sous 30 jours.",
-    "Non sensible": "Ni impact financier, ni donnée sensible, ni privilège technique. Recertification annuelle, écarts corrigés sous 30 jours."
+    "Élevé": "Données sensibles, rôles à privilèges ou règle SoD validée. Recertification semestrielle, écarts corrigés sous 30 jours.",
+    "Non sensible": "Aucun des critères. Recertification annuelle, écarts corrigés sous 30 jours."
   },
   "Applications": [
-    { "Application": "Paiements-SEPA",     "Criticality": "Très élevé",   "Criteria": "Émission et validation des virements" },
-    { "Application": "CoreBanking",        "Criticality": "Très élevé",   "Criteria": "Tenue des comptes clients" },
-    { "Application": "Credit",             "Criticality": "Très élevé",   "Criteria": "Octroi de financements" },
-    { "Application": "Tresorerie-Marches", "Criticality": "Très élevé",   "Criteria": "Opérations de marché et règlements" },
-    { "Application": "Monetique",          "Criticality": "Très élevé",   "Criteria": "Gestion des cartes et oppositions" },
-    { "Application": "KYC-LCBFT",          "Criticality": "Très élevé",   "Criteria": "Obligation réglementaire LCB-FT" },
-    { "Application": "Comptabilite",       "Criticality": "Élevé",        "Criteria": "Écritures comptables" },
-    { "Application": "ERP",                "Criticality": "Élevé",        "Criteria": "Commandes et fournisseurs" },
-    { "Application": "Achats",             "Criticality": "Élevé",        "Criteria": "Engagement des dépenses" },
-    { "Application": "Risques",            "Criticality": "Élevé",        "Criteria": "Indicateurs et limites de risque" },
-    { "Application": "SIRH",               "Criticality": "Élevé",        "Criteria": "Données personnelles des salariés" },
-    { "Application": "RH",                 "Criticality": "Élevé",        "Criteria": "Données personnelles des salariés" },
-    { "Application": "CRM",                "Criticality": "Élevé",        "Criteria": "Données clients" },
-    { "Application": "Juridique",          "Criticality": "Élevé",        "Criteria": "Dossiers juridiques confidentiels" },
-    { "Application": "ITSM",               "Criticality": "Élevé",        "Criteria": "Administration de l'infrastructure" },
-    { "Application": "SecOps",             "Criticality": "Élevé",        "Criteria": "Outils de sécurité et journaux" },
-    { "Application": "DevOps",             "Criticality": "Élevé",        "Criteria": "Pipelines de mise en production" },
-    { "Application": "Support-N3",         "Criticality": "Élevé",        "Criteria": "Accès technique aux environnements" },
-    { "Application": "Helpdesk",           "Criticality": "Non sensible", "Criteria": "Traitement des tickets utilisateurs" },
-    { "Application": "Marketing",          "Criticality": "Non sensible", "Criteria": "Campagnes marketing" }
+    {
+      "Application": "CoreBanking",
+      "Criticality": "Très élevé",
+      "Criteria": "impact financier, données sensibles, rôles à privilèges, règle SoD validée",
+      "Note": "Tenue des comptes clients"
+    },
+    {
+      "Application": "Credit",
+      "Criticality": "Très élevé",
+      "Criteria": "impact financier, données sensibles, rôles à privilèges, règle SoD validée",
+      "Note": "Octroi de financements"
+    },
+    {
+      "Application": "KYC-LCBFT",
+      "Criticality": "Très élevé",
+      "Criteria": "réglementaire (LCB-FT), données sensibles, rôles à privilèges, règle SoD validée",
+      "Note": "Connaissance client et lutte anti-blanchiment"
+    },
+    {
+      "Application": "Monetique",
+      "Criticality": "Très élevé",
+      "Criteria": "impact financier, données sensibles, rôles à privilèges",
+      "Note": "Gestion des cartes et oppositions"
+    },
+    {
+      "Application": "Paiements-SEPA",
+      "Criticality": "Très élevé",
+      "Criteria": "impact financier, rôles à privilèges, règle SoD validée",
+      "Note": "Émission et validation des virements"
+    },
+    {
+      "Application": "Tresorerie-Marches",
+      "Criticality": "Très élevé",
+      "Criteria": "impact financier, rôles à privilèges, règle SoD validée",
+      "Note": "Opérations de marché et règlements"
+    },
+    {
+      "Application": "Achats",
+      "Criticality": "Élevé",
+      "Criteria": "rôles à privilèges, règle SoD validée",
+      "Note": "Engagement des dépenses"
+    },
+    {
+      "Application": "Comptabilite",
+      "Criticality": "Élevé",
+      "Criteria": "données sensibles, rôles à privilèges, règle SoD validée",
+      "Note": "Écritures comptables"
+    },
+    {
+      "Application": "CRM",
+      "Criticality": "Élevé",
+      "Criteria": "données sensibles, rôles à privilèges, règle SoD validée",
+      "Note": "Données clients"
+    },
+    {
+      "Application": "DevOps",
+      "Criticality": "Élevé",
+      "Criteria": "rôles à privilèges, règle SoD validée",
+      "Note": "Pipelines de mise en production"
+    },
+    {
+      "Application": "ERP",
+      "Criticality": "Élevé",
+      "Criteria": "rôles à privilèges, règle SoD validée",
+      "Note": "Commandes et fournisseurs"
+    },
+    {
+      "Application": "Helpdesk",
+      "Criticality": "Élevé",
+      "Criteria": "rôles à privilèges",
+      "Note": "Traitement des tickets utilisateurs"
+    },
+    {
+      "Application": "ITSM",
+      "Criticality": "Élevé",
+      "Criteria": "rôles à privilèges, règle SoD validée",
+      "Note": "Administration de l'infrastructure"
+    },
+    {
+      "Application": "Juridique",
+      "Criticality": "Élevé",
+      "Criteria": "données sensibles, rôles à privilèges",
+      "Note": "Dossiers juridiques confidentiels"
+    },
+    {
+      "Application": "RH",
+      "Criticality": "Élevé",
+      "Criteria": "données sensibles, rôles à privilèges",
+      "Note": "Données personnelles des salariés"
+    },
+    {
+      "Application": "Risques",
+      "Criticality": "Élevé",
+      "Criteria": "données sensibles, rôles à privilèges",
+      "Note": "Indicateurs et limites de risque"
+    },
+    {
+      "Application": "SecOps",
+      "Criticality": "Élevé",
+      "Criteria": "rôles à privilèges, règle SoD validée",
+      "Note": "Outils de sécurité et journaux"
+    },
+    {
+      "Application": "SIRH",
+      "Criticality": "Élevé",
+      "Criteria": "données sensibles, rôles à privilèges, règle SoD validée",
+      "Note": "Données personnelles des salariés"
+    },
+    {
+      "Application": "Support-N3",
+      "Criticality": "Élevé",
+      "Criteria": "rôles à privilèges",
+      "Note": "Accès technique aux environnements"
+    },
+    {
+      "Application": "Marketing",
+      "Criticality": "Non sensible",
+      "Criteria": "aucun critère",
+      "Note": "Campagnes marketing"
+    }
   ]
 }
