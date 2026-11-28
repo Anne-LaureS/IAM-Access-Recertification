@@ -69,7 +69,7 @@ Les règles SoD du dépôt ([`sod-rules.json`](../sod-rules.json)) sont traduite
 natives** de midPoint par [`Set-MidpointSoDPolicies.ps1`](Set-MidpointSoDPolicies.ps1), qui lance ensuite le
 recalcul des utilisateurs et liste les violations relevées par midPoint lui-même :
 
-![Exécution de Set-MidpointSoDPolicies.ps1](captures/68-sod-script-execute.png)
+![Exécution de Set-MidpointSoDPolicies.ps1 avec les 19 règles](captures/69-sod-script-19-regles.png)
 
 Avec les 19 règles (12 validées, 7 « À valider »), midPoint relève **20 violations** et le script PowerShell
 21 : 20 en commun, aucune propre à midPoint ; la différence est un accès obtenu par un groupe imbriqué.
