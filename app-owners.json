@@ -1,0 +1,27 @@
+{
+  "Comment": "Propriétaire et suppléant de chaque application : ils revoient les accès de la campagne de recertification. Donnée DÉCLARÉE (l'annuaire ne la connaît pas), à tenir à jour avec le catalogue des applications. Personnes fictives du lab. Règle d'attribution (New-CertificationCampaign.ps1) : le propriétaire revoit ; s'il est lui-même le titulaire de l'accès, la ligne passe au suppléant ; si le suppléant l'est aussi, au comité des accès.",
+  "AccessCommittee": "Comité des accès (RSSI)",
+  "Applications": [
+    { "Application": "Achats",             "Owner": "Sabrina Lopes",    "Backup": "Damien Roy" },
+    { "Application": "Comptabilite",       "Owner": "Jules Barre",      "Backup": "mmartin" },
+    { "Application": "CoreBanking",        "Owner": "Olivier Bourgeois","Backup": "Clara Picard" },
+    { "Application": "Credit",             "Owner": "Maxime Chevalier", "Backup": "Nicolas Perrin" },
+    { "Application": "CRM",                "Owner": "Camille Roussel",  "Backup": "Emma Bonnet" },
+    { "Application": "DevOps",             "Owner": "Arthur Colas",     "Backup": "Lena Faure" },
+    { "Application": "ERP",                "Owner": "rmoreau",          "Backup": "tnoel" },
+    { "Application": "Helpdesk",           "Owner": "Lucie Gaillard",   "Backup": "Mathis Leroy" },
+    { "Application": "IAM-Portail",        "Owner": "Lucas Baron",      "Backup": "Hamza Cherif" },
+    { "Application": "ITSM",               "Owner": "Nicolas Aubert",   "Backup": "Pauline Renard" },
+    { "Application": "Juridique",          "Owner": "cbenali",          "Backup": "vlefevre" },
+    { "Application": "KYC-LCBFT",          "Owner": "Sofia Brunet",     "Backup": "Laura Carpentier" },
+    { "Application": "Marketing",          "Owner": "ymichel",          "Backup": "tgirard" },
+    { "Application": "Monetique",          "Owner": "Hector Bertin",    "Backup": "Jade Moulin" },
+    { "Application": "Paiements-SEPA",     "Owner": "Marion Riviere",   "Backup": "Jules Barre" },
+    { "Application": "RH",                 "Owner": "sfontaine",        "Backup": "kdiallo" },
+    { "Application": "Risques",            "Owner": "Stella Laporte",   "Backup": "Manon Marechal" },
+    { "Application": "SecOps",             "Owner": "Lucas Baron",      "Backup": "Ines Mercier" },
+    { "Application": "SIRH",               "Owner": "lrousseau",        "Backup": "pbernard" },
+    { "Application": "Support-N3",         "Owner": "Bertrand Caron",   "Backup": "Julien Roche" },
+    { "Application": "Tresorerie-Marches", "Owner": "Victor Navarro",   "Backup": "Alexis Maillard" }
+  ]
+}
