@@ -8,12 +8,20 @@
     politique (policyRule) avec une contrainte d'exclusion vers le rôle de Access2. Le rôle
     midPoint est retrouvé par son nom, qui est le nom du rôle dans « Application:Rôle ».
 
-    Action de la règle : « record ». midPoint enregistre la situation de violation
-    (exclusionViolation) sur l'utilisateur et sur l'attribution concernée, sans bloquer
-    l'opération : un compte déjà en violation reste recalculable et reste visible.
+    Actions de la règle :
+      - « record », toujours : midPoint enregistre la situation de violation
+        (exclusionViolation) sur chaque attribution en conflit (contrôle de détection) ;
+      - plus une action préventive, au choix (-PreventiveAction) :
+          Approval    (défaut) une nouvelle demande qui créerait le cumul ouvre un dossier
+                      d'approbation ; le rôle n'est attribué qu'après accord de l'approbateur.
+                      Les comptes déjà en violation restent recalculables.
+          Enforcement la demande est refusée. Attention : un compte DÉJÀ en violation devient
+                      impossible à modifier ou recalculer tant que le cumul n'est pas retiré
+                      (y compris sa désactivation au départ) : retirer d'abord les cumuls existants.
+          None        détection seule.
 
     Le script est rejouable : une règle déjà présente sur un rôle (même nom) n'est pas ajoutée
-    deux fois.
+    deux fois, mais ses actions sont remises à jour selon -PreventiveAction.
 
 .PARAMETER SoDRulesJson
     Règles SoD du repo (../sod-rules.json par défaut).
@@ -23,6 +31,13 @@
 
 .PARAMETER Credential
     Compte midPoint autorisé à modifier les rôles (demandé si absent).
+
+.PARAMETER PreventiveAction
+    Approval (défaut), Enforcement ou None : voir la description.
+
+.PARAMETER ApproverOid
+    Utilisateur midPoint qui approuve les cumuls (administrator par défaut, qui tient ici le
+    rôle du RSSI).
 
 .PARAMETER Recompute
     Recalcule tous les utilisateurs après l'ajout des règles, pour que midPoint évalue les
@@ -40,6 +55,9 @@ param(
     [string]$SoDRulesJson = (Join-Path $PSScriptRoot '../sod-rules.json'),
     [string]$BaseUrl = 'http://localhost:8888/midpoint/ws/rest',
     [pscredential]$Credential,
+    [ValidateSet('Approval', 'Enforcement', 'None')]
+    [string]$PreventiveAction = 'Approval',
+    [string]$ApproverOid = '00000000-0000-0000-0000-000000000002',
     [switch]$Recompute,
     [string]$ReportCsv = (Join-Path $PSScriptRoot 'SoD_Violations_midPoint.csv')
 )
@@ -83,7 +101,16 @@ $roleOid = @{}
 foreach ($r in (Get-MpList 'roles')) { $roleOid[(Get-Orig $r.name)] = $r.oid }
 Write-Host "Règles SoD : $($rules.Count) ; rôles midPoint : $($roleOid.Count)"
 
-$added = 0; $skipped = 0
+$preventive = switch ($PreventiveAction) {
+    'Approval'    { "<c:approval><c:name>Approbation du cumul</c:name><c:approverRef oid=`"$ApproverOid`" type=`"c:UserType`"/></c:approval>" }
+    'Enforcement' { '<c:enforcement><c:name>Blocage du cumul</c:name></c:enforcement>' }
+    default       { '' }
+}
+$actionsXml = "$preventive<c:record/>"
+$ns = 'xmlns="http://midpoint.evolveum.com/xml/ns/public/common/api-types-3" xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"'
+Write-Host "Action préventive : $PreventiveAction"
+
+$added = 0; $updated = 0
 foreach ($rule in $rules) {
     $roleA = $rule.Access1.Split(':', 2)[1]
     $roleB = $rule.Access2.Split(':', 2)[1]
@@ -93,16 +120,28 @@ foreach ($rule in $rules) {
     }
 
     $role = Invoke-Mp -Uri "$BaseUrl/roles/$($roleOid[$roleA])"
-    $existing = @($role.role.assignment) | Where-Object { $_.policyRule.name -eq $rule.RuleName }
-    if ($existing) { $skipped++; continue }
+    $existing = @($role.role.assignment) | Where-Object { $_.policyRule.name -eq $rule.RuleName } | Select-Object -First 1
+    if ($existing) {
+        # Règle déjà en place : on remet seulement ses actions à jour.
+        $body = @"
+<objectModification $ns>
+  <itemDelta>
+    <t:modificationType>replace</t:modificationType>
+    <t:path>c:assignment[$($existing.'@id')]/c:policyRule/c:policyActions</t:path>
+    <t:value xsi:type="c:PolicyActionsType">$actionsXml</t:value>
+  </itemDelta>
+</objectModification>
+"@
+        Invoke-Mp -Method Patch -Uri "$BaseUrl/roles/$($roleOid[$roleA])" `
+            -ContentType 'application/xml; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) | Out-Null
+        $updated++
+        continue
+    }
 
     $esc = [System.Security.SecurityElement]
     $description = "Niveau : $($rule.Level) ; archétype : $($rule.Archetype) ; statut : $($rule.Status). $($rule.Comment)"
     $body = @"
-<objectModification xmlns="http://midpoint.evolveum.com/xml/ns/public/common/api-types-3"
-    xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
-    xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<objectModification $ns>
   <itemDelta>
     <t:modificationType>add</t:modificationType>
     <t:path>c:assignment</t:path>
@@ -115,9 +154,7 @@ foreach ($rule in $rules) {
             <c:targetRef oid="$($roleOid[$roleB])" type="c:RoleType"/>
           </c:exclusion>
         </c:policyConstraints>
-        <c:policyActions>
-          <c:record/>
-        </c:policyActions>
+        <c:policyActions>$actionsXml</c:policyActions>
       </c:policyRule>
     </t:value>
   </itemDelta>
@@ -128,7 +165,7 @@ foreach ($rule in $rules) {
     $added++
     Write-Host "  + $roleA exclut $roleB  ($($rule.RuleName))"
 }
-Write-Host "Règles d'exclusion ajoutées : $added ; déjà présentes : $skipped"
+Write-Host "Règles d'exclusion ajoutées : $added ; déjà présentes (actions mises à jour) : $updated"
 
 # --- 2. Recalcul des utilisateurs ---
 if ($Recompute) {

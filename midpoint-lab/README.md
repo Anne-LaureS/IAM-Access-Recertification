@@ -33,7 +33,7 @@ place sur le même périmètre que midPoint.
 | Leavers encore actifs     | 2                          | 2                  | ✅ 2                                    |
 | Désactivé avec accès   | 1                          | 1                  | ✅ 1                                    |
 | Appartenances aux groupes | 166                        | 158                | ✅ 158 (les mêmes)                     |
-| Violations SoD            | 14                         | 13                 | ✅ 13, détectées par des règles d'exclusion natives |
+| Violations SoD            | 14                         | 13                 | ✅ 13, détectées par des règles d'exclusion natives ; tout nouveau cumul est soumis à approbation |
 | Rôles alibi (sans membre) | 2 | 2 | ⚠️ 7 : les mêmes 2, plus 5 rôles dont le seul membre est un groupe imbriqué |
 | Comptes dormants          | 1                          | 1                  | ❓ donnée trop pauvre                  |
 
@@ -111,8 +111,9 @@ docker compose logs midpoint_server 2>&1 | grep "Administrator initial password"
 - Le **rapprochement par login** est fragile (un compte renommé n'est pas retrouvé) : un identifiant
   stable serait nécessaire.
 - Hors SoD, les contrôles de la comparaison sont des **requêtes** sur la base de midPoint, pas des
-  rapports natifs. La SoD, elle, est évaluée par des règles d'exclusion natives (action `record` :
-  détection, sans blocage).
+  rapports natifs. La SoD, elle, est évaluée par des règles d'exclusion natives : détection (`record`)
+  et approbation des nouveaux cumuls (`approval`). Le blocage (`enforcement`) a été testé puis écarté :
+  il immobilise les comptes déjà en violation (voir [docs/active-directory.md](docs/active-directory.md)).
 - midPoint s'arrête si l'**horloge recule** de plus de 10 secondes : sous Windows + WSL, resynchroniser
   l'heure de Windows (voir [docs/active-directory.md](docs/active-directory.md)).
 - Les comptes dormants ne peuvent pas être évalués : l'annuaire de test n'a que 4 dates de connexion.

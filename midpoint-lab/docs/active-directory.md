@@ -173,16 +173,19 @@ produit des faux positifs.
 **Séparation des tâches (SoD).** Les 12 règles de `sod-rules.json` (deux accès incompatibles par règle)
 sont traduites en **règles d'exclusion natives** de midPoint par
 [`Set-MidpointSoDPolicies.ps1`](../Set-MidpointSoDPolicies.ps1) : chaque rôle `Access1` reçoit une règle de
-politique (`policyRule`) dont la contrainte `exclusion` vise le rôle `Access2`, avec l'action `record`.
-Après recalcul des utilisateurs, midPoint marque lui-même chaque attribution en conflit
-(situation `exclusionViolation`, avec le nom de la règle déclenchée), sans bloquer les comptes existants :
+politique (`policyRule`) dont la contrainte `exclusion` vise le rôle `Access2`, avec deux actions :
+
+- `record` (**détection**) : après recalcul des utilisateurs, midPoint marque lui-même chaque attribution
+  en conflit (situation `exclusionViolation`, avec le nom de la règle déclenchée) ;
+- `approval` (**prévention**) : une nouvelle demande qui créerait un cumul ouvre un dossier d'approbation ;
+  le rôle n'est attribué qu'après accord de l'approbateur (ici `administrator`, dans le rôle du RSSI).
 
 ```powershell
-./Set-MidpointSoDPolicies.ps1 -Recompute   # demande le mot de passe administrator
+./Set-MidpointSoDPolicies.ps1 -Recompute   # demande le mot de passe administrator ; -PreventiveAction Approval par défaut
 ```
 
-La règle apparaît dans les attributions du rôle `Paiements-Initiateur` : contrainte d'exclusion (`exc`),
-action `record` :
+La règle apparaît dans les attributions du rôle `Paiements-Initiateur` : contrainte d'exclusion (`exc`).
+La capture a été prise en détection seule (`record`) ; l'action `approval` a été ajoutée ensuite :
 
 ![Règle d'exclusion sur le rôle Paiements-Initiateur](../captures/62-sod-regle-exclusion.png)
 
@@ -217,9 +220,39 @@ administrateur y est indirect, par un groupe `G-ROLE-…` imbriqué, donc invisi
 n'est pas modélisée.
 
 Précision de méthode : la SoD est désormais évaluée **nativement** par midPoint (règles d'exclusion),
-et non plus par une requête sur les attributions. L'action `record` est un contrôle de détection ;
-passer l'action à `enforcement` en ferait un contrôle préventif, qui refuse l'attribution d'un rôle en
-conflit au moment de la demande.
+et non plus par une requête sur les attributions.
+
+### 🛡️ Contrôle préventif : approbation plutôt que blocage
+
+midPoint propose deux actions préventives sur une règle d'exclusion. Les deux ont été testées sur un
+utilisateur de test (`sod-test`, supprimé ensuite), sur la règle « Paiements — Initiateur + Validateur ».
+
+**Exemple : le blocage (`enforcement`).** L'attribution de `Paiements-Validateur` à un détenteur de
+`Paiements-Initiateur` est refusée net :
+
+![Refus de l'attribution par la règle SoD](../captures/66-sod-enforcement-refus.png)
+
+Mais le blocage s'applique aussi aux comptes **déjà** en violation : le recalcul de `dfabre`, qui cumule
+déjà les deux rôles, échoue avec la même erreur. Tant que le cumul n'est pas retiré, plus aucune
+opération ne passe sur ces comptes, y compris leur désactivation au départ de l'entreprise. Le blocage
+suppose donc d'avoir d'abord retiré tous les cumuls existants.
+
+**Configuration retenue : l'approbation (`approval`).** La même demande n'est ni appliquée ni refusée :
+midPoint ouvre un dossier et attend la décision de l'approbateur. Le rôle n'est pas attribué tant que la
+demande n'est pas approuvée :
+
+![Demande de cumul en attente d'approbation](../captures/67-sod-approbation-en-attente.png)
+
+Avec l'approbation, les comptes déjà en violation restent recalculables (recalcul des 121 utilisateurs
+sans erreur, 13 violations toujours relevées). Elle a été préférée au blocage pour deux raisons :
+
+- **plus souple** : elle n'immobilise pas les comptes existants, qui sont traités en campagne de
+  recertification selon les délais de `Find-SoDViolations.ps1` ;
+- **adaptative** : un cumul justifié peut être accordé par l'approbateur, et tracé dans le dossier, au lieu
+  d'exiger une modification de la règle. C'est le pendant, dans midPoint, de `sod-exceptions.json`.
+
+Le blocage reste disponible (`-PreventiveAction Enforcement`) pour les règles qu'on voudrait rendre
+strictement non négociables, une fois les cumuls existants retirés.
 
 **Attention à l'horloge.** midPoint refuse de travailler si l'heure recule de plus de 10 secondes
 (« The time has moved back… » dans ses journaux) : la tâche de recalcul s'arrête alors en erreur. Sous
