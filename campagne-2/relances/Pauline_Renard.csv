@@ -1,0 +1,4 @@
+﻿"Person","Application","Role","AppCriticality","Priority","RiskFlags","Recommendation","Decision","DecidedOn","Comment"
+"Nicolas Aubert","ITSM","IT-Admin","Élevé","Haute","SoD Élevé : IT — Admin IT + Admin Sécurité (sans dérogation) ; Rôle à privilèges","Révoquer l'un des deux rôles du cumul (IT — Admin IT + Admin Sécurité)","","",""
+"Nicolas Aubert","ITSM","ITSM-ApprobateurChangement","Élevé","Basse","","","","",""
+"Nicolas Aubert","ITSM","IT-Standard","Élevé","Basse","","","","",""

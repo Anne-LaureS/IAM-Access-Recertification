@@ -1,0 +1,2 @@
+﻿"Person","Application","Role","AppCriticality","Priority","RiskFlags","Recommendation","Decision","DecidedOn","Comment"
+"Jules Barre","Comptabilite","Comptabilite-Approbateur","Élevé","Haute","SoD Critique : Approbateur Comptabilité + Initiateur Paiements (sans dérogation)","Révoquer l'un des deux rôles du cumul (Approbateur Comptabilité + Initiateur Paiements)","","",""

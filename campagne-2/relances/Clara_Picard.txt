@@ -1,0 +1,13 @@
+﻿À : Clara Picard
+Objet : [Lancement] Recertification des accès : 1 ligne(s) à décider avant le 28/12/2026
+
+Bonjour,
+
+La campagne de recertification des accès est ouverte. Merci de décider chacune des lignes ci-jointes avant le 28/12/2026.
+
+Lignes à décider : 1 sur 1, dont 0 de priorité Haute (à traiter en premier).
+Pour chaque ligne : Decision = Approve ou Revoke, DecidedOn = date de la décision, Comment si l'accès est maintenu malgré une recommandation de révocation.
+Vous ne pouvez pas décider de vos propres accès : ils ont été confiés à un autre reviewer.
+Sans décision à l'échéance, les lignes sensibles (application Très élevé, rôle à privilèges, priorité Haute) seront révoquées par défaut.
+
+Fichier : Clara_Picard.csv

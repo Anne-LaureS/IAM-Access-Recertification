@@ -1,0 +1,3 @@
+﻿"Person","Application","Role","AppCriticality","Priority","RiskFlags","Recommendation","Decision","DecidedOn","Comment"
+"Lucas Baron","SecOps","Security-Admin","Élevé","Haute","SoD Élevé : SecOps — Admin Sécurité + Analyste (règle à valider) ; Rôle à privilèges","Justifier le cumul (règle SoD à valider)","","",""
+"Lucas Baron","SecOps","SecOps-Analyste","Élevé","Moyenne","SoD Élevé : SecOps — Admin Sécurité + Analyste (règle à valider)","Justifier le cumul (règle SoD à valider)","","",""

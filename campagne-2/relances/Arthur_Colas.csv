@@ -1,0 +1,5 @@
+﻿"Person","Application","Role","AppCriticality","Priority","RiskFlags","Recommendation","Decision","DecidedOn","Comment"
+"Enzo Riou","DevOps","Dev-Admin","Élevé","Haute","SoD Élevé : DevOps — Admin Dev + Admin Coeur bancaire (production) (sans dérogation) ; Rôle à privilèges","Révoquer l'un des deux rôles du cumul (DevOps — Admin Dev + Admin Coeur bancaire (production))","","",""
+"Ambre Jacob","DevOps","Dev-Standard","Élevé","Basse","","","","",""
+"Enzo Riou","DevOps","Dev-Standard","Élevé","Basse","","","","",""
+"Lena Faure","DevOps","Dev-Standard","Élevé","Basse","","","","",""

@@ -1,0 +1,3 @@
+﻿"Person","Application","Role","AppCriticality","Priority","RiskFlags","Recommendation","Decision","DecidedOn","Comment"
+"rmoreau","RH","RH-Admin","Élevé","Moyenne","Rôle à privilèges","Justifier le rôle à privilèges","","",""
+"kdiallo","RH","RH-Standard","Élevé","Basse","","","","",""

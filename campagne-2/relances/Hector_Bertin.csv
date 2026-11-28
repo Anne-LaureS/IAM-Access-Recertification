@@ -1,0 +1,8 @@
+﻿"Person","Application","Role","AppCriticality","Priority","RiskFlags","Recommendation","Decision","DecidedOn","Comment"
+"Ancien Collaborateur (former-employee)","Monetique","Monetique-Legacy-Operateur","Très élevé","Haute","Compte : Leaver encore actif","Révoquer (compte leaver encore actif)","","",""
+"Fabien Guillot","Monetique","Monetique-Admin","Très élevé","Moyenne","Rôle à privilèges","Justifier le rôle à privilèges","","",""
+"Karine Dupuis (adm-kdupuis)","Monetique","Monetique-Admin","Très élevé","Moyenne","Rôle à privilèges","Justifier le rôle à privilèges","","",""
+"Alix Leclerc","Monetique","Monetique-Consultation","Très élevé","Basse","","","","",""
+"Baptiste Vasseur","Monetique","Monetique-Consultation","Très élevé","Basse","","","","",""
+"Jade Moulin","Monetique","Monetique-Operateur","Très élevé","Basse","","","","",""
+"Theo Tessier","Monetique","Monetique-Operateur","Très élevé","Basse","","","","",""

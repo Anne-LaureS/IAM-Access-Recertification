@@ -40,6 +40,27 @@ PowerShell 7+.
 | — | *(remplissage manuel des colonnes Decision et DecidedOn par les reviewers)* | | |
 | 4 | [`Complete-CertificationCampaign.ps1`](Complete-CertificationCampaign.ps1) | Traite la feuille remplie : révocations, contrôle de la qualité de la revue, règle de clôture des lignes non traitées, preuve d'audit | `Remediation_Actions.csv`, `Review_Quality.csv`, `Untreated_Actions.csv`, `Campaign_Evidence.json` |
 | 5 | [`Test-RemediationApplied.ps1`](Test-RemediationApplied.ps1) | Vérifie dans un nouvel audit de l'annuaire que chaque révocation a réellement été faite, contre le journal d'exécution et l'échéance | `Remediation_Verification.csv` |
+| [`New-ReviewReminders.ps1`](New-ReviewReminders.ps1) | [`campagne-2/relances/`](campagne-2/relances) — seconde campagne ouverte le 2026-11-28, échéance le 2026-12-28 : **39 dossiers de lancement**, 173 lignes dont 30 de priorité Haute ; les plus chargés : `Olivier Bourgeois` (CoreBanking, 29 lignes dont 5 Haute) et `Marion Riviere` (Paiements-SEPA, 11 dont 5 Haute). Testé aussi au 04/01/2027 (escalade) : la ligne de `Jules Barre` part au comité, pas à `Jules Barre`, suppléant de Paiements-SEPA |
+| [`New-MoverMicroCertification.ps1`](New-MoverMicroCertification.ps1) | [`micro-certifications/MoverMicroCertification_2026-11-28.csv`](micro-certifications/MoverMicroCertification_2026-11-28.csv) — 2 mouvements simulés sur l'annuaire du lab (`Invoke-JMLBatch.ps1 -WhatIf`, aucune modification) : `Maxime Chevalier` (Crédit vers Risques) garderait `Credit-Decisionnaire`, revu par `Nicolas Perrin` puisque Maxime Chevalier est lui-même propriétaire de Credit ; `Julie Masson` (Agences vers Back-Office) garderait `KYC-Validateur`, en cumul avec `CoreBanking-Operateur`, qu'elle a déjà et que le Back-Office justifie. **2 lignes de priorité Haute, à décider sous 5 jours** au lieu d'attendre la prochaine campagne |
+| 6 | [`New-ReviewReminders.ps1`](New-ReviewReminders.ps1) | Prépare les relances d'une campagne en cours : un dossier par reviewer (ses lignes, les plus risquées d'abord) et le message, du lancement à l'escalade | `relances/Reminders.csv`, `<reviewer>.csv`, `<reviewer>.txt` |
+| 7 | [`New-MoverMicroCertification.ps1`](New-MoverMicroCertification.ps1) | Revue au fil de l'eau : micro-campagne déclenchée par un mouvement interne (rapport JML), sur les seuls accès que le mouvement ne justifie plus | `MoverMicroCertification.csv` |
+
+**Deux campagnes successives.** La seconde campagne ([`campagne-2/`](campagne-2)) est générée sur
+l'annuaire audité après les révocations ([`sample-data/apres-remediation/`](sample-data/apres-remediation)),
+avec les mêmes règles :
+
+| Indicateur | Campagne 1 (audit d'origine) | Campagne 2 (après révocations) |
+|---|---|---|
+| Lignes à revoir | 177 | 173 |
+| Violations SoD | 21 (10 Critique) | 18 (7 Critique) |
+| Lignes de priorité Haute | 34 | 30 |
+| Lignes avec une recommandation | 62 | 56 |
+| Reviewers | 39 | 39 |
+
+Les 4 lignes et les 3 violations Critique en moins sont exactement les révocations vérifiées : les
+cumuls Paiements de `David Fabre`, Trésorerie d'`Elodie Loiseau` et Admin Coeur bancaire +
+validateur Paiements de `Cecile Durand`, et l'ancien accès CRM de `Hugo Guerin`. C'est le début d'un
+historique : un suivi dans le temps demande des campagnes réellement menées à leur terme.
 
 ## ▶️ Utilisation
 
@@ -391,6 +412,34 @@ l'opérateur que l'accès est resté.
 L'autre détenteur de l'accès par ce groupe (`adm-cbonnin`) le garde : seul le retrait demandé a été
 fait.
 
+### 6. Relances d'une campagne en cours
+
+```powershell
+.\New-ReviewReminders.ps1 -CampaignCsv .\campagne-2\CertificationCampaign.csv -Deadline 2026-12-28 -AppOwnersJson .\app-owners.json -OutputFolder .\campagne-2\relances
+```
+
+Prépare, sans rien envoyer, ce qu'il faut transmettre à chaque reviewer qui a encore des lignes à
+décider : ses lignes triées par risque (`<reviewer>.csv`) et le message (`<reviewer>.txt`), prêt
+pour la messagerie ou l'outil de tickets. Le niveau dépend des jours restants avant l'échéance :
+**lancement** (plus de 7 jours), **rappel** (7 jours ou moins), **dernier rappel** (2 jours ou moins),
+**escalade** (échéance dépassée). L'escalade met en copie le suppléant de chaque application, ou le
+comité des accès si le suppléant est lui-même titulaire d'une des lignes : personne ne reçoit à
+décider ses propres accès. Un reviewer à jour ne reçoit rien.
+
+### 7. Revue au fil de l'eau : micro-certification des movers
+
+```powershell
+.\New-MoverMicroCertification.ps1 -JmlReportCsv ..\IAM-JML-Lifecycle\sample-data\JML_Run_Report_Mover_Revue.csv
+```
+
+La campagne périodique laisse plusieurs mois à un accès qui ne correspond plus au poste. Le cycle JML
+([IAM-JML-Lifecycle](https://github.com/Anne-LaureS/IAM-JML-Lifecycle)) signale, à chaque mouvement
+interne, les accès qui survivent au mouvement sans être prévus pour le nouveau département
+(`UnjustifiedGroups`, « À revoir »). Chacun devient une ligne de **micro-campagne**, avec les mêmes
+règles que la campagne (reviewer sans auto-revue, risque, priorité), un déclencheur (`Trigger`), la
+date de l'évènement RH et une **échéance à 5 jours** (`-DueDays`). La recommandation part de la raison
+du mouvement (« Révoquer, sauf justification : accès non prévu pour… »), complétée des faits relevés
+avant le mouvement. La micro-campagne se traite ensuite avec `Complete-CertificationCampaign.ps1`.
 ## 📊 Exemple de bout en bout
 
 Les données d'exemple ([`sample-data/`](sample-data)) sont un audit réel du **lab Active Directory

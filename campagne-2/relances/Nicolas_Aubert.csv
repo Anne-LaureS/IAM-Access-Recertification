@@ -1,0 +1,7 @@
+﻿"Person","Application","Role","AppCriticality","Priority","RiskFlags","Recommendation","Decision","DecidedOn","Comment"
+"Mehdi Kaci","ITSM","IT-Admin","Élevé","Moyenne","Rôle à privilèges","Justifier le rôle à privilèges","","",""
+"Mehdi Kaci","ITSM","ITSM-ApprobateurChangement","Élevé","Moyenne","SoD Élevé : ITSM — Déploiement + Approbateur des changements (règle à valider)","Justifier le cumul (règle SoD à valider)","","",""
+"Mehdi Kaci","ITSM","ITSM-Deploiement","Élevé","Moyenne","SoD Élevé : ITSM — Déploiement + Approbateur des changements (règle à valider)","Justifier le cumul (règle SoD à valider)","","",""
+"Mehdi Kaci","ITSM","IT-Standard","Élevé","Basse","","","","",""
+"Pauline Renard","ITSM","ITSM-Deploiement","Élevé","Basse","","","","",""
+"Pauline Renard","ITSM","IT-Standard","Élevé","Basse","","","","",""
