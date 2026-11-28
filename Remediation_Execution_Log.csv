@@ -1,0 +1,5 @@
+﻿"Person","Application","Role","ExecutedOn","ExecutedBy","Ticket"
+"David Fabre","Paiements-SEPA","Paiements-Validateur","2026-11-28","SOCIETY\Administrateur","REM-2026-001"
+"Elodie Loiseau","Tresorerie-Marches","Tresorerie-BackOffice","2026-11-28","SOCIETY\Administrateur","REM-2026-002"
+"Hugo Guerin","CRM","CRM-Lecture","2026-11-28","SOCIETY\Administrateur","REM-2026-003"
+"Cecile Durand","CoreBanking","CoreBanking-Admin","2026-11-28","SOCIETY\Administrateur","REM-2026-004"
