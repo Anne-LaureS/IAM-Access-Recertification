@@ -78,6 +78,12 @@ chacune contre l'approbation) portent sur 6 groupes ajoutés à l'annuaire : un 
 puis des comptes les a fait entrer dans midPoint (74 rôles), et chacune de leurs violations est relevée
 des deux côtés.
 
+**Après les révocations de la recertification.** Les révocations vérifiées dans l'annuaire
+([`Test-RemediationApplied.ps1`](../Test-RemediationApplied.ps1)) ont retiré trois cumuls Critique, dont
+celui de `Cecile Durand`, obtenu par un groupe imbriqué. Un nouvel import des comptes a fait disparaître
+les attributions retirées dans midPoint, et le recalcul relève **18 violations, les mêmes que le
+script** : 18 en commun, aucun écart. L'accès indirect qui faisait la seule différence n'existe plus.
+
 Deux contrôles préventifs ont été testés sur la règle « Paiements — Initiateur + Validateur » :
 
 | Blocage (`enforcement`) : testé, écarté | Approbation (`approval`) : retenue |

@@ -1,0 +1,2 @@
+# Scripts shell : fins de ligne Unix, même dans une copie Windows (sinon « bash\r » sous WSL).
+*.sh text eol=lf
