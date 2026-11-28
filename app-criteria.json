@@ -25,6 +25,7 @@
     { "Application": "DevOps",             "FinancialImpact": false, "Regulatory": "",       "SensitiveData": false, "Note": "Pipelines de mise en production" },
     { "Application": "Support-N3",         "FinancialImpact": false, "Regulatory": "",       "SensitiveData": false, "Note": "Accès technique aux environnements" },
     { "Application": "Helpdesk",           "FinancialImpact": false, "Regulatory": "",       "SensitiveData": false, "Note": "Traitement des tickets utilisateurs" },
-    { "Application": "Marketing",          "FinancialImpact": false, "Regulatory": "",       "SensitiveData": false, "Note": "Campagnes marketing" }
+    { "Application": "Marketing",          "FinancialImpact": false, "Regulatory": "",       "SensitiveData": false, "Note": "Campagnes marketing" },
+    { "Application": "IAM-Portail",        "FinancialImpact": false, "Regulatory": "",       "SensitiveData": true,  "Note": "Demandes et attribution des accès de tous les salariés" }
   ]
 }

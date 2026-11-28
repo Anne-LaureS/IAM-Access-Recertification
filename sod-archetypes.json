@@ -10,6 +10,26 @@
     "Comment": "Une même personne ne doit pas pouvoir préparer une opération puis l'approuver."
   },
   {
+    "Code": "A2",
+    "Name": "Attribuer un accès vs Approuver la demande d'accès",
+    "Side1Families": ["Attribution des accès"],
+    "Side2Families": ["Approbation / validation"],
+    "Side1Keywords": ["provisioning", "attribution"],
+    "Side2Keywords": ["approb", "valid"],
+    "ProposedLevel": "Critique",
+    "Comment": "Celui qui exécute l'attribution d'un accès ne doit pas approuver la demande : auto-élévation de privilèges."
+  },
+  {
+    "Code": "A3",
+    "Name": "Modifier une donnée de référence vs Valider",
+    "Side1Families": ["Modification de données de référence"],
+    "Side2Families": ["Approbation / validation"],
+    "Side1Keywords": ["modification", "coordonnees bancaires"],
+    "Side2Keywords": ["approb", "valid"],
+    "ProposedLevel": "Élevé",
+    "Comment": "Celui qui modifie une donnée sensible (ex : coordonnées bancaires d'un fournisseur) ne doit pas valider les opérations qui s'appuient sur elle."
+  },
+  {
     "Code": "A4",
     "Name": "Administrer vs Auditer / Contrôler",
     "Side1Families": ["Administration"],
@@ -20,6 +40,16 @@
     "Comment": "L'administrateur d'un périmètre ne doit pas contrôler les traces ou les alertes de ses propres actions."
   },
   {
+    "Code": "A5",
+    "Name": "Déployer vs Approuver le changement",
+    "Side1Families": ["Déploiement / mise en production"],
+    "Side2Families": ["Approbation / validation"],
+    "Side1Keywords": ["deploiement", "mise en production"],
+    "Side2Keywords": ["approb", "valid"],
+    "ProposedLevel": "Élevé",
+    "Comment": "Celui qui met en production ne doit pas approuver le changement qu'il déploie."
+  },
+  {
     "Code": "A6",
     "Name": "Paiement / Règlement vs Approbation",
     "Side1Families": ["Exécution financière"],
@@ -28,6 +58,16 @@
     "Side2Keywords": ["approb", "approuv", "valid"],
     "ProposedLevel": "Critique",
     "Comment": "Une même personne ne doit pas pouvoir émettre un paiement et l'approuver (fraude, bénéficiaire fictif)."
+  },
+  {
+    "Code": "A7",
+    "Name": "Créer des comptes vs Approuver les accès",
+    "Side1Families": ["Création de comptes"],
+    "Side2Families": ["Approbation / validation"],
+    "Side1Keywords": ["creation comptes", "creation des comptes"],
+    "Side2Keywords": ["approb", "valid"],
+    "ProposedLevel": "Élevé",
+    "Comment": "Celui qui crée les comptes ne doit pas approuver les accès qui leur sont attribués."
   },
   {
     "Code": "N2",

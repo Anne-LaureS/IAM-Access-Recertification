@@ -133,5 +133,41 @@
     "Level": "Élevé",
     "Status": "À valider",
     "Comment": "Proposée par Find-CandidateSoDRules.ps1 : configurer les outils de sécurité et qualifier les alertes qu'ils produisent. À confirmer par le propriétaire de SecOps."
+  },
+  {
+    "RuleName": "IAM — Provisioning + Approbateur des accès",
+    "Access1": "IAM-Portail:IAM-Provisioning",
+    "Access2": "IAM-Portail:IAM-ApprobateurAcces",
+    "Archetype": "A2",
+    "Level": "Critique",
+    "Status": "À valider",
+    "Comment": "Proposée par Find-CandidateSoDRules.ps1 : attribuer un accès et approuver la demande correspondante permet de s'accorder soi-même un privilège. À confirmer par le propriétaire d'IAM-Portail."
+  },
+  {
+    "RuleName": "IAM — Création de comptes + Approbateur des accès",
+    "Access1": "IAM-Portail:IAM-CreationComptes",
+    "Access2": "IAM-Portail:IAM-ApprobateurAcces",
+    "Archetype": "A7",
+    "Level": "Élevé",
+    "Status": "À valider",
+    "Comment": "Proposée par Find-CandidateSoDRules.ps1 : créer un compte puis approuver ses accès permet de créer un compte fictif doté de droits. À confirmer par le propriétaire d'IAM-Portail."
+  },
+  {
+    "RuleName": "ERP — Modification des tiers + Approbateur",
+    "Access1": "ERP:ERP-ModificationTiers",
+    "Access2": "ERP:ERP-Approbateur",
+    "Archetype": "A3",
+    "Level": "Élevé",
+    "Status": "À valider",
+    "Comment": "Proposée par Find-CandidateSoDRules.ps1 : modifier les coordonnées bancaires d'un fournisseur puis approuver ses commandes ouvre la voie au détournement de paiements. À confirmer par le propriétaire de l'ERP."
+  },
+  {
+    "RuleName": "ITSM — Déploiement + Approbateur des changements",
+    "Access1": "ITSM:ITSM-Deploiement",
+    "Access2": "ITSM:ITSM-ApprobateurChangement",
+    "Archetype": "A5",
+    "Level": "Élevé",
+    "Status": "À valider",
+    "Comment": "Proposée par Find-CandidateSoDRules.ps1 : déployer en production et approuver son propre changement supprime le contrôle du changement. À confirmer par le propriétaire de l'ITSM."
   }
 ]

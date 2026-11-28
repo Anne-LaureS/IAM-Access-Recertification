@@ -83,8 +83,12 @@ sur des mots-clés cherchés dans le nom et la description des rôles.
 | Code | Archétype | Familles opposées | Exemple trouvé dans le lab |
 |---|---|---|---|
 | A1 | Créer / Initier vs Approuver | Création / saisie — Approbation / validation | `KYC-Analyste` + `KYC-Validateur` |
+| A2 | Attribuer un accès vs Approuver la demande | Attribution des accès — Approbation / validation | `IAM-Provisioning` + `IAM-ApprobateurAcces` |
+| A3 | Modifier une donnée de référence vs Valider | Modification de données de référence — Approbation / validation | `ERP-ModificationTiers` + `ERP-Approbateur` |
 | A4 | Administrer vs Auditer / Contrôler | Administration — Contrôle / surveillance | `Security-Admin` + `SecOps-Analyste` |
+| A5 | Déployer vs Approuver le changement | Déploiement / mise en production — Approbation / validation | `ITSM-Deploiement` + `ITSM-ApprobateurChangement` |
 | A6 | Paiement / Règlement vs Approbation | Exécution financière — Approbation / validation | `Paiements-Initiateur` + `Paiements-Validateur` |
+| A7 | Créer des comptes vs Approuver les accès | Création de comptes — Approbation / validation | `IAM-CreationComptes` + `IAM-ApprobateurAcces` |
 | N2 | Administrer vs Exécuter une opération métier | Administration — Exécution financière ou Création / saisie | `CoreBanking-Admin` + `CoreBanking-Operateur` |
 | N3 | Initier vs Clôturer un même flux | Exécution financière — Exécution financière | `Tresorerie-FrontOffice` + `Tresorerie-BackOffice` |
 
@@ -138,7 +142,7 @@ la déduit de cinq critères et écrit [`app-criticality.json`](app-criticality.
 | Règle SoD validée sur l'application | détecté dans `sod-rules.json` | Élevé |
 
 Sans aucun critère, l'application est **Non sensible**. Sur le lab : 6 applications Très élevé
-(paiements, coeur bancaire, crédit, trésorerie, monétique, KYC), 13 Élevé et 1 Non sensible
+(paiements, coeur bancaire, crédit, trésorerie, monétique, KYC), 14 Élevé (dont `IAM-Portail`, données sensibles) et 1 Non sensible
 (Marketing). La déduction a corrigé le classement saisi à la main auparavant : **Helpdesk** passe de
 Non sensible à Élevé, parce qu'il porte un rôle d'administration (`Helpdesk-Admin`). Une violation
 prend la criticité la plus haute de ses deux applications.
@@ -279,12 +283,14 @@ campagne, ou dans `-AppCriticalityJson` pour une campagne générée sans elle.
 
 Les données d'exemple ([`sample-data/`](sample-data)) sont un audit réel du **lab Active Directory
 enrichi** décrit dans [LDAP-App-Role-Audit](https://github.com/Anne-LaureS/LDAP-App-Role-Audit) et
-[IAM-JML-Lifecycle](https://github.com/Anne-LaureS/IAM-JML-Lifecycle) : 20 applications, 81 lignes
-d'audit, 92 personnes. L'audit a été produit avec `-ResolveNested`, qui remplace les groupes
+[IAM-JML-Lifecycle](https://github.com/Anne-LaureS/IAM-JML-Lifecycle) : 21 applications, 88 lignes
+d'audit, 67 rôles, 92 personnes. L'audit a été produit avec `-ResolveNested`, qui remplace les groupes
 imbriqués par les personnes qu'ils contiennent ; sans cette option, les accès obtenus via un profil
-`G-ROLE-*` ne seraient pas vus. Les règles SoD sont dans [`sod-rules.json`](sod-rules.json) (15 règles :
-12 validées, dont 3 du lab initial et 9 bancaires, et 3 « À valider » proposées par
-`Find-CandidateSoDRules.ps1`). Les anomalies attendues sont listées dans
+`G-ROLE-*` ne seraient pas vus. Les règles SoD sont dans [`sod-rules.json`](sod-rules.json) (19 règles :
+12 validées, dont 3 du lab initial et 9 bancaires, et 7 « À valider » proposées par
+`Find-CandidateSoDRules.ps1`). L'application `IAM-Portail` et les rôles `ERP-ModificationTiers`,
+`ITSM-Deploiement` et `ITSM-ApprobateurChangement` ont été ajoutés au lab pour que les archétypes A2, A3,
+A5 et A7 aient un exemple réel. Les anomalies attendues sont listées dans
 [`Lab_ANOMALIES.md`](https://github.com/Anne-LaureS/IAM-JML-Lifecycle/blob/main/sample-data/Lab_ANOMALIES.md).
 
 Sortie réelle obtenue en exécutant les 4 scripts à la suite :
@@ -292,12 +298,12 @@ Sortie réelle obtenue en exécutant les 4 scripts à la suite :
 | Étape | Sortie |
 |---|---|
 | [`Find-CrossAppAdminOverlap.ps1`](Find-CrossAppAdminOverlap.ps1) | [`Candidate_SoD_Rules_Evidence.csv`](Candidate_SoD_Rules_Evidence.csv) — 4 candidats parmi 23 personnes ayant un rôle Admin : `lrousseau` (CRM + SIRH), `Enzo Riou` (CoreBanking + DevOps), `Fabien Guillot` (Monetique + Risques), `Nicolas Aubert` (ITSM + SecOps). Ne détecte que les cumuls Admin + Admin : les cumuls asymétriques (Admin + accès simple) restent à écrire à la main dans `sod-rules.json` |
-| [`Find-CandidateSoDRules.ps1`](Find-CandidateSoDRules.ps1) | [`Candidate_SoD_Rules_Archetypes_Evidence.csv`](Candidate_SoD_Rules_Archetypes_Evidence.csv) — **16 paires candidates** par familles de rôles (12 avec les seuls mots-clés). Les 6 paires du catalogue sont retrouvées, dont les trois ajoutées au statut « À valider » (`KYC-Analyste` + `KYC-Validateur`, `Risques-Admin` + `Risques-Analyste`, `Security-Admin` + `SecOps-Analyste`). Les 10 autres sont toutes de type N2 (administrer et exécuter dans la même application, par exemple `Credit-Admin` + `Credit-Analyste`) et ne concernent encore personne |
-| [`Find-SoDViolations.ps1`](Find-SoDViolations.ps1) | [`SoD_Violations.csv`](SoD_Violations.csv) — **17 violations** (9 Critique, 8 Élevé), au 2026-11-28. 14 relèvent des règles validées et ont une échéance ; 3 relèvent des règles « À valider » (`Sofia Brunet` sur KYC, `Fabien Guillot` sur Risques, `Lucas Baron` sur SecOps) et sont remontées sans échéance. Dérogations d'exemple : celle de `Nicolas Aubert` est active (échéance reportée au 2027-04-30), celle d'`Enzo Riou` est expirée, celle de `Bastien Henry` est non recevable (règle Critique), dont 11 issues des règles bancaires : Paiements initiateur + validateur (`David Fabre`, `Bastien Henry`), Crédit analyste + décisionnaire (`Maxime Chevalier`), Trésorerie front + back office (`Elodie Loiseau`), Admin Coeur bancaire + validateur Paiements (`Bastien Henry`, `Cecile Durand`), etc. `Cecile Durand` n'a cet accès Admin que **par un groupe imbriqué** : elle n'apparaît pas sans `-ResolveNested` |
-| [`Find-AlibiRoles.ps1`](Find-AlibiRoles.ps1) | [`Alibi_Roles_Candidates.csv`](Alibi_Roles_Candidates.csv) — **24 candidats** : 2 rôles vides (`Credit-Legacy-Admin`, `PAM-Privileged-Test`) et 22 quasi-vides à 1 membre, essentiellement des rôles Admin tenus par un seul administrateur, à arbitrer en revue plutôt qu'à supprimer |
+| [`Find-CandidateSoDRules.ps1`](Find-CandidateSoDRules.ps1) | [`Candidate_SoD_Rules_Archetypes_Evidence.csv`](Candidate_SoD_Rules_Archetypes_Evidence.csv) — **20 paires candidates** par familles de rôles (17 avec les seuls mots-clés). Les 10 paires du catalogue sont retrouvées, dont les 7 au statut « À valider » ; parmi elles, une paire par archétype ajouté : A2 (`IAM-Provisioning` + `IAM-ApprobateurAcces`), A3 (`ERP-ModificationTiers` + `ERP-Approbateur`), A5 (`ITSM-Deploiement` + `ITSM-ApprobateurChangement`), A7 (`IAM-CreationComptes` + `IAM-ApprobateurAcces`). Les 10 autres sont toutes de type N2 (administrer et exécuter dans la même application, par exemple `Credit-Admin` + `Credit-Analyste`) et ne concernent encore personne |
+| [`Find-SoDViolations.ps1`](Find-SoDViolations.ps1) | [`SoD_Violations.csv`](SoD_Violations.csv) — **21 violations** pour 20 personnes (10 Critique, 11 Élevé), au 2026-11-28. 14 relèvent des règles validées et ont une échéance, dont 11 issues des règles bancaires : Paiements initiateur + validateur (`David Fabre`, `Bastien Henry`), Crédit analyste + décisionnaire (`Maxime Chevalier`), Trésorerie front + back office (`Elodie Loiseau`), Admin Coeur bancaire + validateur Paiements (`Bastien Henry`, `Cecile Durand`), etc. `Cecile Durand` n'a cet accès Admin que **par un groupe imbriqué** : elle n'apparaît pas sans `-ResolveNested`. 7 relèvent des règles « À valider » et sont remontées sans échéance : `Sofia Brunet` (KYC), `Fabien Guillot` (Risques), `Lucas Baron` (SecOps), `Lucie Gaillard` (A2), `Gaspard Fleury` (A3), `Mehdi Kaci` (A5), `Zoe Petit` (A7). Dérogations d'exemple : celle de `Nicolas Aubert` est active (échéance reportée au 2027-04-30), celle d'`Enzo Riou` est expirée, celle de `Bastien Henry` est non recevable (règle Critique) |
+| [`Find-AlibiRoles.ps1`](Find-AlibiRoles.ps1) | [`Alibi_Roles_Candidates.csv`](Alibi_Roles_Candidates.csv) — **26 candidats** : 2 rôles vides (`Credit-Legacy-Admin`, `PAM-Privileged-Test`) et 24 quasi-vides à 1 membre, essentiellement des rôles Admin tenus par un seul administrateur, à arbitrer en revue plutôt qu'à supprimer (dont `IAM-CreationComptes` et `ERP-ModificationTiers`, tout juste créés) |
 | [`Find-DormantAccounts.ps1`](Find-DormantAccounts.ps1) | [`Dormant_Accounts.csv`](Dormant_Accounts.csv) — **8 constats sur 7 comptes** (101 comptes examinés, référentiel RH simulé de 97 lignes) : 4 orphelins (`legacy-admin`, `old-user01`, `old-user02`, `test-user`), 2 leavers encore actifs (`former-employee`, `stagiaire-2023`), 1 compte désactivé avec accès (`old-user01`) et 1 dormant réel (un compte personnel de l'annuaire, 148 jours sans connexion). Les 3 leavers traités par JML (désactivés, sans groupe) ne ressortent pas : c'est le bon comportement |
-| [`New-CertificationCampaign.ps1`](New-CertificationCampaign.ps1) | [`CertificationCampaign.csv`](CertificationCampaign.csv) — **166 lignes** à revoir (1 par personne/accès, 92 personnes) : 87 sur des applications Très élevé, 75 Élevé, 4 Non sensible (revue annuelle). La campagne semestrielle (`-Criticality 'Très élevé','Élevé'`) en compte 162. Seules les lignes liées aux violations SoD et à un mover mal traité (`Hugo Guerin`) sont décidées ici, à titre d'exemple : 29 décisions |
-| [`Complete-CertificationCampaign.ps1`](Complete-CertificationCampaign.ps1) | [`Remediation_Actions.csv`](Remediation_Actions.csv) — **15 révocations** (14 approuvés, 137 non traités), campagne close le 2026-11-28 : 11 à traiter sous 15 jours (application Très élevé ou rôle Admin), 4 sous 30 jours |
+| [`New-CertificationCampaign.ps1`](New-CertificationCampaign.ps1) | [`CertificationCampaign.csv`](CertificationCampaign.csv) — **177 lignes** à revoir (1 par personne/accès, 92 personnes) : 87 sur des applications Très élevé, 86 Élevé, 4 Non sensible (revue annuelle). La campagne semestrielle (`-Criticality 'Très élevé','Élevé'`) en compte 173. Seules les lignes liées aux violations SoD et à un mover mal traité (`Hugo Guerin`) sont décidées ici, à titre d'exemple : 29 décisions |
+| [`Complete-CertificationCampaign.ps1`](Complete-CertificationCampaign.ps1) | [`Remediation_Actions.csv`](Remediation_Actions.csv) — **15 révocations** (14 approuvés, 148 non traités), campagne close le 2026-11-28 : 11 à traiter sous 15 jours (application Très élevé ou rôle Admin), 4 sous 30 jours |
 
 Le **référentiel RH** ([`HR_Referential.csv`](sample-data/HR_Referential.csv), 97 comptes) est
 reconstruit par `Build-HrReferential.ps1` à partir d'un état de base (24 personnes), des flux RH de
@@ -321,7 +327,7 @@ La campagne se remplit à la main dans Excel/LibreOffice (colonne `Decision`) av
 
 ![Campagne de recertification filtrée sur les décisions prises](screenshots/campaign-decisions.png)
 
-Puis le traitement de la campagne par `Complete-CertificationCampaign.ps1` : 166 accès revus, 14 approuvés, 15 à révoquer, 137 non traités (lignes sans décision) :
+Puis le traitement de la campagne par `Complete-CertificationCampaign.ps1` : 14 approuvés, 15 à révoquer, le reste sans décision. La capture date d'avant l'ajout des rôles des archétypes A2, A3, A5 et A7 (166 accès revus, 137 non traités) ; la campagne actuelle compte 177 accès, dont 148 non traités, avec les mêmes décisions :
 
 ![Traitement de la campagne : 15 accès à révoquer](screenshots/campaign-completion.png)
 

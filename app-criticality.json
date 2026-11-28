@@ -79,6 +79,12 @@
       "Note": "Traitement des tickets utilisateurs"
     },
     {
+      "Application": "IAM-Portail",
+      "Criticality": "Élevé",
+      "Criteria": "données sensibles",
+      "Note": "Demandes et attribution des accès de tous les salariés"
+    },
+    {
       "Application": "ITSM",
       "Criticality": "Élevé",
       "Criteria": "rôles à privilèges, règle SoD validée",
