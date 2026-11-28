@@ -95,6 +95,21 @@ L'approbation s'applique aux règles validées ; une règle « À valider » est
 complet (règle sur le rôle, violation dans la vue XML, tâche de recalcul) est dans
 [docs/active-directory.md](docs/active-directory.md).
 
+## ✅ Campagne de certification native, révocation appliquée dans l'AD
+
+La recertification des scripts a été rejouée dans midPoint sur Paiements-SEPA
+([`Set-MidpointCertification.ps1`](Set-MidpointCertification.ps1)) : la propriétaire des rôles décide
+dans l'écran de revue, et à la clôture midPoint **retire lui-même le groupe dans l'AD**, grâce à un
+droit d'écriture limité à l'attribut `member` de ces 4 groupes. Deux révocations (un compte orphelin,
+un leaver encore actif), vérifiées ensuite directement dans l'annuaire.
+
+![Campagne close : 2 révocations remédiées](captures/75-certif-campagne2-remediee.png)
+
+Quatre constats, détaillés dans [docs/certification.md](docs/certification.md) : sans provisioning, la
+révocation est reprise au prochain import ; modifier un rôle demande l'accord de son propriétaire ;
+midPoint laisse le propriétaire revoir son propre accès ; un accès par groupe imbriqué
+(`adm-mfabre`, Paiements-Admin) échappe à la campagne.
+
 Avant cette comparaison, une prise en main de midPoint a été faite sur un CSV fictif (import, corrélation,
 rôles, campagne de certification, départ) : [docs/exercices.md](docs/exercices.md).
 
@@ -108,6 +123,7 @@ flowchart LR
         direction TB
         U[Utilisateurs] --- RO[Rôles issus<br/>des groupes]
     end
+    MP -.->|écriture limitée :<br/>membres des 4 groupes<br/>Paiements-SEPA| AD
     MP --- PG[("PostgreSQL 16")]
 ```
 
@@ -149,6 +165,10 @@ docker compose logs midpoint_server 2>&1 | grep "Administrator initial password"
 - midPoint s'arrête si l'**horloge recule** de plus de 10 secondes : sous Windows + WSL, resynchroniser
   l'heure de Windows (voir [docs/active-directory.md](docs/active-directory.md)).
 - Les comptes dormants ne peuvent pas être évalués : l'annuaire de test n'a que 4 dates de connexion.
+- Le connecteur AD **n'écrit que dans les 4 groupes Paiements-SEPA** (attribut `member`) : partout
+  ailleurs, midPoint reste en lecture, et une révocation décidée dans midPoint n'atteint pas l'AD.
+- **Auto-revue** : midPoint confie au propriétaire d'un rôle la revue de son propre accès ; à
+  configurer si on veut l'éviter (voir [docs/certification.md](docs/certification.md)).
 
 ## 🧹 Arrêt et nettoyage
 
