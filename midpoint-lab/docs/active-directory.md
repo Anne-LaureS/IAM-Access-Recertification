@@ -249,6 +249,22 @@ Les 7 règles « À valider » (KYC, Risques, SecOps, et les 4 dernières) ajout
 deux côtés. midPoint leur applique la détection seule : l'approbation préventive est réservée aux règles
 validées.
 
+**Après les révocations de la recertification (28/11/2026).** Quatre révocations décidées en campagne ont
+été exécutées puis vérifiées dans l'annuaire (voir le README du dépôt, étape 5) : `dfabre` perd
+`Paiements-Validateur`, `eloiseau` `Tresorerie-BackOffice`, `hguerin` `CRM-Lecture`, et `cdurand` est retirée
+du groupe imbriqué `G-ROLE-COREBANKING-ADMIN`. midPoint est remis à jour par une tâche d'import des comptes
+(les attributions issues de `memberOf` disparaissent avec le groupe), puis par
+`Set-MidpointSoDPolicies.ps1 -Recompute` :
+
+| | Violations |
+|---|---|
+| Script `Find-SoDViolations.ps1` sur l'annuaire actuel (avec résolution des groupes imbriqués) | 18 |
+| midPoint (attributions directes) | 18 |
+| Communes | 18 |
+
+Les deux outils convergent : la seule violation que midPoint ne voyait pas était celle de `cdurand`, par
+le groupe imbriqué, et elle a été supprimée. Le paragraphe suivant décrit l'écart tel qu'il était avant.
+
 La violation manquante porte sur la règle « Admin cœur bancaire + Validateur paiements » : l'accès
 administrateur y est indirect, par un groupe `G-ROLE-…` imbriqué, donc invisible tant que la hiérarchie
 n'est pas modélisée.
