@@ -29,7 +29,8 @@ PowerShell 7+.
 | # | Script | Rôle | Sortie |
 |---|---|---|---|
 | 0 | [`Find-CrossAppAdminOverlap.ps1`](Find-CrossAppAdminOverlap.ps1) | *(optionnel)* Amorce des règles SoD candidates quand `sod-rules.json` n'existe pas encore | `Candidate_SoD_Rules.json`, `Candidate_SoD_Rules_Evidence.csv` |
-| 0b | [`Find-CandidateSoDRules.ps1`](Find-CandidateSoDRules.ps1) | *(optionnel)* Propose des règles SoD candidates au sein d'une même application, par archétypes de conflits ([`sod-archetypes.json`](sod-archetypes.json)) | `Candidate_SoD_Rules_Archetypes.json`, `Candidate_SoD_Rules_Archetypes_Evidence.csv` |
+| 0a | [`Update-AppCriticality.ps1`](Update-AppCriticality.ps1) | Déduit la criticité de chaque application de critères déclarés et détectés | `app-criticality.json` |
+| 0b | [`Find-CandidateSoDRules.ps1`](Find-CandidateSoDRules.ps1) | *(optionnel)* Propose des règles SoD candidates au sein d'une même application, par archétypes de conflits entre familles de rôles ([`sod-archetypes.json`](sod-archetypes.json)) | `Candidate_SoD_Rules_Archetypes.json`, `Candidate_SoD_Rules_Archetypes_Evidence.csv` |
 | — | *(revue métier des candidats, puis écriture de `sod-rules.json`)* | | |
 | 1 | [`Find-SoDViolations.ps1`](Find-SoDViolations.ps1) | Détecte les personnes cumulant deux accès déclarés incompatibles, avec niveau de risque, criticité de l'application, dérogation et échéance | `SoD_Violations.csv` |
 | 2 | [`Find-AlibiRoles.ps1`](Find-AlibiRoles.ps1) | Repère les rôles vides ou quasi-vides, candidats à nettoyer | `Alibi_Roles_Candidates.csv` |
@@ -67,26 +68,30 @@ inspectant l'audit, comme pour les 2 autres règles de l'exemple ci-dessous.
 ### 0b. Proposer des règles candidates par archétypes (optionnel)
 
 ```powershell
-.\Find-CandidateSoDRules.ps1 -AuditCsv .\sample-data\LDAP_Applications_Roles_Audit.csv -SoDRulesJson .\sod-rules.json
+.\Find-CandidateSoDRules.ps1 -AuditCsv .\sample-data\LDAP_Applications_Roles_Audit.csv -RoleFamilyCsv .\sample-data\Role_Family_Mapping.csv -SoDRulesJson .\sod-rules.json
 ```
 
 Complète l'étape 0, limitée aux cumuls Admin + Admin entre applications. Ici, au sein de chaque
-application, les rôles dont le nom ou la description correspondent aux deux côtés d'un même
-**archétype de conflit** forment une paire candidate. Les archétypes et leurs mots-clés sont dans
-[`sod-archetypes.json`](sod-archetypes.json), construits à partir des rôles du lab :
+application, deux rôles situés de part et d'autre d'un même **archétype de conflit** forment une
+paire candidate. Un archétype oppose deux **familles de rôles** ([`sod-archetypes.json`](sod-archetypes.json)) ;
+le rattachement de chaque rôle à sa famille vient de `Get-RoleFamilyMapping.ps1`
+([LDAP-App-Role-Audit](https://github.com/Anne-LaureS/LDAP-App-Role-Audit)), copié dans
+[`sample-data/Role_Family_Mapping.csv`](sample-data/Role_Family_Mapping.csv). Le même modèle de rôles
+sert ainsi à classer les rôles et à détecter les conflits. Sans `-RoleFamilyCsv`, le script se replie
+sur des mots-clés cherchés dans le nom et la description des rôles.
 
-| Code | Archétype | Exemple trouvé dans le lab |
-|---|---|---|
-| A1 | Créer / Initier vs Approuver | `KYC-Analyste` (instruction) + `KYC-Validateur` |
-| A4 | Administrer vs Auditer / Contrôler | `Security-Admin` + `SecOps-Analyste` (qualification des alertes) |
-| A6 | Paiement / Règlement vs Approbation | `Paiements-Initiateur` (ordres de virement) + `Paiements-Validateur` |
-| N2 | Administrer vs Exécuter une opération métier | `CoreBanking-Admin` + `CoreBanking-Operateur` |
-| N3 | Initier vs Clôturer un même flux | `Tresorerie-FrontOffice` (négociation) + `Tresorerie-BackOffice` (confirmation) |
+| Code | Archétype | Familles opposées | Exemple trouvé dans le lab |
+|---|---|---|---|
+| A1 | Créer / Initier vs Approuver | Création / saisie — Approbation / validation | `KYC-Analyste` + `KYC-Validateur` |
+| A4 | Administrer vs Auditer / Contrôler | Administration — Contrôle / surveillance | `Security-Admin` + `SecOps-Analyste` |
+| A6 | Paiement / Règlement vs Approbation | Exécution financière — Approbation / validation | `Paiements-Initiateur` + `Paiements-Validateur` |
+| N2 | Administrer vs Exécuter une opération métier | Administration — Exécution financière ou Création / saisie | `CoreBanking-Admin` + `CoreBanking-Operateur` |
+| N3 | Initier vs Clôturer un même flux | Exécution financière — Exécution financière | `Tresorerie-FrontOffice` + `Tresorerie-BackOffice` |
 
-Chaque candidate porte l'archétype, un niveau proposé, le statut `Candidate`, le nombre de
-personnes qui cumulent déjà les deux rôles, et le nom de la règle existante si la paire est déjà
-au catalogue. Les mots-clés sont génériques : une candidate est à qualifier par le propriétaire de
-l'application avant d'entrer dans `sod-rules.json`.
+Chaque candidate porte l'archétype, les deux familles, un niveau proposé, le statut `Candidate`, le
+nombre de personnes qui cumulent déjà les deux rôles, et le nom de la règle existante si la paire est
+déjà au catalogue. Une candidate est à qualifier par le propriétaire de l'application avant d'entrer
+dans `sod-rules.json`.
 
 ### 1. Détection des violations SoD
 
@@ -117,11 +122,26 @@ toujours (niveau « Non qualifié », statut « Validée »).
 dans `sod-rules.json` ; ses violations sont remontées pour chiffrage, sans échéance) → `Validée`
 (les délais ci-dessous s'appliquent).
 
-**Criticité des applications.** [`app-criticality.json`](app-criticality.json) classe chaque
-application en **Très élevé** (impact financier direct ou LCB-FT : paiements, crédit, trésorerie,
-monétique, coeur bancaire, KYC), **Élevé** (données sensibles ou privilèges techniques) ou
-**Non sensible** (Helpdesk, Marketing). Une violation prend la criticité la plus haute de ses deux
-applications.
+**Criticité des applications.** Elle n'est pas saisie : [`Update-AppCriticality.ps1`](Update-AppCriticality.ps1)
+la déduit de cinq critères et écrit [`app-criticality.json`](app-criticality.json).
+
+```powershell
+.\Update-AppCriticality.ps1 -AuditCsv .\sample-data\LDAP_Applications_Roles_Audit.csv
+```
+
+| Critère | Origine | Effet |
+|---|---|---|
+| Impact financier | déclaré par le métier ([`app-criteria.json`](app-criteria.json)) | Très élevé |
+| Obligation réglementaire (ex : LCB-FT) | déclaré | Très élevé |
+| Données sensibles | déclaré | Élevé |
+| Rôles à privilèges (`Admin`) | détecté dans l'audit | Élevé |
+| Règle SoD validée sur l'application | détecté dans `sod-rules.json` | Élevé |
+
+Sans aucun critère, l'application est **Non sensible**. Sur le lab : 6 applications Très élevé
+(paiements, coeur bancaire, crédit, trésorerie, monétique, KYC), 13 Élevé et 1 Non sensible
+(Marketing). La déduction a corrigé le classement saisi à la main auparavant : **Helpdesk** passe de
+Non sensible à Élevé, parce qu'il porte un rôle d'administration (`Helpdesk-Admin`). Une violation
+prend la criticité la plus haute de ses deux applications.
 
 **Dérogations.** [`sod-exceptions.json`](sod-exceptions.json) liste les cumuls acceptés
 temporairement : personne, règle, dates de début et de fin, mesure compensatoire, approbateurs.
@@ -272,11 +292,11 @@ Sortie réelle obtenue en exécutant les 4 scripts à la suite :
 | Étape | Sortie |
 |---|---|
 | [`Find-CrossAppAdminOverlap.ps1`](Find-CrossAppAdminOverlap.ps1) | [`Candidate_SoD_Rules_Evidence.csv`](Candidate_SoD_Rules_Evidence.csv) — 4 candidats parmi 23 personnes ayant un rôle Admin : `lrousseau` (CRM + SIRH), `Enzo Riou` (CoreBanking + DevOps), `Fabien Guillot` (Monetique + Risques), `Nicolas Aubert` (ITSM + SecOps). Ne détecte que les cumuls Admin + Admin : les cumuls asymétriques (Admin + accès simple) restent à écrire à la main dans `sod-rules.json` |
-| [`Find-CandidateSoDRules.ps1`](Find-CandidateSoDRules.ps1) | [`Candidate_SoD_Rules_Archetypes_Evidence.csv`](Candidate_SoD_Rules_Archetypes_Evidence.csv) — **12 paires candidates**. Les trois qui concernaient déjà une personne (`KYC-Analyste` + `KYC-Validateur`, `Risques-Admin` + `Risques-Analyste`, `Security-Admin` + `SecOps-Analyste`) ont été ajoutées à `sod-rules.json` au statut « À valider » : 6 paires sont désormais au catalogue, 6 restent candidates |
+| [`Find-CandidateSoDRules.ps1`](Find-CandidateSoDRules.ps1) | [`Candidate_SoD_Rules_Archetypes_Evidence.csv`](Candidate_SoD_Rules_Archetypes_Evidence.csv) — **16 paires candidates** par familles de rôles (12 avec les seuls mots-clés). Les 6 paires du catalogue sont retrouvées, dont les trois ajoutées au statut « À valider » (`KYC-Analyste` + `KYC-Validateur`, `Risques-Admin` + `Risques-Analyste`, `Security-Admin` + `SecOps-Analyste`). Les 10 autres sont toutes de type N2 (administrer et exécuter dans la même application, par exemple `Credit-Admin` + `Credit-Analyste`) et ne concernent encore personne |
 | [`Find-SoDViolations.ps1`](Find-SoDViolations.ps1) | [`SoD_Violations.csv`](SoD_Violations.csv) — **17 violations** (9 Critique, 8 Élevé), au 2026-11-28. 14 relèvent des règles validées et ont une échéance ; 3 relèvent des règles « À valider » (`Sofia Brunet` sur KYC, `Fabien Guillot` sur Risques, `Lucas Baron` sur SecOps) et sont remontées sans échéance. Dérogations d'exemple : celle de `Nicolas Aubert` est active (échéance reportée au 2027-04-30), celle d'`Enzo Riou` est expirée, celle de `Bastien Henry` est non recevable (règle Critique), dont 11 issues des règles bancaires : Paiements initiateur + validateur (`David Fabre`, `Bastien Henry`), Crédit analyste + décisionnaire (`Maxime Chevalier`), Trésorerie front + back office (`Elodie Loiseau`), Admin Coeur bancaire + validateur Paiements (`Bastien Henry`, `Cecile Durand`), etc. `Cecile Durand` n'a cet accès Admin que **par un groupe imbriqué** : elle n'apparaît pas sans `-ResolveNested` |
 | [`Find-AlibiRoles.ps1`](Find-AlibiRoles.ps1) | [`Alibi_Roles_Candidates.csv`](Alibi_Roles_Candidates.csv) — **24 candidats** : 2 rôles vides (`Credit-Legacy-Admin`, `PAM-Privileged-Test`) et 22 quasi-vides à 1 membre, essentiellement des rôles Admin tenus par un seul administrateur, à arbitrer en revue plutôt qu'à supprimer |
 | [`Find-DormantAccounts.ps1`](Find-DormantAccounts.ps1) | [`Dormant_Accounts.csv`](Dormant_Accounts.csv) — **8 constats sur 7 comptes** (101 comptes examinés, référentiel RH simulé de 97 lignes) : 4 orphelins (`legacy-admin`, `old-user01`, `old-user02`, `test-user`), 2 leavers encore actifs (`former-employee`, `stagiaire-2023`), 1 compte désactivé avec accès (`old-user01`) et 1 dormant réel (un compte personnel de l'annuaire, 148 jours sans connexion). Les 3 leavers traités par JML (désactivés, sans groupe) ne ressortent pas : c'est le bon comportement |
-| [`New-CertificationCampaign.ps1`](New-CertificationCampaign.ps1) | [`CertificationCampaign.csv`](CertificationCampaign.csv) — **166 lignes** à revoir (1 par personne/accès, 92 personnes) : 87 sur des applications Très élevé, 71 Élevé, 8 Non sensible (revue annuelle). La campagne semestrielle (`-Criticality 'Très élevé','Élevé'`) en compte 158. Seules les lignes liées aux violations SoD et à un mover mal traité (`Hugo Guerin`) sont décidées ici, à titre d'exemple : 29 décisions |
+| [`New-CertificationCampaign.ps1`](New-CertificationCampaign.ps1) | [`CertificationCampaign.csv`](CertificationCampaign.csv) — **166 lignes** à revoir (1 par personne/accès, 92 personnes) : 87 sur des applications Très élevé, 75 Élevé, 4 Non sensible (revue annuelle). La campagne semestrielle (`-Criticality 'Très élevé','Élevé'`) en compte 162. Seules les lignes liées aux violations SoD et à un mover mal traité (`Hugo Guerin`) sont décidées ici, à titre d'exemple : 29 décisions |
 | [`Complete-CertificationCampaign.ps1`](Complete-CertificationCampaign.ps1) | [`Remediation_Actions.csv`](Remediation_Actions.csv) — **15 révocations** (14 approuvés, 137 non traités), campagne close le 2026-11-28 : 11 à traiter sous 15 jours (application Très élevé ou rôle Admin), 4 sous 30 jours |
 
 Le **référentiel RH** ([`HR_Referential.csv`](sample-data/HR_Referential.csv), 97 comptes) est

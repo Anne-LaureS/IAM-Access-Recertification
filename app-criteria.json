@@ -1,0 +1,30 @@
+{
+  "Comment": "Critères de criticité DÉCLARÉS par le métier ou le propriétaire de l'application : ce que l'annuaire ne peut pas dire. Les deux autres critères (rôles à privilèges, règle SoD validée) sont détectés par Update-AppCriticality.ps1, qui en déduit app-criticality.json.",
+  "Levels": {
+    "Très élevé": "Impact financier direct (paiement, crédit, trésorerie, cartes) ou obligation réglementaire forte (LCB-FT). Recertification semestrielle, écarts corrigés sous 15 jours.",
+    "Élevé": "Données sensibles, rôles à privilèges ou règle SoD validée. Recertification semestrielle, écarts corrigés sous 30 jours.",
+    "Non sensible": "Aucun des critères. Recertification annuelle, écarts corrigés sous 30 jours."
+  },
+  "Applications": [
+    { "Application": "Paiements-SEPA",     "FinancialImpact": true,  "Regulatory": "",       "SensitiveData": false, "Note": "Émission et validation des virements" },
+    { "Application": "CoreBanking",        "FinancialImpact": true,  "Regulatory": "",       "SensitiveData": true,  "Note": "Tenue des comptes clients" },
+    { "Application": "Credit",             "FinancialImpact": true,  "Regulatory": "",       "SensitiveData": true,  "Note": "Octroi de financements" },
+    { "Application": "Tresorerie-Marches", "FinancialImpact": true,  "Regulatory": "",       "SensitiveData": false, "Note": "Opérations de marché et règlements" },
+    { "Application": "Monetique",          "FinancialImpact": true,  "Regulatory": "",       "SensitiveData": true,  "Note": "Gestion des cartes et oppositions" },
+    { "Application": "KYC-LCBFT",          "FinancialImpact": false, "Regulatory": "LCB-FT", "SensitiveData": true,  "Note": "Connaissance client et lutte anti-blanchiment" },
+    { "Application": "Comptabilite",       "FinancialImpact": false, "Regulatory": "",       "SensitiveData": true,  "Note": "Écritures comptables" },
+    { "Application": "ERP",                "FinancialImpact": false, "Regulatory": "",       "SensitiveData": false, "Note": "Commandes et fournisseurs" },
+    { "Application": "Achats",             "FinancialImpact": false, "Regulatory": "",       "SensitiveData": false, "Note": "Engagement des dépenses" },
+    { "Application": "Risques",            "FinancialImpact": false, "Regulatory": "",       "SensitiveData": true,  "Note": "Indicateurs et limites de risque" },
+    { "Application": "SIRH",               "FinancialImpact": false, "Regulatory": "",       "SensitiveData": true,  "Note": "Données personnelles des salariés" },
+    { "Application": "RH",                 "FinancialImpact": false, "Regulatory": "",       "SensitiveData": true,  "Note": "Données personnelles des salariés" },
+    { "Application": "CRM",                "FinancialImpact": false, "Regulatory": "",       "SensitiveData": true,  "Note": "Données clients" },
+    { "Application": "Juridique",          "FinancialImpact": false, "Regulatory": "",       "SensitiveData": true,  "Note": "Dossiers juridiques confidentiels" },
+    { "Application": "ITSM",               "FinancialImpact": false, "Regulatory": "",       "SensitiveData": false, "Note": "Administration de l'infrastructure" },
+    { "Application": "SecOps",             "FinancialImpact": false, "Regulatory": "",       "SensitiveData": false, "Note": "Outils de sécurité et journaux" },
+    { "Application": "DevOps",             "FinancialImpact": false, "Regulatory": "",       "SensitiveData": false, "Note": "Pipelines de mise en production" },
+    { "Application": "Support-N3",         "FinancialImpact": false, "Regulatory": "",       "SensitiveData": false, "Note": "Accès technique aux environnements" },
+    { "Application": "Helpdesk",           "FinancialImpact": false, "Regulatory": "",       "SensitiveData": false, "Note": "Traitement des tickets utilisateurs" },
+    { "Application": "Marketing",          "FinancialImpact": false, "Regulatory": "",       "SensitiveData": false, "Note": "Campagnes marketing" }
+  ]
+}
