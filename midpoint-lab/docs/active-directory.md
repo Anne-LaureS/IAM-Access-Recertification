@@ -170,8 +170,8 @@ Les 5 rôles en plus (`Achats-Admin`, `Credit-Admin`, `KYC-Admin`, `Paiements-Ad
 imbriqué. midPoint les voit vides parce que la hiérarchie n'est pas modélisée : sans elle, ce contrôle
 produit des faux positifs.
 
-**Séparation des tâches (SoD).** Les 15 règles de `sod-rules.json` (deux accès incompatibles par règle ;
-12 validées, 3 « À valider »)
+**Séparation des tâches (SoD).** Les 19 règles de `sod-rules.json` (deux accès incompatibles par règle ;
+12 validées, 7 « À valider »)
 sont traduites en **règles d'exclusion natives** de midPoint par
 [`Set-MidpointSoDPolicies.ps1`](../Set-MidpointSoDPolicies.ps1) : chaque rôle `Access1` reçoit une règle de
 politique (`policyRule`) dont la contrainte `exclusion` vise le rôle `Access2`, avec deux actions :
@@ -212,17 +212,37 @@ l'ajout des 3 règles « À valider » (saisie du mot de passe retirée de la ca
 
 ![Exécution de Set-MidpointSoDPolicies.ps1](../captures/68-sod-script-execute.png)
 
+**Ajout des 4 dernières règles.** Quatre archétypes SoD n'avaient pas d'exemple dans le lab : attribuer
+un accès, créer des comptes, modifier une donnée de référence, déployer, chacun contre l'approbation.
+Six groupes ont été créés dans `OU=Applications` pour les illustrer (`IAM-Provisioning`,
+`IAM-CreationComptes`, `IAM-ApprobateurAcces`, `ERP-ModificationTiers`, `ITSM-Deploiement`,
+`ITSM-ApprobateurChangement`), avec un cumul de démonstration par règle. midPoint les a pris en compte
+par deux tâches d'import relancées sur la ressource AD : les groupes d'abord (6 rôles créés, 74 au
+total), puis les comptes (attributions issues de `memberOf`). Le script a ensuite ajouté les 4 règles
+d'exclusion et mis à jour les 15 existantes :
+
+```
+Règles SoD : 19 ; rôles midPoint : 74
+  + IAM-Provisioning exclut IAM-ApprobateurAcces  (IAM — Provisioning + Approbateur des accès)
+  + IAM-CreationComptes exclut IAM-ApprobateurAcces  (IAM — Création de comptes + Approbateur des accès)
+  + ERP-ModificationTiers exclut ERP-Approbateur  (ERP — Modification des tiers + Approbateur)
+  + ITSM-Deploiement exclut ITSM-ApprobateurChangement  (ITSM — Déploiement + Approbateur des changements)
+Règles d'exclusion ajoutées : 4 ; déjà présentes (actions mises à jour) : 15
+=== midPoint signale 20 violation(s) SoD sur 19 utilisateur(s) ===
+```
+
 Comparaison avec le script PowerShell :
 
 | | Violations |
 |---|---|
-| Script `Find-SoDViolations.ps1` (avec résolution des groupes imbriqués) | 17 |
-| midPoint (attributions directes) | 16 |
-| Communes | 16 |
+| Script `Find-SoDViolations.ps1` (avec résolution des groupes imbriqués) | 21 |
+| midPoint (attributions directes) | 20 |
+| Communes | 20 |
 | Présentes seulement dans midPoint | 0 |
 
-Les 3 règles « À valider » (KYC, Risques, SecOps) ajoutent chacune une violation, des deux côtés. midPoint
-leur applique la détection seule : l'approbation préventive est réservée aux règles validées.
+Les 7 règles « À valider » (KYC, Risques, SecOps, et les 4 dernières) ajoutent chacune une violation, des
+deux côtés. midPoint leur applique la détection seule : l'approbation préventive est réservée aux règles
+validées.
 
 La violation manquante porte sur la règle « Admin cœur bancaire + Validateur paiements » : l'accès
 administrateur y est indirect, par un groupe `G-ROLE-…` imbriqué, donc invisible tant que la hiérarchie

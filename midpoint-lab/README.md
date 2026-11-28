@@ -71,8 +71,12 @@ recalcul des utilisateurs et liste les violations relevées par midPoint lui-mê
 
 ![Exécution de Set-MidpointSoDPolicies.ps1](captures/68-sod-script-execute.png)
 
-Avec les 15 règles (12 validées, 3 « À valider »), midPoint relève **16 violations** et le script PowerShell
-17 : 16 en commun, aucune propre à midPoint ; la différence est un accès obtenu par un groupe imbriqué.
+Avec les 19 règles (12 validées, 7 « À valider »), midPoint relève **20 violations** et le script PowerShell
+21 : 20 en commun, aucune propre à midPoint ; la différence est un accès obtenu par un groupe imbriqué.
+Les 4 dernières règles (attribuer un accès, créer des comptes, modifier une donnée de référence, déployer,
+chacune contre l'approbation) portent sur 6 groupes ajoutés à l'annuaire : un nouvel import des groupes
+puis des comptes les a fait entrer dans midPoint (74 rôles), et chacune de leurs violations est relevée
+des deux côtés.
 
 Deux contrôles préventifs ont été testés sur la règle « Paiements — Initiateur + Validateur » :
 
@@ -155,7 +159,8 @@ désaccord entre mot de passe et base.
 
 ## 📸 État final
 
-121 utilisateurs (112 actifs), 68 rôles dont 61 issus des groupes, 3 ressources.
+121 utilisateurs (112 actifs), 68 rôles dont 61 issus des groupes, 3 ressources. Après l'ajout des
+6 groupes des 4 dernières règles SoD : 123 utilisateurs (112 actifs), 74 rôles dont 67 issus des groupes.
 
 ![Tableau de bord final](captures/61-tableau-de-bord-final.png)
 
