@@ -36,9 +36,9 @@ PowerShell 7+.
 | 2 | [`Find-AlibiRoles.ps1`](Find-AlibiRoles.ps1) | Repère les rôles vides ou quasi-vides, candidats à nettoyer | `Alibi_Roles_Candidates.csv` |
 | 2a | [`Build-HrReferential.ps1`](Build-HrReferential.ps1) | *(prépare l'entrée de 2b)* Reconstruit le référentiel RH depuis des sources indépendantes de l'annuaire : état de base du personnel, flux RH rejoués, registre des comptes techniques | `HR_Referential.csv` |
 | 2b | [`Find-DormantAccounts.ps1`](Find-DormantAccounts.ps1) | Détecte les comptes dormants, orphelins, leavers encore actifs et désactivés qui gardent des accès (croise inventaire des comptes, audit des rôles et référentiel RH) | `Dormant_Accounts.csv` |
-| 3 | [`New-CertificationCampaign.ps1`](New-CertificationCampaign.ps1) | Génère une feuille de revue (1 ligne par personne + accès) | `CertificationCampaign_AAAA-MM-JJ.csv` |
-| — | *(remplissage manuel de la colonne Decision par les reviewers)* | | |
-| 4 | [`Complete-CertificationCampaign.ps1`](Complete-CertificationCampaign.ps1) | Traite la feuille remplie en liste de révocations | `Remediation_Actions.csv` |
+| 3 | [`New-CertificationCampaign.ps1`](New-CertificationCampaign.ps1) | Génère une feuille de revue (1 ligne par personne + accès) : reviewer attribué sans auto-revue ([`app-owners.json`](app-owners.json)), signaux de risque, priorité et recommandation par ligne | `CertificationCampaign_AAAA-MM-JJ.csv` |
+| — | *(remplissage manuel des colonnes Decision et DecidedOn par les reviewers)* | | |
+| 4 | [`Complete-CertificationCampaign.ps1`](Complete-CertificationCampaign.ps1) | Traite la feuille remplie : révocations, contrôle de la qualité de la revue, règle de clôture des lignes non traitées, preuve d'audit | `Remediation_Actions.csv`, `Review_Quality.csv`, `Untreated_Actions.csv`, `Campaign_Evidence.json` |
 
 ## ▶️ Utilisation
 
@@ -247,12 +247,34 @@ propriétaire du compte**, pas des confirmations.
 ### 3. Génération d'une campagne de recertification
 
 ```powershell
-.\New-CertificationCampaign.ps1 -AuditCsv .\sample-data\LDAP_Applications_Roles_Audit.csv -AppCriticalityJson .\app-criticality.json -OutputCsv .\CertificationCampaign.csv
+.\New-CertificationCampaign.ps1 -AuditCsv .\sample-data\LDAP_Applications_Roles_Audit.csv -AppCriticalityJson .\app-criticality.json `
+    -AppOwnersJson .\app-owners.json -SoDViolationsCsv .\SoD_Violations.csv -DormantAccountsCsv .\Dormant_Accounts.csv `
+    -OutputCsv .\CertificationCampaign.csv
 ```
 
-Produit un CSV (ouvrable dans Excel/LibreOffice) avec une ligne par personne + accès, et des
-colonnes vides `Reviewer`, `Decision`, `Comment` à faire remplir par le propriétaire de
-l'application ou le manager concerné. `Decision` attend `Approve` ou `Revoke`.
+Produit un CSV (ouvrable dans Excel/LibreOffice) avec une ligne par personne + accès, et les
+colonnes à remplir par le reviewer : `Decision` (`Approve` ou `Revoke`), `DecidedOn` (date de la
+décision) et `Comment`.
+
+**Qui revoit.** Avec `-AppOwnersJson`, le reviewer est attribué d'office : le propriétaire de
+l'application ([`app-owners.json`](app-owners.json), donnée déclarée, personnes fictives du lab).
+**Personne ne revoit ses propres accès** : si le propriétaire est le titulaire, la ligne passe à son
+suppléant, et si le suppléant l'est aussi, au comité des accès. La colonne `ReviewerRole` dit
+lequel a été retenu.
+
+**Avec quel contexte.** Avec `-SoDViolationsCsv` et `-DormantAccountsCsv`, chaque ligne porte ce qu'il
+faut savoir pour décider, au lieu de tout approuver par défaut :
+
+| Colonne | Contenu |
+|---|---|
+| `RiskFlags` | cumul SoD (niveau, règle, état de la dérogation), compte orphelin, leaver encore actif, désactivé avec accès, dormant, rôle à privilèges |
+| `RiskScore` | criticité de l'application (1 à 3) + cumul SoD (validé sans dérogation : 3 à 5 selon le niveau ; à valider : 2 ; sous dérogation active : 1) + compte à risque (1 à 4 selon la gravité) + rôle à privilèges (2) |
+| `Priority` | Haute (6 et plus : par exemple un leaver encore actif sur une application Très élevé), Moyenne (4 ou 5), Basse |
+| `Recommendation` | l'action que les faits dictent : révoquer (compte orphelin, leaver, désactivé), révoquer l'un des deux rôles d'un cumul, justifier, maintenir sous dérogation |
+
+La campagne est triée par reviewer, puis par score décroissant : chacun voit d'abord ses lignes les
+plus risquées. `-PreviousCampaignCsv` reprend les décisions d'une campagne précédente (même personne,
+application et rôle), par exemple pour régénérer une campagne en cours sans perdre ce qui est décidé.
 
 Avec `-AppCriticalityJson`, chaque ligne indique la criticité de l'application et la fréquence de
 revue qui en découle : **semestrielle** pour les applications Très élevé et Élevé, **annuelle** pour
@@ -266,18 +288,45 @@ semestrielle :
 ### 4. Traitement de la campagne remplie
 
 ```powershell
-.\Complete-CertificationCampaign.ps1 -CampaignCsv .\CertificationCampaign.csv -OutputCsv .\Remediation_Actions.csv
+.\Complete-CertificationCampaign.ps1 -CampaignCsv .\CertificationCampaign.csv -AppOwnersJson .\app-owners.json `
+    -SoDViolationsCsv .\SoD_Violations.csv -ClosedOn 2026-11-28 -ReviewDeadline 2026-11-28
 ```
 
-Lit la colonne `Decision` remplie (insensible à la casse) et produit :
-- un CSV des accès à révoquer ([`Remediation_Actions.csv`](Remediation_Actions.csv) par défaut)
-- un résumé en console : nombre d'accès approuvés, révoqués, et non traités (lignes où
-  `Decision` est resté vide ou ne vaut ni `Approve` ni `Revoke`)
+Lit les colonnes `Decision` (insensible à la casse) et `DecidedOn`, et produit quatre fichiers.
 
-Chaque révocation reçoit une **échéance**, comptée depuis la clôture de la campagne (`-ClosedOn`,
-aujourd'hui par défaut) : **15 jours** pour une application Très élevé ou un rôle à privilèges
-(`-PrivilegedRolePattern`, `Admin` par défaut), **30 jours** sinon. La criticité est lue dans la
-campagne, ou dans `-AppCriticalityJson` pour une campagne générée sans elle.
+**1. Révocations** ([`Remediation_Actions.csv`](Remediation_Actions.csv)). Chaque révocation reçoit
+une **échéance**, comptée depuis la clôture de la campagne (`-ClosedOn`, aujourd'hui par défaut) :
+**15 jours** pour une application Très élevé ou un rôle à privilèges (`-PrivilegedRolePattern`,
+`Admin` par défaut), **30 jours** sinon. La criticité est lue dans la campagne, ou dans
+`-AppCriticalityJson` pour une campagne générée sans elle.
+
+**2. Qualité de la revue** ([`Review_Quality.csv`](Review_Quality.csv)). Une revue de façade se
+repère dans les décisions :
+
+| Constat | Ce qui le déclenche |
+|---|---|
+| Auto-revue | le reviewer est le titulaire de l'accès |
+| Décision non datée | `Decision` remplie, `DecidedOn` vide |
+| Décision après l'échéance | `DecidedOn` postérieure à `-ReviewDeadline` |
+| Compte à risque approuvé | `Approve` alors que la recommandation était de révoquer (orphelin, leaver actif, désactivé avec accès) |
+| Cumul SoD maintenu | (avec `-SoDViolationsCsv`) cumul d'une règle validée sans dérogation active, dont un rôle est approuvé et aucun n'est révoqué |
+| Approbation systématique | reviewer qui a décidé au moins `-RubberStampMinimum` lignes (5) sans aucune révocation |
+
+**3. Lignes non traitées** ([`Untreated_Actions.csv`](Untreated_Actions.csv)). La règle de clôture dit
+quoi faire d'une ligne restée sans décision à l'échéance : **révocation par défaut** pour une
+application Très élevé, un rôle à privilèges ou une ligne de priorité Haute (un accès sensible non
+justifié n'est pas conservé) ; **escalade** sinon : relance, puis décision par le suppléant ou le
+comité des accès (colonne `EscalateTo`). Sans `-ApplyUntreatedPolicy`, ces actions sont seulement
+listées (campagne en cours) ; avec, les révocations par défaut rejoignent `Remediation_Actions.csv`.
+
+**4. Preuve d'audit** ([`Campaign_Evidence.json`](Campaign_Evidence.json)). Dates de clôture et
+d'échéance, règles appliquées, compteurs, avancement de chaque reviewer, et **empreinte SHA-256** de
+la campagne revue et de chaque fichier produit. Une modification ultérieure de la campagne close se
+voit en recalculant l'empreinte (`Get-FileHash .\CertificationCampaign.csv`).
+
+Les six contrôles de qualité ont été vérifiés sur une copie piégée de la campagne (une auto-revue,
+une décision non datée, une décision tardive, un leaver approuvé, un cumul SoD critique approuvé,
+un reviewer qui approuve 5 lignes sans rien révoquer) : chacun est détecté.
 
 ## 📊 Exemple de bout en bout
 
@@ -302,8 +351,8 @@ Sortie réelle obtenue en exécutant les 4 scripts à la suite :
 | [`Find-SoDViolations.ps1`](Find-SoDViolations.ps1) | [`SoD_Violations.csv`](SoD_Violations.csv) — **21 violations** pour 20 personnes (10 Critique, 11 Élevé), au 2026-11-28. 14 relèvent des règles validées et ont une échéance, dont 11 issues des règles bancaires : Paiements initiateur + validateur (`David Fabre`, `Bastien Henry`), Crédit analyste + décisionnaire (`Maxime Chevalier`), Trésorerie front + back office (`Elodie Loiseau`), Admin Coeur bancaire + validateur Paiements (`Bastien Henry`, `Cecile Durand`), etc. `Cecile Durand` n'a cet accès Admin que **par un groupe imbriqué** : elle n'apparaît pas sans `-ResolveNested`. 7 relèvent des règles « À valider » et sont remontées sans échéance : `Sofia Brunet` (KYC), `Fabien Guillot` (Risques), `Lucas Baron` (SecOps), `Lucie Gaillard` (A2), `Gaspard Fleury` (A3), `Mehdi Kaci` (A5), `Zoe Petit` (A7). Dérogations d'exemple : celle de `Nicolas Aubert` est active (échéance reportée au 2027-04-30), celle d'`Enzo Riou` est expirée, celle de `Bastien Henry` est non recevable (règle Critique) |
 | [`Find-AlibiRoles.ps1`](Find-AlibiRoles.ps1) | [`Alibi_Roles_Candidates.csv`](Alibi_Roles_Candidates.csv) — **26 candidats** : 2 rôles vides (`Credit-Legacy-Admin`, `PAM-Privileged-Test`) et 24 quasi-vides à 1 membre, essentiellement des rôles Admin tenus par un seul administrateur, à arbitrer en revue plutôt qu'à supprimer (dont `IAM-CreationComptes` et `ERP-ModificationTiers`, tout juste créés) |
 | [`Find-DormantAccounts.ps1`](Find-DormantAccounts.ps1) | [`Dormant_Accounts.csv`](Dormant_Accounts.csv) — **8 constats sur 7 comptes** (101 comptes examinés, référentiel RH simulé de 97 lignes) : 4 orphelins (`legacy-admin`, `old-user01`, `old-user02`, `test-user`), 2 leavers encore actifs (`former-employee`, `stagiaire-2023`), 1 compte désactivé avec accès (`old-user01`) et 1 dormant réel (un compte personnel de l'annuaire, 148 jours sans connexion). Les 3 leavers traités par JML (désactivés, sans groupe) ne ressortent pas : c'est le bon comportement |
-| [`New-CertificationCampaign.ps1`](New-CertificationCampaign.ps1) | [`CertificationCampaign.csv`](CertificationCampaign.csv) — **177 lignes** à revoir (1 par personne/accès, 92 personnes) : 87 sur des applications Très élevé, 86 Élevé, 4 Non sensible (revue annuelle). La campagne semestrielle (`-Criticality 'Très élevé','Élevé'`) en compte 173. Seules les lignes liées aux violations SoD et à un mover mal traité (`Hugo Guerin`) sont décidées ici, à titre d'exemple : 29 décisions |
-| [`Complete-CertificationCampaign.ps1`](Complete-CertificationCampaign.ps1) | [`Remediation_Actions.csv`](Remediation_Actions.csv) — **15 révocations** (14 approuvés, 148 non traités), campagne close le 2026-11-28 : 11 à traiter sous 15 jours (application Très élevé ou rôle Admin), 4 sous 30 jours |
+| [`New-CertificationCampaign.ps1`](New-CertificationCampaign.ps1) | [`CertificationCampaign.csv`](CertificationCampaign.csv) — **177 lignes** à revoir (1 par personne/accès, 92 personnes) : 87 sur des applications Très élevé, 86 Élevé, 4 Non sensible (revue annuelle). La campagne semestrielle (`-Criticality 'Très élevé','Élevé'`) en compte 173. **39 reviewers** : 148 lignes vont au propriétaire, 29 à son suppléant parce que le propriétaire est lui-même le titulaire (par exemple `Nicolas Aubert`, propriétaire d'ITSM, dont les accès ITSM sont revus par `Pauline Renard`). **34 lignes de priorité Haute** (cumuls SoD sans dérogation, comptes orphelins ou leavers, rôles Admin sur une application Très élevé), 28 Moyenne, 115 Basse ; 62 lignes portent une recommandation. Seules les lignes liées aux violations SoD et à un mover mal traité (`Hugo Guerin`) sont décidées ici, à titre d'exemple : 29 décisions, datées du jour où elles ont été prises (15 et 24/09/2026), reprises avec `-PreviousCampaignCsv` |
+| [`Complete-CertificationCampaign.ps1`](Complete-CertificationCampaign.ps1) | [`Remediation_Actions.csv`](Remediation_Actions.csv) — **15 révocations** (14 approuvés, 148 non traités), campagne close le 2026-11-28 : 11 à traiter sous 15 jours (application Très élevé ou rôle Admin), 4 sous 30 jours. [`Review_Quality.csv`](Review_Quality.csv) : **aucun constat** sur les 29 décisions (aucune auto-revue, toutes datées avant l'échéance, aucun cumul validé maintenu sans dérogation). [`Untreated_Actions.csv`](Untreated_Actions.csv) : à la clôture, les 148 lignes non traitées donneraient **81 révocations par défaut** (72 sur une application Très élevé, 9 rôles à privilèges) et **67 escalades** ; la règle n'est pas appliquée ici, la campagne d'exemple n'ayant pas de vrais reviewers. [`Campaign_Evidence.json`](Campaign_Evidence.json) : empreintes SHA-256 et avancement par reviewer (par exemple `Olivier Bourgeois`, propriétaire de CoreBanking : 30 lignes, 4 décidées, 2 lignes Haute restantes) |
 
 Le **référentiel RH** ([`HR_Referential.csv`](sample-data/HR_Referential.csv), 97 comptes) est
 reconstruit par `Build-HrReferential.ps1` à partir d'un état de base (24 personnes), des flux RH de
@@ -323,7 +372,7 @@ démontré que sur ce compte.
 Sur le **lab initial** (8 applications, 21 utilisateurs), la même chaîne avait donné 3 violations
 SoD, 12 candidats rôles alibi, une campagne de 32 lignes et 3 révocations.
 
-La campagne se remplit à la main dans Excel/LibreOffice (colonne `Decision`) avant l'étape 4. Ci-dessous, la campagne du lab enrichi filtrée sur les lignes décidées (14 `Approve`, 15 `Revoke`) :
+La campagne se remplit à la main dans Excel/LibreOffice (colonnes `Decision` et `DecidedOn`) avant l'étape 4. Ci-dessous, la campagne du lab enrichi filtrée sur les lignes décidées (14 `Approve`, 15 `Revoke`) ; la capture date d'avant l'attribution des reviewers et les colonnes de risque :
 
 ![Campagne de recertification filtrée sur les décisions prises](screenshots/campaign-decisions.png)
 

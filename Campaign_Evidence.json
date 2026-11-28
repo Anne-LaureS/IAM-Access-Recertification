@@ -1,0 +1,401 @@
+{
+    "campaign":  "CertificationCampaign.csv",
+    "closedOn":  "2026-11-28",
+    "reviewDeadline":  "2026-11-28",
+    "generatedAt":  "2026-11-28T22:16:17",
+    "generatedBy":  "Complete-CertificationCampaign.ps1",
+    "policy":  {
+                   "revocationDelays":  "Très élevé ou rôle à privilèges : 15 jours ; autres : 30 jours",
+                   "untreatedLines":  "Très élevé, rôle à privilèges ou priorité Haute : révocation par défaut ; autres : escalade",
+                   "untreatedPolicyApplied":  false,
+                   "rubberStampMinimum":  5
+               },
+    "counts":  {
+                   "lines":  177,
+                   "approved":  14,
+                   "revoked":  15,
+                   "untreated":  148,
+                   "defaultRevocations":  81,
+                   "escalations":  67,
+                   "qualityFindings":  0
+               },
+    "reviewers":  [
+                      {
+                          "Reviewer":  "Alexis Maillard",
+                          "Lines":  1,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  1,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Arthur Colas",
+                          "Lines":  4,
+                          "Approved":  1,
+                          "Revoked":  0,
+                          "Untreated":  3,
+                          "CompletionPercent":  25,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Bertrand Caron",
+                          "Lines":  2,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  2,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Camille Roussel",
+                          "Lines":  10,
+                          "Approved":  2,
+                          "Revoked":  1,
+                          "Untreated":  7,
+                          "CompletionPercent":  30,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "cbenali",
+                          "Lines":  1,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  1,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Clara Picard",
+                          "Lines":  1,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  1,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Damien Roy",
+                          "Lines":  2,
+                          "Approved":  1,
+                          "Revoked":  0,
+                          "Untreated":  1,
+                          "CompletionPercent":  50,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Emma Bonnet",
+                          "Lines":  2,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  2,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Hector Bertin",
+                          "Lines":  7,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  7,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  1
+                      },
+                      {
+                          "Reviewer":  "Ines Mercier",
+                          "Lines":  2,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  2,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  1
+                      },
+                      {
+                          "Reviewer":  "Jade Moulin",
+                          "Lines":  1,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  1,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Jules Barre",
+                          "Lines":  7,
+                          "Approved":  2,
+                          "Revoked":  1,
+                          "Untreated":  4,
+                          "CompletionPercent":  42.9,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Julien Roche",
+                          "Lines":  1,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  1,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "kdiallo",
+                          "Lines":  1,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  1,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Laura Carpentier",
+                          "Lines":  2,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  2,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Lena Faure",
+                          "Lines":  2,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  2,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "lrousseau",
+                          "Lines":  3,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  3,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Lucas Baron",
+                          "Lines":  9,
+                          "Approved":  0,
+                          "Revoked":  1,
+                          "Untreated":  8,
+                          "CompletionPercent":  11.1,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Lucie Gaillard",
+                          "Lines":  2,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  2,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Manon Marechal",
+                          "Lines":  1,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  1,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Marion Riviere",
+                          "Lines":  12,
+                          "Approved":  4,
+                          "Revoked":  2,
+                          "Untreated":  6,
+                          "CompletionPercent":  50,
+                          "HighPriorityLeft":  2
+                      },
+                      {
+                          "Reviewer":  "Mathis Leroy",
+                          "Lines":  2,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  2,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Maxime Chevalier",
+                          "Lines":  15,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  15,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  1
+                      },
+                      {
+                          "Reviewer":  "mmartin",
+                          "Lines":  1,
+                          "Approved":  0,
+                          "Revoked":  1,
+                          "Untreated":  0,
+                          "CompletionPercent":  100,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Nicolas Aubert",
+                          "Lines":  6,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  6,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Nicolas Perrin",
+                          "Lines":  2,
+                          "Approved":  1,
+                          "Revoked":  1,
+                          "Untreated":  0,
+                          "CompletionPercent":  100,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Olivier Bourgeois",
+                          "Lines":  30,
+                          "Approved":  1,
+                          "Revoked":  3,
+                          "Untreated":  26,
+                          "CompletionPercent":  13.3,
+                          "HighPriorityLeft":  2
+                      },
+                      {
+                          "Reviewer":  "Pauline Renard",
+                          "Lines":  3,
+                          "Approved":  1,
+                          "Revoked":  0,
+                          "Untreated":  2,
+                          "CompletionPercent":  33.3,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "pbernard",
+                          "Lines":  1,
+                          "Approved":  0,
+                          "Revoked":  1,
+                          "Untreated":  0,
+                          "CompletionPercent":  100,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "rmoreau",
+                          "Lines":  8,
+                          "Approved":  0,
+                          "Revoked":  2,
+                          "Untreated":  6,
+                          "CompletionPercent":  25,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Sabrina Lopes",
+                          "Lines":  4,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  4,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "sfontaine",
+                          "Lines":  2,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  2,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Sofia Brunet",
+                          "Lines":  9,
+                          "Approved":  0,
+                          "Revoked":  1,
+                          "Untreated":  8,
+                          "CompletionPercent":  11.1,
+                          "HighPriorityLeft":  1
+                      },
+                      {
+                          "Reviewer":  "Stella Laporte",
+                          "Lines":  9,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  9,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  1
+                      },
+                      {
+                          "Reviewer":  "tgirard",
+                          "Lines":  1,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  1,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "tnoel",
+                          "Lines":  1,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  1,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "Victor Navarro",
+                          "Lines":  6,
+                          "Approved":  1,
+                          "Revoked":  1,
+                          "Untreated":  4,
+                          "CompletionPercent":  33.3,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "vlefevre",
+                          "Lines":  1,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  1,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  0
+                      },
+                      {
+                          "Reviewer":  "ymichel",
+                          "Lines":  3,
+                          "Approved":  0,
+                          "Revoked":  0,
+                          "Untreated":  3,
+                          "CompletionPercent":  0,
+                          "HighPriorityLeft":  0
+                      }
+                  ],
+    "files":  [
+                  {
+                      "role":  "campagne revue",
+                      "file":  "CertificationCampaign.csv",
+                      "sha256":  "7e8d3b3243e8cb43b294ae4cf5be7ab87417caa2c14f72915e4de6a373985a3e",
+                      "lines":  177
+                  },
+                  {
+                      "role":  "révocations",
+                      "file":  "Remediation_Actions.csv",
+                      "sha256":  "52df98971264be175c51565552243f29b403bb132dcfb0187f5b8cf8f26850f0",
+                      "lines":  15
+                  },
+                  {
+                      "role":  "qualité de la revue",
+                      "file":  "Review_Quality.csv",
+                      "sha256":  "f1945cd6c19e56b3c1c78943ef5ec18116907a4ca1efc40a57d48ab1db7adfc5",
+                      "lines":  0
+                  },
+                  {
+                      "role":  "lignes non traitées",
+                      "file":  "Untreated_Actions.csv",
+                      "sha256":  "db2b956aa002da89c9007d3c8161b40873fd18e8604c8e31f13ce51e4e080dbd",
+                      "lines":  148
+                  }
+              ]
+}
