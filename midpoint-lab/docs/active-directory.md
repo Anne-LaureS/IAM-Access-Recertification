@@ -191,6 +191,13 @@ la situation `exclusionViolation` lors du recalcul :
 
 ![Attributions de rôles de dfabre](../captures/63-sod-attributions-utilisateur.png)
 
+Le formulaire d'attribution n'affiche pas cette donnée calculée ; elle se lit dans la vue XML de
+l'utilisateur (« Modifier en mode brut », sans enregistrer). Sur l'attribution `Paiements-Initiateur`, le
+bloc `triggeredPolicyRule` désigne le rôle en conflit (`conflictingObjectRef` : `Paiements-Validateur`),
+et l'attribution a été mise à jour par la tâche de recalcul des règles SoD :
+
+![Violation enregistrée dans l'attribution de dfabre](../captures/65-sod-violation-xml.png)
+
 Le recalcul est une tâche midPoint, lancée par le script sur les 121 utilisateurs :
 
 ![Tâche de recalcul terminée](../captures/64-sod-tache-recalcul.png)
