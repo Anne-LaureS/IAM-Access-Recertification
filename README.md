@@ -310,11 +310,19 @@ Puis le traitement de la campagne par `Complete-CertificationCampaign.ps1` : 166
 Les mêmes contrôles ont été rejoués sur une plateforme IGA, [Evolveum midPoint](midpoint-lab/README.md),
 sur le même annuaire de test. À périmètre égal (appartenances directes), midPoint retrouve les mêmes
 comptes orphelins, leavers encore actifs et désactivés avec accès, les mêmes appartenances (158 sur 158)
-et les mêmes violations SoD (13 sur 13). Les deux approches couvrent les mêmes besoins ; elles diffèrent
-par la méthode : fichiers CSV et liste de révocations à exécuter pour les scripts, journal d'audit et
-révocation appliquée par l'outil pour midPoint.
+et les mêmes violations SoD (13 sur 13 avec les 12 règles validées). Les deux approches couvrent les
+mêmes besoins ; elles diffèrent par la méthode : fichiers CSV et liste de révocations à exécuter pour les
+scripts, journal d'audit et révocation appliquée par l'outil pour midPoint.
 
 ![midPoint connecté à l'annuaire et au référentiel RH](midpoint-lab/captures/57-trois-ressources.png)
+
+Dans midPoint, les règles de [`sod-rules.json`](sod-rules.json) deviennent des **règles d'exclusion
+natives** ([`Set-MidpointSoDPolicies.ps1`](midpoint-lab/Set-MidpointSoDPolicies.ps1)) : les cumuls existants
+sont détectés, et toute nouvelle demande qui créerait un cumul est **soumise à approbation** au lieu
+d'être appliquée. Le blocage pur a été testé puis écarté, parce qu'il immobilise les comptes déjà en
+violation (détail dans [`midpoint-lab/`](midpoint-lab/README.md), section « Séparation des tâches »).
+
+![Demande de cumul SoD en attente d'approbation dans midPoint](midpoint-lab/captures/67-sod-approbation-en-attente.png)
 
 Le lab, la méthode et les mesures sont dans [`midpoint-lab/`](midpoint-lab/README.md).
 

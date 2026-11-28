@@ -33,7 +33,7 @@ place sur le même périmètre que midPoint.
 | Leavers encore actifs     | 2                          | 2                  | ✅ 2                                    |
 | Désactivé avec accès   | 1                          | 1                  | ✅ 1                                    |
 | Appartenances aux groupes | 166                        | 158                | ✅ 158 (les mêmes)                     |
-| Violations SoD            | 14                         | 13                 | ✅ 13, détectées par des règles d'exclusion natives ; tout nouveau cumul est soumis à approbation |
+| Violations SoD (12 règles validées) | 14                         | 13                 | ✅ 13, détectées par des règles d'exclusion natives ; tout nouveau cumul est soumis à approbation |
 | Rôles alibi (sans membre) | 2 | 2 | ⚠️ 7 : les mêmes 2, plus 5 rôles dont le seul membre est un groupe imbriqué |
 | Comptes dormants          | 1                          | 1                  | ❓ donnée trop pauvre                  |
 
@@ -62,6 +62,28 @@ hiérarchie des groupes n'est pas modélisée dans midPoint. Les lignes traçabi
 constatées lors de la prise en main (campagne de certification, révocation appliquée, journal d'audit).
 
 Le détail des mesures est dans [docs/active-directory.md](docs/active-directory.md).
+
+## 🛡️ Séparation des tâches : détection et approbation natives
+
+Les règles SoD du dépôt ([`sod-rules.json`](../sod-rules.json)) sont traduites en **règles d'exclusion
+natives** de midPoint par [`Set-MidpointSoDPolicies.ps1`](Set-MidpointSoDPolicies.ps1), qui lance ensuite le
+recalcul des utilisateurs et liste les violations relevées par midPoint lui-même :
+
+![Exécution de Set-MidpointSoDPolicies.ps1](captures/68-sod-script-execute.png)
+
+Avec les 15 règles (12 validées, 3 « À valider »), midPoint relève **16 violations** et le script PowerShell
+17 : 16 en commun, aucune propre à midPoint ; la différence est un accès obtenu par un groupe imbriqué.
+
+Deux contrôles préventifs ont été testés sur la règle « Paiements — Initiateur + Validateur » :
+
+| Blocage (`enforcement`) : testé, écarté | Approbation (`approval`) : retenue |
+|---|---|
+| ![Refus de l'attribution](captures/66-sod-enforcement-refus.png) | ![Demande en attente d'approbation](captures/67-sod-approbation-en-attente.png) |
+| Le cumul est refusé, mais les comptes **déjà** en violation deviennent impossibles à modifier, même pour les désactiver. | Le cumul attend la décision de l'approbateur ; les comptes existants restent recalculables, et un cumul justifié peut être accordé et tracé. |
+
+L'approbation s'applique aux règles validées ; une règle « À valider » est seulement détectée. Le parcours
+complet (règle sur le rôle, violation dans la vue XML, tâche de recalcul) est dans
+[docs/active-directory.md](docs/active-directory.md).
 
 Avant cette comparaison, une prise en main de midPoint a été faite sur un CSV fictif (import, corrélation,
 rôles, campagne de certification, départ) : [docs/exercices.md](docs/exercices.md).
