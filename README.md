@@ -320,7 +320,7 @@ Dans midPoint, les règles de [`sod-rules.json`](sod-rules.json) deviennent des 
 natives** ([`Set-MidpointSoDPolicies.ps1`](midpoint-lab/Set-MidpointSoDPolicies.ps1)) : les cumuls existants
 sont détectés, et toute nouvelle demande qui créerait un cumul est **soumise à approbation** au lieu
 d'être appliquée. Le blocage pur a été testé puis écarté, parce qu'il immobilise les comptes déjà en
-violation ([détail](midpoint-lab/README.md#️-séparation-des-tâches--détection-et-approbation-natives)).
+violation (détail dans [`midpoint-lab/`](midpoint-lab/README.md), section « Séparation des tâches »).
 
 ![Demande de cumul SoD en attente d'approbation dans midPoint](midpoint-lab/captures/67-sod-approbation-en-attente.png)
 
