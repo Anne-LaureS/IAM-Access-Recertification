@@ -231,6 +231,11 @@ Règles d'exclusion ajoutées : 4 ; déjà présentes (actions mises à jour) : 
 === midPoint signale 20 violation(s) SoD sur 19 utilisateur(s) ===
 ```
 
+Relancé ensuite, le script n'ajoute rien (19 règles déjà présentes, actions mises à jour) et retrouve
+les mêmes 20 violations :
+
+![Relance de Set-MidpointSoDPolicies.ps1 avec les 19 règles](../captures/69-sod-script-19-regles.png)
+
 Comparaison avec le script PowerShell :
 
 | | Violations |
