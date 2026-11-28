@@ -1,0 +1,20 @@
+﻿À : Olivier Bourgeois
+Objet : [Lancement] Recertification des accès : 29 ligne(s) à décider avant le 28/12/2026
+
+Bonjour,
+
+La campagne de recertification des accès est ouverte. Merci de décider chacune des lignes ci-jointes avant le 28/12/2026.
+
+Lignes à décider : 29 sur 29, dont 5 de priorité Haute (à traiter en premier).
+Priorité Haute :
+  - Bastien Henry / CoreBanking-Admin : Révoquer l'un des deux rôles du cumul (Admin Coeur bancaire + Validateur Paiements)
+  - Enzo Riou / CoreBanking-Admin : Révoquer l'un des deux rôles du cumul (DevOps — Admin Dev + Admin Coeur bancaire (production))
+  - Legacy Admin (legacy-admin) / CoreBanking-Admin : Révoquer (compte orphelin)
+  - Julie Masson / CoreBanking-Operateur : Révoquer l'un des deux rôles du cumul (Opérateur Coeur bancaire + Validateur KYC)
+  - Compte Test (test-user) / CoreBanking-Consultation : Révoquer (compte orphelin)
+
+Pour chaque ligne : Decision = Approve ou Revoke, DecidedOn = date de la décision, Comment si l'accès est maintenu malgré une recommandation de révocation.
+Vous ne pouvez pas décider de vos propres accès : ils ont été confiés à un autre reviewer.
+Sans décision à l'échéance, les lignes sensibles (application Très élevé, rôle à privilèges, priorité Haute) seront révoquées par défaut.
+
+Fichier : Olivier_Bourgeois.csv

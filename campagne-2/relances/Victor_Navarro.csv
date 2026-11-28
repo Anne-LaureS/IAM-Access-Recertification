@@ -1,0 +1,6 @@
+﻿"Person","Application","Role","AppCriticality","Priority","RiskFlags","Recommendation","Decision","DecidedOn","Comment"
+"Laurent Roux (adm-lroux)","Tresorerie-Marches","Tresorerie-Admin","Très élevé","Moyenne","Rôle à privilèges","Justifier le rôle à privilèges","","",""
+"Alexis Maillard","Tresorerie-Marches","Tresorerie-FrontOffice","Très élevé","Basse","","","","",""
+"Clara Picard","Tresorerie-Marches","Tresorerie-BackOffice","Très élevé","Basse","","","","",""
+"Elodie Loiseau","Tresorerie-Marches","Tresorerie-FrontOffice","Très élevé","Basse","","","","",""
+"Olivier Bourgeois","Tresorerie-Marches","Tresorerie-BackOffice","Très élevé","Basse","","","","",""

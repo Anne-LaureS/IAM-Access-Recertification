@@ -1,0 +1,3 @@
+﻿"Person","Application","Role","AppCriticality","Priority","RiskFlags","Recommendation","Decision","DecidedOn","Comment"
+"Arthur Colas","DevOps","Dev-Admin","Élevé","Moyenne","Rôle à privilèges","Justifier le rôle à privilèges","","",""
+"Arthur Colas","DevOps","Dev-Standard","Élevé","Basse","","","","",""

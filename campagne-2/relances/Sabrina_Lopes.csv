@@ -1,0 +1,5 @@
+﻿"Person","Application","Role","AppCriticality","Priority","RiskFlags","Recommendation","Decision","DecidedOn","Comment"
+"Etienne Barbier (adm-ebarbier)","Achats","Achats-Admin","Élevé","Moyenne","Rôle à privilèges","Justifier le rôle à privilèges","","",""
+"Damien Roy","Achats","Achats-Lecture","Élevé","Basse","","","","",""
+"Damien Roy","Achats","Achats-Manager","Élevé","Basse","","","","",""
+"Guillaume Renaud","Achats","Achats-Lecture","Élevé","Basse","","","","",""

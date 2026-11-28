@@ -1,0 +1,3 @@
+﻿"Person","Application","Role","AppCriticality","Priority","RiskFlags","Recommendation","Decision","DecidedOn","Comment"
+"Lucie Gaillard","Helpdesk","Helpdesk-Admin","Élevé","Moyenne","Rôle à privilèges","Justifier le rôle à privilèges","","",""
+"Lucie Gaillard","Helpdesk","Helpdesk-Standard","Élevé","Basse","","","","",""

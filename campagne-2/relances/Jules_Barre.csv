@@ -1,0 +1,8 @@
+﻿"Person","Application","Role","AppCriticality","Priority","RiskFlags","Recommendation","Decision","DecidedOn","Comment"
+"jdupont","Comptabilite","Comptabilite-Admin","Élevé","Haute","SoD Élevé : Comptabilité — Admin Comptabilite + accès ERP (sans dérogation) ; Rôle à privilèges","Révoquer l'un des deux rôles du cumul (Comptabilité — Admin Comptabilite + accès ERP)","","",""
+"hlemoine","Comptabilite","Comptabilite-Standard","Élevé","Haute","SoD Élevé : ERP — Admin ERP + accès Comptabilite (sans dérogation)","Révoquer l'un des deux rôles du cumul (ERP — Admin ERP + accès Comptabilite)","","",""
+"Sabrina Lopes","Comptabilite","Comptabilite-Approbateur","Élevé","Haute","SoD Élevé : Achats — Manager + Approbateur Comptabilité (sans dérogation)","Révoquer l'un des deux rôles du cumul (Achats — Manager + Approbateur Comptabilité)","","",""
+"Marion Riviere","Paiements-SEPA","Paiements-Initiateur","Très élevé","Basse","","","","",""
+"agarcia","Comptabilite","Comptabilite-Standard","Élevé","Basse","","","","",""
+"mmartin","Comptabilite","Comptabilite-Consultant","Élevé","Basse","","","","",""
+"pbernard","Comptabilite","Comptabilite-Standard","Élevé","Basse","","","","",""
