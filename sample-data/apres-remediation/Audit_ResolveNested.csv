@@ -9,7 +9,7 @@
 "Comptabilite","Application Comptabilite","Comptabilite-Consultant","Rôle Consultant Comptabilite - accès lecture/support","1","mmartin"
 "Comptabilite","Application Comptabilite","Comptabilite-Standard","Rôle Utilisateur standard Comptabilite - accès fonctionnel courant","3","agarcia; hlemoine; pbernard"
 "CoreBanking","Application Coeur bancaire - comptes et mouvements","","","0",""
-"CoreBanking","Application Coeur bancaire - comptes et mouvements","CoreBanking-Admin","Rôle Administrateur Coeur bancaire - paramétrage et accès complet","5","Bastien Henry; Cecile Durand; Christophe Bonnin (adm-cbonnin); Enzo Riou; Legacy Admin (legacy-admin)"
+"CoreBanking","Application Coeur bancaire - comptes et mouvements","CoreBanking-Admin","Rôle Administrateur Coeur bancaire - paramétrage et accès complet","4","Bastien Henry; Christophe Bonnin (adm-cbonnin); Enzo Riou; Legacy Admin (legacy-admin)"
 "CoreBanking","Application Coeur bancaire - comptes et mouvements","CoreBanking-Consultation","Rôle Consultation Coeur bancaire - lecture seule","23","Alix Leclerc; Amelie Delmas; Baptiste Vasseur; Bastien Henry; Camille Roussel; Cecile Durand; Chloe Marchand; Compte Test (test-user); David Fabre; Emma Bonnet; Gaspard Fleury; Ines Vidal; Jules Barre; Julie Masson; Marion Riviere; Maxime Chevalier; Nicolas Perrin; Paul Dumont; Romain Poirier; Sarah Colin; Service Backup (svc-backup); Service Deploy (svc-deploy); Thomas Lambert"
 "CoreBanking","Application Coeur bancaire - comptes et mouvements","CoreBanking-Operateur","Rôle Opérateur Coeur bancaire - saisie des opérations courantes","3","Clara Picard; Julie Masson; Olivier Bourgeois"
 "Credit","Application Octroi de crédit","","","0",""
