@@ -171,8 +171,18 @@ imbriqué. midPoint les voit vides parce que la hiérarchie n'est pas modélisé
 produit des faux positifs.
 
 **Séparation des tâches (SoD).** Les 12 règles de `sod-rules.json` (deux accès incompatibles par règle)
-ont été rejouées sur les attributions de midPoint, en cherchant les utilisateurs qui détiennent les deux
-rôles d'une règle :
+sont traduites en **règles d'exclusion natives** de midPoint par
+[`Set-MidpointSoDPolicies.ps1`](../Set-MidpointSoDPolicies.ps1) : chaque rôle `Access1` reçoit une règle de
+politique (`policyRule`) dont la contrainte `exclusion` vise le rôle `Access2`, avec l'action `record`.
+Après recalcul des utilisateurs, midPoint marque lui-même chaque attribution en conflit
+(situation `exclusionViolation`, avec le nom de la règle déclenchée), sans bloquer les comptes existants :
+
+```powershell
+./Set-MidpointSoDPolicies.ps1 -Recompute   # demande le mot de passe administrator
+```
+
+Le script est rejouable (une règle déjà présente n'est pas dupliquée) et écrit les violations relevées par
+midPoint dans [`SoD_Violations_midPoint.csv`](../SoD_Violations_midPoint.csv) :
 
 | | Violations |
 |---|---|
@@ -185,8 +195,16 @@ La violation manquante porte sur la règle « Admin cœur bancaire + Validateur 
 administrateur y est indirect, par un groupe `G-ROLE-…` imbriqué, donc invisible tant que la hiérarchie
 n'est pas modélisée.
 
-Précision de méthode : ces résultats viennent d'une **requête** sur les attributions, pas d'un rapport
-natif de midPoint.
+Précision de méthode : la SoD est désormais évaluée **nativement** par midPoint (règles d'exclusion),
+et non plus par une requête sur les attributions. L'action `record` est un contrôle de détection ;
+passer l'action à `enforcement` en ferait un contrôle préventif, qui refuse l'attribution d'un rôle en
+conflit au moment de la demande.
+
+**Attention à l'horloge.** midPoint refuse de travailler si l'heure recule de plus de 10 secondes
+(« The time has moved back… » dans ses journaux) : la tâche de recalcul s'arrête alors en erreur. Sous
+Windows + WSL, cela arrive quand l'horloge de Windows n'est plus synchronisée : WSL se recale sur un
+serveur de temps, puis reçoit de nouveau l'heure de Windows. Correctif, dans un PowerShell administrateur :
+`Restart-Service w32time ; w32tm /resync /force`.
 
 ## ⚖️ Comparaison à périmètre égal
 

@@ -33,7 +33,7 @@ place sur le même périmètre que midPoint.
 | Leavers encore actifs     | 2                          | 2                  | ✅ 2                                    |
 | Désactivé avec accès   | 1                          | 1                  | ✅ 1                                    |
 | Appartenances aux groupes | 166                        | 158                | ✅ 158 (les mêmes)                     |
-| Violations SoD            | 14                         | 13                 | ✅ 13                                   |
+| Violations SoD            | 14                         | 13                 | ✅ 13, détectées par des règles d'exclusion natives |
 | Rôles alibi (sans membre) | 2 | 2 | ⚠️ 7 : les mêmes 2, plus 5 rôles dont le seul membre est un groupe imbriqué |
 | Comptes dormants          | 1                          | 1                  | ❓ donnée trop pauvre                  |
 
@@ -52,7 +52,7 @@ diffèrent par la méthode.
 
 | Besoin | Scripts PowerShell | midPoint |
 |---|---|---|
-| Détection | un script par contrôle, à la demande | requêtes sur des données synchronisées |
+| Détection | un script par contrôle, à la demande | règles de politique natives pour la SoD ([`Set-MidpointSoDPolicies.ps1`](Set-MidpointSoDPolicies.ps1)), requêtes pour les autres contrôles |
 | Traçabilité | fichiers CSV produits à chaque exécution | journal d'audit de chaque opération |
 | Remédiation | liste de révocations à exécuter (`Remediation_Actions.csv`) | révocation appliquée à la clôture |
 | Adaptation | modification du code | interface, puis XML à la main |
@@ -110,7 +110,11 @@ docker compose logs midpoint_server 2>&1 | grep "Administrator initial password"
   qui explique à lui seul les écarts sur les appartenances, la SoD et les rôles vides.
 - Le **rapprochement par login** est fragile (un compte renommé n'est pas retrouvé) : un identifiant
   stable serait nécessaire.
-- Les contrôles de la comparaison sont des **requêtes** sur la base de midPoint, pas des rapports natifs.
+- Hors SoD, les contrôles de la comparaison sont des **requêtes** sur la base de midPoint, pas des
+  rapports natifs. La SoD, elle, est évaluée par des règles d'exclusion natives (action `record` :
+  détection, sans blocage).
+- midPoint s'arrête si l'**horloge recule** de plus de 10 secondes : sous Windows + WSL, resynchroniser
+  l'heure de Windows (voir [docs/active-directory.md](docs/active-directory.md)).
 - Les comptes dormants ne peuvent pas être évalués : l'annuaire de test n'a que 4 dates de connexion.
 
 ## 🧹 Arrêt et nettoyage
