@@ -9,15 +9,6 @@
     "Comment": "Celui qui paramètre l'application ne doit pas aussi y exécuter les opérations sensibles."
   },
   {
-    "RuleName": "KYC-LCBFT — Créer / Initier vs Approuver",
-    "Access1": "KYC-LCBFT:KYC-Analyste",
-    "Access2": "KYC-LCBFT:KYC-Validateur",
-    "Archetype": "A1",
-    "Level": "Critique",
-    "Status": "Candidate",
-    "Comment": "Une même personne ne doit pas pouvoir préparer une opération puis l'approuver."
-  },
-  {
     "RuleName": "KYC-LCBFT — Administrer vs Auditer / Contrôler",
     "Access1": "KYC-LCBFT:KYC-Admin",
     "Access2": "KYC-LCBFT:KYC-Analyste",
@@ -52,24 +43,6 @@
     "Level": "Élevé",
     "Status": "Candidate",
     "Comment": "Celui qui paramètre l'application ne doit pas aussi y exécuter les opérations sensibles."
-  },
-  {
-    "RuleName": "Risques — Administrer vs Auditer / Contrôler",
-    "Access1": "Risques:Risques-Admin",
-    "Access2": "Risques:Risques-Analyste",
-    "Archetype": "A4",
-    "Level": "Élevé",
-    "Status": "Candidate",
-    "Comment": "L'administrateur d'un périmètre ne doit pas contrôler les traces ou les alertes de ses propres actions."
-  },
-  {
-    "RuleName": "SecOps — Administrer vs Auditer / Contrôler",
-    "Access1": "SecOps:Security-Admin",
-    "Access2": "SecOps:SecOps-Analyste",
-    "Archetype": "A4",
-    "Level": "Élevé",
-    "Status": "Candidate",
-    "Comment": "L'administrateur d'un périmètre ne doit pas contrôler les traces ou les alertes de ses propres actions."
   },
   {
     "RuleName": "Tresorerie-Marches — Administrer vs Exécuter une opération métier",

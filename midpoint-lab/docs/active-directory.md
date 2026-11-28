@@ -170,7 +170,8 @@ Les 5 rôles en plus (`Achats-Admin`, `Credit-Admin`, `KYC-Admin`, `Paiements-Ad
 imbriqué. midPoint les voit vides parce que la hiérarchie n'est pas modélisée : sans elle, ce contrôle
 produit des faux positifs.
 
-**Séparation des tâches (SoD).** Les 12 règles de `sod-rules.json` (deux accès incompatibles par règle)
+**Séparation des tâches (SoD).** Les 15 règles de `sod-rules.json` (deux accès incompatibles par règle ;
+12 validées, 3 « À valider »)
 sont traduites en **règles d'exclusion natives** de midPoint par
 [`Set-MidpointSoDPolicies.ps1`](../Set-MidpointSoDPolicies.ps1) : chaque rôle `Access1` reçoit une règle de
 politique (`policyRule`) dont la contrainte `exclusion` vise le rôle `Access2`, avec deux actions :
@@ -210,10 +211,13 @@ midPoint dans [`SoD_Violations_midPoint.csv`](../SoD_Violations_midPoint.csv) :
 
 | | Violations |
 |---|---|
-| Script `Find-SoDViolations.ps1` (avec résolution des groupes imbriqués) | 14 |
-| midPoint (attributions directes) | 13 |
-| Communes | 13 |
+| Script `Find-SoDViolations.ps1` (avec résolution des groupes imbriqués) | 17 |
+| midPoint (attributions directes) | 16 |
+| Communes | 16 |
 | Présentes seulement dans midPoint | 0 |
+
+Les 3 règles « À valider » (KYC, Risques, SecOps) ajoutent chacune une violation, des deux côtés. midPoint
+leur applique la détection seule : l'approbation préventive est réservée aux règles validées.
 
 La violation manquante porte sur la règle « Admin cœur bancaire + Validateur paiements » : l'accès
 administrateur y est indirect, par un groupe `G-ROLE-…` imbriqué, donc invisible tant que la hiérarchie
@@ -244,7 +248,7 @@ demande n'est pas approuvée :
 ![Demande de cumul en attente d'approbation](../captures/67-sod-approbation-en-attente.png)
 
 Avec l'approbation, les comptes déjà en violation restent recalculables (recalcul des 121 utilisateurs
-sans erreur, 13 violations toujours relevées). Elle a été préférée au blocage pour deux raisons :
+sans erreur, toutes les violations toujours relevées). Elle a été préférée au blocage pour deux raisons :
 
 - **plus souple** : elle n'immobilise pas les comptes existants, qui sont traités en campagne de
   recertification selon les délais de `Find-SoDViolations.ps1` ;
@@ -268,7 +272,7 @@ Les scripts `Get-LdapAppRoleAudit.ps1` et `Find-SoDViolations.ps1` ont été rel
 | | Scripts (directes) | midPoint | Écart |
 |---|---|---|---|
 | Appartenances (compte, rôle) | 158 | 158 | aucun, les mêmes couples |
-| Violations SoD | 13 | 13 | aucun |
+| Violations SoD (12 règles validées, avant l'ajout des 3 règles « À valider ») | 13 | 13 | aucun |
 | Signaux « orphelin », « leaver », « désactivé avec accès » | 6, 2, 1 | 6, 2, 1 | aucun |
 | Rôles alibi (sans membre) | 2 | 7 | définition différente |
 

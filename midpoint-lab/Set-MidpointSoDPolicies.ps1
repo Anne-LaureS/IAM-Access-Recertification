@@ -19,6 +19,8 @@
                       impossible à modifier ou recalculer tant que le cumul n'est pas retiré
                       (y compris sa désactivation au départ) : retirer d'abord les cumuls existants.
           None        détection seule.
+        L'action préventive ne s'applique qu'aux règles au statut « Validée » : une règle
+        « À valider » reçoit seulement « record ».
 
     Le script est rejouable : une règle déjà présente sur un rôle (même nom) n'est pas ajoutée
     deux fois, mais ses actions sont remises à jour selon -PreventiveAction.
@@ -106,7 +108,8 @@ $preventive = switch ($PreventiveAction) {
     'Enforcement' { '<c:enforcement><c:name>Blocage du cumul</c:name></c:enforcement>' }
     default       { '' }
 }
-$actionsXml = "$preventive<c:record/>"
+$actionsValidated = "$preventive<c:record/>"
+$actionsPending   = '<c:record/>'   # règle « À valider » : détection seule tant qu'elle n'est pas validée
 $ns = 'xmlns="http://midpoint.evolveum.com/xml/ns/public/common/api-types-3" xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3" xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"'
 Write-Host "Action préventive : $PreventiveAction"
 
@@ -119,6 +122,7 @@ foreach ($rule in $rules) {
         continue
     }
 
+    $actionsXml = if (-not $rule.Status -or $rule.Status -eq 'Validée') { $actionsValidated } else { $actionsPending }
     $role = Invoke-Mp -Uri "$BaseUrl/roles/$($roleOid[$roleA])"
     $existing = @($role.role.assignment) | Where-Object { $_.policyRule.name -eq $rule.RuleName } | Select-Object -First 1
     if ($existing) {
