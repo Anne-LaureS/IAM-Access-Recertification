@@ -181,6 +181,20 @@ Après recalcul des utilisateurs, midPoint marque lui-même chaque attribution e
 ./Set-MidpointSoDPolicies.ps1 -Recompute   # demande le mot de passe administrator
 ```
 
+La règle apparaît dans les attributions du rôle `Paiements-Initiateur` : contrainte d'exclusion (`exc`),
+action `record` :
+
+![Règle d'exclusion sur le rôle Paiements-Initiateur](../captures/62-sod-regle-exclusion.png)
+
+`dfabre` détient les deux rôles de cette règle ; c'est sur ces deux attributions que midPoint enregistre
+la situation `exclusionViolation` lors du recalcul :
+
+![Attributions de rôles de dfabre](../captures/63-sod-attributions-utilisateur.png)
+
+Le recalcul est une tâche midPoint, lancée par le script sur les 121 utilisateurs :
+
+![Tâche de recalcul terminée](../captures/64-sod-tache-recalcul.png)
+
 Le script est rejouable (une règle déjà présente n'est pas dupliquée) et écrit les violations relevées par
 midPoint dans [`SoD_Violations_midPoint.csv`](../SoD_Violations_midPoint.csv) :
 
