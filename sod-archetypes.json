@@ -1,0 +1,42 @@
+[
+  {
+    "Code": "A1",
+    "Name": "Créer / Initier vs Approuver",
+    "Side1Keywords": ["initiat", "saisie", "instruction", "engagement", "creation", "demande"],
+    "Side2Keywords": ["approb", "approuv", "valid", "decisionnaire", "accord"],
+    "ProposedLevel": "Critique",
+    "Comment": "Une même personne ne doit pas pouvoir préparer une opération puis l'approuver."
+  },
+  {
+    "Code": "A4",
+    "Name": "Administrer vs Auditer / Contrôler",
+    "Side1Keywords": ["admin", "administrateur"],
+    "Side2Keywords": ["audit", "controle", "conformite", "alerte", "limites"],
+    "ProposedLevel": "Élevé",
+    "Comment": "L'administrateur d'un périmètre ne doit pas contrôler les traces ou les alertes de ses propres actions."
+  },
+  {
+    "Code": "A6",
+    "Name": "Paiement / Règlement vs Approbation",
+    "Side1Keywords": ["virement", "reglement", "decaiss", "emission"],
+    "Side2Keywords": ["approb", "approuv", "valid"],
+    "ProposedLevel": "Critique",
+    "Comment": "Une même personne ne doit pas pouvoir émettre un paiement et l'approuver (fraude, bénéficiaire fictif)."
+  },
+  {
+    "Code": "N2",
+    "Name": "Administrer vs Exécuter une opération métier",
+    "Side1Keywords": ["admin", "administrateur"],
+    "Side2Keywords": ["operateur", "initiateur", "front office", "saisie"],
+    "ProposedLevel": "Élevé",
+    "Comment": "Celui qui paramètre l'application ne doit pas aussi y exécuter les opérations sensibles."
+  },
+  {
+    "Code": "N3",
+    "Name": "Initier vs Contrôler / Clôturer un même flux",
+    "Side1Keywords": ["negociation", "front office", "saisie", "engagement"],
+    "Side2Keywords": ["confirmation", "back office", "cloture"],
+    "ProposedLevel": "Élevé",
+    "Comment": "Deux étapes successives d'un même flux ne doivent pas être tenues par la même personne."
+  }
+]
