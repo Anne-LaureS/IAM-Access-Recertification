@@ -1,4 +1,4 @@
-# CMDB de lab et boîte mail de test
+# 🗂️ CMDB de lab et boîte mail de test
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
@@ -14,7 +14,7 @@ Deux services Docker, exposés uniquement sur la machine locale (`127.0.0.1`) :
 
 Les données sont **fictives** (personnes du lab AD).
 
-## Démarrage
+## 🚀 Démarrage
 
 ```bash
 cd cmdb-lab
@@ -23,7 +23,7 @@ docker compose up -d
 
 Puis ouvrir http://localhost:8090 dans le navigateur.
 
-## Interface
+## 🖥️ Interface
 
 Le catalogue des 21 applications, avec une synthèse, une recherche (application ou personne) et des
 filtres par critère déclaré :
@@ -49,7 +49,7 @@ de données.
 
 ![Outils d'administration des accès dans l'interface de la CMDB](../screenshots/cmdb-outils-administration.png)
 
-## API
+## 🔌 API
 
 | Requête | Réponse |
 |---|---|
@@ -69,7 +69,7 @@ Paiements-SEPA, en JSON dans le navigateur (`http://localhost:8090/api/applicati
 
 ![Fiche Paiements-SEPA servie par l'API de la CMDB](../screenshots/cmdb-fiche-paiements-sepa.png)
 
-## Branchement sur la recertification
+## 🔗 Branchement sur la recertification
 
 La CMDB est la **source de vérité** des applications. [`Sync-FromCmdb.ps1`](../Sync-FromCmdb.ps1)
 l'interroge, signale les écarts avec les fichiers du dépôt, puis régénère `app-criteria.json`
@@ -99,7 +99,7 @@ Les relances partent ensuite vers les bonnes personnes :
 
 ![Les 39 relances de lancement reçues dans MailHog](../screenshots/mailhog-relances-lancement.png)
 
-## Limites
+## ⚠️ Limites
 
 - Pas d'authentification ni d'historique des modifications : acceptable pour un service qui n'écoute
   que sur `127.0.0.1`, pas pour une vraie CMDB, qui trace qui a changé quoi.
