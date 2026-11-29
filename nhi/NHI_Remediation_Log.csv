@@ -7,4 +7,5 @@
 "iam-debug-m2m","Conserver","Déclarée au registre, propriétaire Lucas Baron","Fait","2026-11-29 19:27",""
 "btest","Désactiver","Compte désactivé dans l'annuaire, motif dans la description","Fait","2026-11-29 19:30","Suppression après la quarantaine"
 "svc-vault-test","Désactiver","Compte désactivé dans l'annuaire, motif dans la description","Fait","2026-11-29 19:30","Suppression après la quarantaine"
-"iam-lab-nhi-inventaire","Désactiver","Jeton révoqué dans la console Okta","Fait","2026-11-29","Encore présent dans l'inventaire Okta du 29/11 : disparaîtra au prochain export"
+"iam-lab-nhi-inventaire","Désactiver","Jeton révoqué dans la console Okta ; remplacé par l'application de service OAuth 2.0 iam-lab-lecture (lecture seule, clé privée au coffre)","Fait","2026-11-29",""
+"iam-lab-lecture","Créer","Application de service Okta déclarée au registre (propriétaire Lucas Baron) ; 4 autorisations en lecture, rôle Read-Only Administrator ; accès en écriture et aux utilisateurs refusés (403)","Fait","2026-11-29 20:30",""
