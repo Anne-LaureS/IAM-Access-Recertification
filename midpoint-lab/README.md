@@ -118,7 +118,7 @@ L'administration courante se fait sur `/midpoint/auth/okta` ; le mot de passe lo
 ne reste qu'en accès de secours. Le compte midPoint porte l'identifiant Okta de l'utilisatrice, pas son
 adresse.
 
-![midPoint ouvert après la connexion Okta](captures/76-okta-sso-connecte.png)
+<img src="captures/76-okta-connexion-midpoint.png" alt="Page de connexion Okta pour Lab - midPoint" width="360">
 
 Configuration et diagnostic : [docs/okta-sso.md](docs/okta-sso.md).
 Avant cette comparaison, une prise en main de midPoint a été faite sur un CSV fictif (import, corrélation,
