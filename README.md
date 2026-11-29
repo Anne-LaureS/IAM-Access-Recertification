@@ -539,6 +539,18 @@ violation (détail dans [`midpoint-lab/`](midpoint-lab/README.md), section « S�
 
 ![Demande de cumul SoD en attente d'approbation dans midPoint](midpoint-lab/captures/67-sod-approbation-en-attente.png)
 
+Après les révocations vérifiées de la recertification, midPoint et `Find-SoDViolations.ps1` relèvent
+exactement les **mêmes 18 violations** : le seul écart venait d'un accès par groupe imbriqué, retiré.
+
+La recertification elle-même a été rejouée en **campagne de certification native** sur Paiements-SEPA
+([`Set-MidpointCertification.ps1`](midpoint-lab/Set-MidpointCertification.ps1)) : la propriétaire des
+rôles décide dans l'écran de revue de midPoint, et à la clôture midPoint **retire lui-même le groupe dans
+l'AD**, grâce à un droit d'écriture limité aux membres de ces 4 groupes. Ce que l'outil apporte (écran,
+traçabilité, exécution) et ce qu'il ne fait pas tout seul (auto-revue permise, accès par groupe imbriqué
+hors campagne) : [`midpoint-lab/docs/certification.md`](midpoint-lab/docs/certification.md).
+
+![Campagne de certification midPoint close : 2 révocations remédiées](midpoint-lab/captures/75-certif-campagne2-remediee.png)
+
 Le lab, la méthode et les mesures sont dans [`midpoint-lab/`](midpoint-lab/README.md).
 
 ## 🔐 Sécurité & précautions
