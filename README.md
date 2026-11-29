@@ -29,6 +29,7 @@ PowerShell 7+.
 | # | Script | Rôle | Sortie |
 |---|---|---|---|
 | 0 | [`Find-CrossAppAdminOverlap.ps1`](Find-CrossAppAdminOverlap.ps1) | *(optionnel)* Amorce des règles SoD candidates quand `sod-rules.json` n'existe pas encore | `Candidate_SoD_Rules.json`, `Candidate_SoD_Rules_Evidence.csv` |
+| 00 | [`Sync-FromCmdb.ps1`](Sync-FromCmdb.ps1) | Interroge la CMDB ([`cmdb-lab/`](cmdb-lab)), signale les écarts (propriétaire, suppléant, critères) et régénère les fichiers des applications | `app-criteria.json`, `app-owners.json` |
 | 0a | [`Update-AppCriticality.ps1`](Update-AppCriticality.ps1) | Déduit la criticité de chaque application de critères déclarés et détectés | `app-criticality.json` |
 | 0b | [`Find-CandidateSoDRules.ps1`](Find-CandidateSoDRules.ps1) | *(optionnel)* Propose des règles SoD candidates au sein d'une même application, par archétypes de conflits entre familles de rôles ([`sod-archetypes.json`](sod-archetypes.json)) | `Candidate_SoD_Rules_Archetypes.json`, `Candidate_SoD_Rules_Archetypes_Evidence.csv` |
 | — | *(revue métier des candidats, puis écriture de `sod-rules.json`)* | | |
@@ -40,27 +41,8 @@ PowerShell 7+.
 | — | *(remplissage manuel des colonnes Decision et DecidedOn par les reviewers)* | | |
 | 4 | [`Complete-CertificationCampaign.ps1`](Complete-CertificationCampaign.ps1) | Traite la feuille remplie : révocations, contrôle de la qualité de la revue, règle de clôture des lignes non traitées, preuve d'audit | `Remediation_Actions.csv`, `Review_Quality.csv`, `Untreated_Actions.csv`, `Campaign_Evidence.json` |
 | 5 | [`Test-RemediationApplied.ps1`](Test-RemediationApplied.ps1) | Vérifie dans un nouvel audit de l'annuaire que chaque révocation a réellement été faite, contre le journal d'exécution et l'échéance | `Remediation_Verification.csv` |
-| [`New-ReviewReminders.ps1`](New-ReviewReminders.ps1) | [`campagne-2/relances/`](campagne-2/relances) — seconde campagne ouverte le 2026-11-28, échéance le 2026-12-28 : **39 dossiers de lancement**, 173 lignes dont 30 de priorité Haute ; les plus chargés : `Olivier Bourgeois` (CoreBanking, 29 lignes dont 5 Haute) et `Marion Riviere` (Paiements-SEPA, 11 dont 5 Haute). Testé aussi au 04/01/2027 (escalade) : la ligne de `Jules Barre` part au comité, pas à `Jules Barre`, suppléant de Paiements-SEPA |
-| [`New-MoverMicroCertification.ps1`](New-MoverMicroCertification.ps1) | [`micro-certifications/MoverMicroCertification_2026-11-28.csv`](micro-certifications/MoverMicroCertification_2026-11-28.csv) — 2 mouvements simulés sur l'annuaire du lab (`Invoke-JMLBatch.ps1 -WhatIf`, aucune modification) : `Maxime Chevalier` (Crédit vers Risques) garderait `Credit-Decisionnaire`, revu par `Nicolas Perrin` puisque Maxime Chevalier est lui-même propriétaire de Credit ; `Julie Masson` (Agences vers Back-Office) garderait `KYC-Validateur`, en cumul avec `CoreBanking-Operateur`, qu'elle a déjà et que le Back-Office justifie. **2 lignes de priorité Haute, à décider sous 5 jours** au lieu d'attendre la prochaine campagne |
-| 6 | [`New-ReviewReminders.ps1`](New-ReviewReminders.ps1) | Prépare les relances d'une campagne en cours : un dossier par reviewer (ses lignes, les plus risquées d'abord) et le message, du lancement à l'escalade | `relances/Reminders.csv`, `<reviewer>.csv`, `<reviewer>.txt` |
+| 6 | [`New-ReviewReminders.ps1`](New-ReviewReminders.ps1) | Prépare et, avec `-Send`, envoie par SMTP les relances d'une campagne en cours : un dossier par reviewer (ses lignes, les plus risquées d'abord) et le message, du lancement à l'escalade | `relances/Reminders.csv`, `<reviewer>.csv`, `<reviewer>.txt` |
 | 7 | [`New-MoverMicroCertification.ps1`](New-MoverMicroCertification.ps1) | Revue au fil de l'eau : micro-campagne déclenchée par un mouvement interne (rapport JML), sur les seuls accès que le mouvement ne justifie plus | `MoverMicroCertification.csv` |
-
-**Deux campagnes successives.** La seconde campagne ([`campagne-2/`](campagne-2)) est générée sur
-l'annuaire audité après les révocations ([`sample-data/apres-remediation/`](sample-data/apres-remediation)),
-avec les mêmes règles :
-
-| Indicateur | Campagne 1 (audit d'origine) | Campagne 2 (après révocations) |
-|---|---|---|
-| Lignes à revoir | 177 | 173 |
-| Violations SoD | 21 (10 Critique) | 18 (7 Critique) |
-| Lignes de priorité Haute | 34 | 30 |
-| Lignes avec une recommandation | 62 | 56 |
-| Reviewers | 39 | 39 |
-
-Les 4 lignes et les 3 violations Critique en moins sont exactement les révocations vérifiées : les
-cumuls Paiements de `David Fabre`, Trésorerie d'`Elodie Loiseau` et Admin Coeur bancaire +
-validateur Paiements de `Cecile Durand`, et l'ancien accès CRM de `Hugo Guerin`. C'est le début d'un
-historique : un suivi dans le temps demande des campagnes réellement menées à leur terme.
 
 ## ▶️ Utilisation
 
@@ -418,9 +400,11 @@ fait.
 .\New-ReviewReminders.ps1 -CampaignCsv .\campagne-2\CertificationCampaign.csv -Deadline 2026-12-28 -AppOwnersJson .\app-owners.json -OutputFolder .\campagne-2\relances
 ```
 
-Prépare, sans rien envoyer, ce qu'il faut transmettre à chaque reviewer qui a encore des lignes à
+Prépare ce qu'il faut transmettre à chaque reviewer qui a encore des lignes à
 décider : ses lignes triées par risque (`<reviewer>.csv`) et le message (`<reviewer>.txt`), prêt
-pour la messagerie ou l'outil de tickets. Le niveau dépend des jours restants avant l'échéance :
+pour la messagerie ou l'outil de tickets. Avec `-Send`, le message part par SMTP, avec les lignes en pièce
+jointe ; les adresses viennent d'`app-owners.json`, régénéré depuis la CMDB ([`cmdb-lab/`](cmdb-lab), boîte de
+test MailHog : aucun courrier ne sort du poste). Le niveau dépend des jours restants avant l'échéance :
 **lancement** (plus de 7 jours), **rappel** (7 jours ou moins), **dernier rappel** (2 jours ou moins),
 **escalade** (échéance dépassée). L'escalade met en copie le suppléant de chaque application, ou le
 comité des accès si le suppléant est lui-même titulaire d'une des lignes : personne ne reçoit à
@@ -466,6 +450,25 @@ Sortie réelle obtenue en exécutant les 4 scripts à la suite :
 | [`New-CertificationCampaign.ps1`](New-CertificationCampaign.ps1) | [`CertificationCampaign.csv`](CertificationCampaign.csv) — **177 lignes** à revoir (1 par personne/accès, 92 personnes) : 87 sur des applications Très élevé, 86 Élevé, 4 Non sensible (revue annuelle). La campagne semestrielle (`-Criticality 'Très élevé','Élevé'`) en compte 173. **39 reviewers** : 148 lignes vont au propriétaire, 29 à son suppléant parce que le propriétaire est lui-même le titulaire (par exemple `Nicolas Aubert`, propriétaire d'ITSM, dont les accès ITSM sont revus par `Pauline Renard`). **34 lignes de priorité Haute** (cumuls SoD sans dérogation, comptes orphelins ou leavers, rôles Admin sur une application Très élevé), 28 Moyenne, 115 Basse ; 62 lignes portent une recommandation. Seules les lignes liées aux violations SoD et à un mover mal traité (`Hugo Guerin`) sont décidées ici, à titre d'exemple : 29 décisions, datées du jour où elles ont été prises (15 et 24/09/2026), reprises avec `-PreviousCampaignCsv` |
 | [`Complete-CertificationCampaign.ps1`](Complete-CertificationCampaign.ps1) | [`Remediation_Actions.csv`](Remediation_Actions.csv) — **15 révocations** (14 approuvés, 148 non traités), campagne close le 2026-11-28 : 11 à traiter sous 15 jours (application Très élevé ou rôle Admin), 4 sous 30 jours. [`Review_Quality.csv`](Review_Quality.csv) : **aucun constat** sur les 29 décisions (aucune auto-revue, toutes datées avant l'échéance, aucun cumul validé maintenu sans dérogation). [`Untreated_Actions.csv`](Untreated_Actions.csv) : à la clôture, les 148 lignes non traitées donneraient **81 révocations par défaut** (72 sur une application Très élevé, 9 rôles à privilèges) et **67 escalades** ; la règle n'est pas appliquée ici, la campagne d'exemple n'ayant pas de vrais reviewers. [`Campaign_Evidence.json`](Campaign_Evidence.json) : empreintes SHA-256 et avancement par reviewer (par exemple `Olivier Bourgeois`, propriétaire de CoreBanking : 30 lignes, 4 décidées, 2 lignes Haute restantes) |
 | [`Test-RemediationApplied.ps1`](Test-RemediationApplied.ps1) | [`Remediation_Verification.csv`](Remediation_Verification.csv) — 4 des 15 révocations ont été exécutées sur le contrôleur de domaine du lab le 2026-11-28 (tickets `REM-2026-001` à `004`), puis l'annuaire a été audité à nouveau ([`sample-data/apres-remediation/`](sample-data/apres-remediation)). Première vérification : **3 vérifiées** (`David Fabre`, `Elodie Loiseau`, `Hugo Guerin` : accès disparus), **1 échec** : `Cecile Durand` a été retirée du groupe `CoreBanking-Admin`, la commande n'a signalé aucune erreur et le ticket a été clos, mais elle n'en était pas membre directe ; son accès passait par `G-ROLE-COREBANKING-ADMIN`. Après correction dans ce groupe (ticket `REM-2026-005`), seconde vérification : **4 vérifiées**, aucun échec. **11 en attente**, dans le délai (échéances du 13 et du 28/12/2026). Depuis ces retraits, l'annuaire du lab n'est plus celui de [`sample-data/LDAP_Applications_Roles_Audit.csv`](sample-data/LDAP_Applications_Roles_Audit.csv) : les autres sorties de ce tableau restent calculées sur l'audit d'origine, l'audit d'après exécution est rangé à part |
+| [`New-ReviewReminders.ps1`](New-ReviewReminders.ps1) | [`campagne-2/relances/`](campagne-2/relances) — seconde campagne ouverte le 2026-11-28, échéance le 2026-12-28 : **39 relances de lancement, envoyées** à la boîte de test MailHog (une par reviewer, lignes en pièce jointe), 173 lignes dont 30 de priorité Haute ; les plus chargés : `Olivier Bourgeois` (CoreBanking, 29 lignes dont 5 Haute) et `Marion Riviere` (Paiements-SEPA, 11 dont 5 Haute). Testé aussi au 04/01/2027 (escalade) : la ligne de `Jules Barre` part au comité, pas à `Jules Barre`, suppléant de Paiements-SEPA |
+| [`New-MoverMicroCertification.ps1`](New-MoverMicroCertification.ps1) | [`micro-certifications/MoverMicroCertification_2026-11-28.csv`](micro-certifications/MoverMicroCertification_2026-11-28.csv) — 2 mouvements simulés sur l'annuaire du lab (`Invoke-JMLBatch.ps1 -WhatIf`, aucune modification) : `Maxime Chevalier` (Crédit vers Risques) garderait `Credit-Decisionnaire`, revu par `Nicolas Perrin` puisque Maxime Chevalier est lui-même propriétaire de Credit ; `Julie Masson` (Agences vers Back-Office) garderait `KYC-Validateur`, en cumul avec `CoreBanking-Operateur`, qu'elle a déjà et que le Back-Office justifie. **2 lignes de priorité Haute, à décider sous 5 jours** au lieu d'attendre la prochaine campagne |
+
+**Deux campagnes successives.** La seconde campagne ([`campagne-2/`](campagne-2)) est générée sur
+l'annuaire audité après les révocations ([`sample-data/apres-remediation/`](sample-data/apres-remediation)),
+avec les mêmes règles :
+
+| Indicateur | Campagne 1 (audit d'origine) | Campagne 2 (après révocations) |
+|---|---|---|
+| Lignes à revoir | 177 | 173 |
+| Violations SoD | 21 (10 Critique) | 18 (7 Critique) |
+| Lignes de priorité Haute | 34 | 30 |
+| Lignes avec une recommandation | 62 | 56 |
+| Reviewers | 39 | 39 |
+
+Les 4 lignes et les 3 violations Critique en moins sont exactement les révocations vérifiées : les
+cumuls Paiements de `David Fabre`, Trésorerie d'`Elodie Loiseau` et Admin Coeur bancaire +
+validateur Paiements de `Cecile Durand`, et l'ancien accès CRM de `Hugo Guerin`. C'est le début d'un
+historique : un suivi dans le temps demande des campagnes réellement menées à leur terme.
 
 Le **référentiel RH** ([`HR_Referential.csv`](sample-data/HR_Referential.csv), 97 comptes) est
 reconstruit par `Build-HrReferential.ps1` à partir d'un état de base (24 personnes), des flux RH de

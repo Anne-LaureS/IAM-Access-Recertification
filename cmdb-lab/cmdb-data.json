@@ -1,0 +1,435 @@
+{
+  "Comment": "Catalogue des applications du lab (données fictives) : propriétaire, suppléant et critères de criticité déclarés par le métier. Source de vérité de app-criteria.json et app-owners.json, régénérés par Sync-FromCmdb.ps1.",
+  "Updated": "2026-11-29",
+  "AccessCommittee": {
+    "Name": "Comité des accès (RSSI)",
+    "Email": "comite-acces@society.local"
+  },
+  "Levels": {
+    "Très élevé": "Impact financier direct (paiement, crédit, trésorerie, cartes) ou obligation réglementaire forte (LCB-FT). Recertification semestrielle, écarts corrigés sous 15 jours.",
+    "Élevé": "Données sensibles, rôles à privilèges ou règle SoD validée. Recertification semestrielle, écarts corrigés sous 30 jours.",
+    "Non sensible": "Aucun des critères. Recertification annuelle, écarts corrigés sous 30 jours."
+  },
+  "Applications": [
+    {
+      "Name": "Achats",
+      "Description": "Engagement des dépenses",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "",
+        "SensitiveData": false
+      },
+      "Owner": {
+        "Name": "Sabrina Lopes",
+        "Login": "slopes",
+        "Email": "slopes@society.local"
+      },
+      "Backup": {
+        "Name": "Damien Roy",
+        "Login": "droy",
+        "Email": "droy@society.local"
+      }
+    },
+    {
+      "Name": "Comptabilite",
+      "Description": "Écritures comptables",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "",
+        "SensitiveData": true
+      },
+      "Owner": {
+        "Name": "Jules Barre",
+        "Login": "jbarre",
+        "Email": "jbarre@society.local"
+      },
+      "Backup": {
+        "Name": "mmartin",
+        "Login": "mmartin",
+        "Email": "mmartin@society.local"
+      }
+    },
+    {
+      "Name": "CoreBanking",
+      "Description": "Tenue des comptes clients",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": true,
+        "Regulatory": "",
+        "SensitiveData": true
+      },
+      "Owner": {
+        "Name": "Olivier Bourgeois",
+        "Login": "obourgeois",
+        "Email": "obourgeois@society.local"
+      },
+      "Backup": {
+        "Name": "Clara Picard",
+        "Login": "cpicard",
+        "Email": "cpicard@society.local"
+      }
+    },
+    {
+      "Name": "Credit",
+      "Description": "Octroi de financements",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": true,
+        "Regulatory": "",
+        "SensitiveData": true
+      },
+      "Owner": {
+        "Name": "Maxime Chevalier",
+        "Login": "mchevalier",
+        "Email": "mchevalier@society.local"
+      },
+      "Backup": {
+        "Name": "Nicolas Perrin",
+        "Login": "nperrin",
+        "Email": "nperrin@society.local"
+      }
+    },
+    {
+      "Name": "CRM",
+      "Description": "Données clients",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "",
+        "SensitiveData": true
+      },
+      "Owner": {
+        "Name": "Camille Roussel",
+        "Login": "croussel",
+        "Email": "croussel@society.local"
+      },
+      "Backup": {
+        "Name": "Emma Bonnet",
+        "Login": "ebonnet",
+        "Email": "ebonnet@society.local"
+      }
+    },
+    {
+      "Name": "DevOps",
+      "Description": "Pipelines de mise en production",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "",
+        "SensitiveData": false
+      },
+      "Owner": {
+        "Name": "Arthur Colas",
+        "Login": "acolas",
+        "Email": "acolas@society.local"
+      },
+      "Backup": {
+        "Name": "Lena Faure",
+        "Login": "lfaure",
+        "Email": "lfaure@society.local"
+      }
+    },
+    {
+      "Name": "ERP",
+      "Description": "Commandes et fournisseurs",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "",
+        "SensitiveData": false
+      },
+      "Owner": {
+        "Name": "rmoreau",
+        "Login": "rmoreau",
+        "Email": "rmoreau@society.local"
+      },
+      "Backup": {
+        "Name": "tnoel",
+        "Login": "tnoel",
+        "Email": "tnoel@society.local"
+      }
+    },
+    {
+      "Name": "Helpdesk",
+      "Description": "Traitement des tickets utilisateurs",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "",
+        "SensitiveData": false
+      },
+      "Owner": {
+        "Name": "Lucie Gaillard",
+        "Login": "lgaillard",
+        "Email": "lgaillard@society.local"
+      },
+      "Backup": {
+        "Name": "Mathis Leroy",
+        "Login": "mleroy",
+        "Email": "mleroy@society.local"
+      }
+    },
+    {
+      "Name": "IAM-Portail",
+      "Description": "Demandes et attribution des accès de tous les salariés",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "",
+        "SensitiveData": true
+      },
+      "Owner": {
+        "Name": "Lucas Baron",
+        "Login": "lbaron",
+        "Email": "lbaron@society.local"
+      },
+      "Backup": {
+        "Name": "Hamza Cherif",
+        "Login": "hcherif",
+        "Email": "hcherif@society.local"
+      }
+    },
+    {
+      "Name": "ITSM",
+      "Description": "Administration de l'infrastructure",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "",
+        "SensitiveData": false
+      },
+      "Owner": {
+        "Name": "Nicolas Aubert",
+        "Login": "naubert",
+        "Email": "naubert@society.local"
+      },
+      "Backup": {
+        "Name": "Pauline Renard",
+        "Login": "prenard",
+        "Email": "prenard@society.local"
+      }
+    },
+    {
+      "Name": "Juridique",
+      "Description": "Dossiers juridiques confidentiels",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "",
+        "SensitiveData": true
+      },
+      "Owner": {
+        "Name": "cbenali",
+        "Login": "cbenali",
+        "Email": "cbenali@society.local"
+      },
+      "Backup": {
+        "Name": "vlefevre",
+        "Login": "vlefevre",
+        "Email": "vlefevre@society.local"
+      }
+    },
+    {
+      "Name": "KYC-LCBFT",
+      "Description": "Connaissance client et lutte anti-blanchiment",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "LCB-FT",
+        "SensitiveData": true
+      },
+      "Owner": {
+        "Name": "Sofia Brunet",
+        "Login": "sbrunet",
+        "Email": "sbrunet@society.local"
+      },
+      "Backup": {
+        "Name": "Laura Carpentier",
+        "Login": "lcarpentier",
+        "Email": "lcarpentier@society.local"
+      }
+    },
+    {
+      "Name": "Marketing",
+      "Description": "Campagnes marketing",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "",
+        "SensitiveData": false
+      },
+      "Owner": {
+        "Name": "ymichel",
+        "Login": "ymichel",
+        "Email": "ymichel@society.local"
+      },
+      "Backup": {
+        "Name": "tgirard",
+        "Login": "tgirard",
+        "Email": "tgirard@society.local"
+      }
+    },
+    {
+      "Name": "Monetique",
+      "Description": "Gestion des cartes et oppositions",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": true,
+        "Regulatory": "",
+        "SensitiveData": true
+      },
+      "Owner": {
+        "Name": "Hector Bertin",
+        "Login": "hbertin",
+        "Email": "hbertin@society.local"
+      },
+      "Backup": {
+        "Name": "Jade Moulin",
+        "Login": "jmoulin",
+        "Email": "jmoulin@society.local"
+      }
+    },
+    {
+      "Name": "Paiements-SEPA",
+      "Description": "Émission et validation des virements",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": true,
+        "Regulatory": "",
+        "SensitiveData": false
+      },
+      "Owner": {
+        "Name": "Marion Riviere",
+        "Login": "mriviere",
+        "Email": "mriviere@society.local"
+      },
+      "Backup": {
+        "Name": "Jules Barre",
+        "Login": "jbarre",
+        "Email": "jbarre@society.local"
+      }
+    },
+    {
+      "Name": "RH",
+      "Description": "Données personnelles des salariés",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "",
+        "SensitiveData": true
+      },
+      "Owner": {
+        "Name": "sfontaine",
+        "Login": "sfontaine",
+        "Email": "sfontaine@society.local"
+      },
+      "Backup": {
+        "Name": "kdiallo",
+        "Login": "kdiallo",
+        "Email": "kdiallo@society.local"
+      }
+    },
+    {
+      "Name": "Risques",
+      "Description": "Indicateurs et limites de risque",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "",
+        "SensitiveData": true
+      },
+      "Owner": {
+        "Name": "Stella Laporte",
+        "Login": "slaporte",
+        "Email": "slaporte@society.local"
+      },
+      "Backup": {
+        "Name": "Manon Marechal",
+        "Login": "mmarechal",
+        "Email": "mmarechal@society.local"
+      }
+    },
+    {
+      "Name": "SecOps",
+      "Description": "Outils de sécurité et journaux",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "",
+        "SensitiveData": false
+      },
+      "Owner": {
+        "Name": "Lucas Baron",
+        "Login": "lbaron",
+        "Email": "lbaron@society.local"
+      },
+      "Backup": {
+        "Name": "Ines Mercier",
+        "Login": "imercier",
+        "Email": "imercier@society.local"
+      }
+    },
+    {
+      "Name": "SIRH",
+      "Description": "Données personnelles des salariés",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "",
+        "SensitiveData": true
+      },
+      "Owner": {
+        "Name": "lrousseau",
+        "Login": "lrousseau",
+        "Email": "lrousseau@society.local"
+      },
+      "Backup": {
+        "Name": "pbernard",
+        "Login": "pbernard",
+        "Email": "pbernard@society.local"
+      }
+    },
+    {
+      "Name": "Support-N3",
+      "Description": "Accès technique aux environnements",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "",
+        "SensitiveData": false
+      },
+      "Owner": {
+        "Name": "Bertrand Caron",
+        "Login": "bcaron",
+        "Email": "bcaron@society.local"
+      },
+      "Backup": {
+        "Name": "Julien Roche",
+        "Login": "jroche",
+        "Email": "jroche@society.local"
+      }
+    },
+    {
+      "Name": "Tresorerie-Marches",
+      "Description": "Opérations de marché et règlements",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": true,
+        "Regulatory": "",
+        "SensitiveData": false
+      },
+      "Owner": {
+        "Name": "Victor Navarro",
+        "Login": "vnavarro",
+        "Email": "vnavarro@society.local"
+      },
+      "Backup": {
+        "Name": "Alexis Maillard",
+        "Login": "amaillard",
+        "Email": "amaillard@society.local"
+      }
+    }
+  ]
+}
