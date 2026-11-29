@@ -126,6 +126,31 @@ Configuration et diagnostic : [docs/okta-sso.md](docs/okta-sso.md).
 Une prise en main de midPoint sur un CSV fictif (import, corrélation, rôles, campagne de certification,
 départ) est décrite dans [docs/exercices.md](docs/exercices.md).
 
+## 🔑 Compte de service du connecteur : sous coffre, rotation coordonnée
+
+`svc-midpoint`, le compte avec lequel la ressource « AD society » lit et écrit l'annuaire, est une
+identité non humaine comme une autre : propriétaire nominatif (Lucas Baron), secret au coffre
+d'[IAM-JIT-PAM](https://github.com/Anne-LaureS/IAM-JIT-PAM), rotation. Mais son mot de passe est aussi
+dans la ressource midPoint : le changer dans l'annuaire seul arrêterait la synchronisation.
+[`Rotate-MidpointServiceAccount.ps1`](Rotate-MidpointServiceAccount.ps1) fait les quatre étapes ensemble,
+et s'arrête au premier échec :
+
+```powershell
+.\Rotate-MidpointServiceAccount.ps1 -AdCredential (Get-Credential SOCIETY\Administrateur) -MidpointCredential (Get-Credential administrator)
+```
+
+```text
+  1. svc-midpoint entre au coffre (valeur provisoire)
+  2. nouveau mot de passe posé dans l'annuaire et le coffre (2026-11-29 19:29:07)
+  3. ressource midPoint « AD society » mise à jour
+  4. test de connexion de la ressource : success
+```
+
+Le mot de passe, aléatoire (20 caractères), ne s'affiche jamais : il passe du coffre à l'API REST de
+midPoint, qui le chiffre à son tour. Le retrait du coffre est consigné avec son motif. Entre les étapes
+2 et 3, midPoint ne peut plus se connecter : la rotation se lance hors des tâches de synchronisation.
+Ce compte a été mis sous coffre à la suite de la
+[revue des identités non humaines](../README.md#-identités-non-humaines).
 ## 🏗️ Architecture
 
 ```mermaid
