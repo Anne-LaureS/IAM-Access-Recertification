@@ -1,5 +1,6 @@
 """CMDB de lab : catalogue des applications (propriétaire, suppléant, critères de criticité
-déclarés par le métier), avec une interface web et une API HTTP.
+déclarés par le métier) et des outils d'administration des accès (midPoint, bastion, coffre,
+Okta, Wazuh), avec une interface web et une API HTTP.
 
   GET /                               interface web : catalogue, recherche, fiche modifiable
   GET /api/health                     état du service
@@ -7,6 +8,10 @@ déclarés par le métier), avec une interface web et une API HTTP.
   GET /api/applications/<nom>         une application
   PUT /api/applications/<nom>         modifie une application (propriétaire, suppléant,
                                       critères, description, statut)
+  GET /api/admin-tools                outils d'administration des accès
+  GET /api/admin-tools/<nom>          un outil
+  PUT /api/admin-tools/<nom>          modifie un outil (mêmes champs qu'une application ; ce qu'il
+                                      administre se change dans le fichier de données)
   GET /api/access-committee           comité des accès (destinataire des escalades)
 
 Le fichier de données est relu à chaque requête et réécrit à chaque modification, avec la date
@@ -29,6 +34,15 @@ WRITE_LOCK = threading.Lock()
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 LOGIN = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 STATUSES = ("En production", "En projet", "En retrait")
+COLLECTIONS = ("/api/applications/", "/api/admin-tools/")
+LABELS = {"applications": "application", "admin-tools": "outil"}
+
+
+def split_item(path):
+    """/api/<collection>/<nom> -> (collection, nom)."""
+    rest = path[len("/api/"):]
+    kind, _, name = rest.partition("/")
+    return kind, name
 
 
 def load():
@@ -85,7 +99,7 @@ def apply_update(app, body):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "cmdb-lab/1.1"
+    server_version = "cmdb-lab/1.2"
 
     def send_json(self, status, body):
         payload = json.dumps(body, ensure_ascii=False, indent=2).encode("utf-8")
@@ -120,29 +134,36 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(500, {"error": f"catalogue illisible : {exc}"})
             return
         apps = data.get("Applications", [])
+        tools = data.get("AdminTools", [])
         if path == "/api/health":
-            self.send_json(200, {"status": "ok", "applications": len(apps), "updated": data.get("Updated")})
+            self.send_json(200, {"status": "ok", "applications": len(apps), "adminTools": len(tools),
+                                 "updated": data.get("Updated")})
         elif path == "/api/applications":
             self.send_json(200, apps)
-        elif path.startswith("/api/applications/"):
-            name = path[len("/api/applications/"):]
-            match = next((a for a in apps if a["Name"].lower() == name.lower()), None)
+        elif path == "/api/admin-tools":
+            self.send_json(200, tools)
+        elif path.startswith(COLLECTIONS):
+            kind, name = split_item(path)
+            items = apps if kind == "applications" else tools
+            match = next((a for a in items if a["Name"].lower() == name.lower()), None)
             if match:
                 self.send_json(200, match)
             else:
-                self.send_json(404, {"error": f"application inconnue : {name}"})
+                self.send_json(404, {"error": f"{LABELS[kind]} inconnu(e) : {name}"})
         elif path == "/api/access-committee":
             self.send_json(200, data.get("AccessCommittee", {}))
         else:
             self.send_json(404, {"error": "ressource inconnue", "endpoints": [
-                "/", "/api/health", "/api/applications", "/api/applications/<nom>", "/api/access-committee"]})
+                "/", "/api/health", "/api/applications", "/api/applications/<nom>",
+                "/api/admin-tools", "/api/admin-tools/<nom>", "/api/access-committee"]})
 
     def do_PUT(self):
         path = unquote(urlparse(self.path).path).rstrip("/")
-        if not path.startswith("/api/applications/"):
-            self.send_json(405, {"error": "seule une application se modifie : PUT /api/applications/<nom>"})
+        if not path.startswith(COLLECTIONS):
+            self.send_json(405, {"error": "seule une fiche se modifie : PUT /api/applications/<nom> ou /api/admin-tools/<nom>"})
             return
-        name = path[len("/api/applications/"):]
+        kind, name = split_item(path)
+        key = "Applications" if kind == "applications" else "AdminTools"
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if length <= 0 or length > 20000:
@@ -153,9 +174,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         with WRITE_LOCK:
             data = load()
-            app = next((a for a in data.get("Applications", []) if a["Name"].lower() == name.lower()), None)
+            app = next((a for a in data.get(key, []) if a["Name"].lower() == name.lower()), None)
             if not app:
-                self.send_json(404, {"error": f"application inconnue : {name}"})
+                self.send_json(404, {"error": f"{LABELS[kind]} inconnu(e) : {name}"})
                 return
             try:
                 apply_update(app, body)
@@ -171,7 +192,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json(200, app)
 
     def do_POST(self):
-        self.send_json(405, {"error": "création et suppression non prises en charge : modifier une application (PUT)"})
+        self.send_json(405, {"error": "création et suppression non prises en charge : modifier une fiche (PUT)"})
 
     do_PATCH = do_DELETE = do_POST
 

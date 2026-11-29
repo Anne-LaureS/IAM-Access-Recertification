@@ -132,5 +132,37 @@
       "Criteria": "aucun critère",
       "Note": "Campagnes marketing"
     }
+  ],
+  "AdminTools": [
+    {
+      "Application": "Bastion",
+      "Criticality": "Très élevé",
+      "Criteria": "attribue ou ouvre des accès : toutes les applications de l'annuaire, dont Très élevé (CoreBanking, Credit, ERP…) ; données sensibles",
+      "Note": "Bastion d'administration (Apache Guacamole) : sessions RDP sur le contrôleur de domaine, mot de passe injecté depuis le coffre"
+    },
+    {
+      "Application": "Coffre et JIT",
+      "Criticality": "Très élevé",
+      "Criteria": "attribue ou ouvre des accès : toutes les applications de l'annuaire, dont Très élevé (CoreBanking, Credit, ERP…) ; données sensibles",
+      "Note": "Accès juste-à-temps aux groupes à privilège et coffre des secrets des comptes de service et d'administration"
+    },
+    {
+      "Application": "midPoint",
+      "Criticality": "Très élevé",
+      "Criteria": "attribue ou ouvre des accès : toutes les applications de l'annuaire, dont Très élevé (CoreBanking, Credit, ERP…) ; données sensibles",
+      "Note": "Outil IGA : attribue et retire les rôles, écrit dans l'annuaire"
+    },
+    {
+      "Application": "Okta",
+      "Criticality": "Très élevé",
+      "Criteria": "attribue ou ouvre des accès : midPoint, Bastion, Wazuh, CoreBanking, CRM, Marketing, dont Très élevé (Bastion, CoreBanking, midPoint) ; données sensibles",
+      "Note": "Fournisseur d'identité : SSO et MFA de midPoint, du bastion, de Wazuh et des applications du lab"
+    },
+    {
+      "Application": "Wazuh",
+      "Criticality": "Élevé",
+      "Criteria": "données sensibles",
+      "Note": "SIEM : journaux de sécurité de l'annuaire et d'Okta, alertes de contournement (RDP hors bastion, privilège hors JIT)"
+    }
   ]
 }

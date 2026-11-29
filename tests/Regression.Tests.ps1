@@ -17,7 +17,7 @@ Describe 'Chaîne de recertification rejouée sur les données d''exemple' {
 
     It 'Update-AppCriticality reproduit app-criticality.json' {
         Invoke-Quiet 'Update-AppCriticality.ps1' @{
-            AuditCsv = $Audit; CriteriaJson = "$R\app-criteria.json"; SoDRulesJson = "$R\sod-rules.json" }
+            AuditCsv = $Audit; CriteriaJson = "$R\app-criteria.json"; SoDRulesJson = "$R\sod-rules.json"; AdminToolsJson = "$R\admin-tools.json" }
         Get-JsonText "$Out\app-criticality.json" | Should -BeExactly (Get-JsonText "$R\app-criticality.json")
     }
 

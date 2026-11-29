@@ -1,7 +1,8 @@
 ﻿<#
 .SYNOPSIS
     Fait de la CMDB la source de vérité des applications : interroge son API HTTP, signale les
-    écarts avec les fichiers du dépôt, puis régénère app-criteria.json et app-owners.json.
+    écarts avec les fichiers du dépôt, puis régénère app-criteria.json, app-owners.json et
+    admin-tools.json.
 
 .DESCRIPTION
     La CMDB (cmdb-lab/) publie, pour chaque application, le propriétaire et le suppléant (nom,
@@ -13,7 +14,12 @@
       application ajoutée ou retirée du catalogue ;
       changement de propriétaire ou de suppléant : les prochaines campagnes et relances iront
       à la nouvelle personne ;
-      changement d'un critère de criticité : relancer Update-AppCriticality.ps1.
+      changement d'un critère de criticité : relancer Update-AppCriticality.ps1 ;
+      outil d'administration des accès ajouté ou retiré, changement de ce qu'il administre, de
+      son propriétaire ou de son suppléant.
+
+    admin-tools.json : outils d'administration des accès (midPoint, bastion, coffre, Okta, Wazuh),
+    hors du catalogue métier et des campagnes, mais classés par Update-AppCriticality.ps1.
 
     Avec -WhatIf, les écarts sont affichés et rien n'est écrit.
 
@@ -26,6 +32,9 @@
 .PARAMETER OwnersJson
     Propriétaires et suppléants régénérés (app-owners.json par défaut).
 
+.PARAMETER AdminToolsJson
+    Outils d'administration des accès régénérés (admin-tools.json par défaut).
+
 .EXAMPLE
     .\Sync-FromCmdb.ps1 -WhatIf
     .\Sync-FromCmdb.ps1
@@ -35,7 +44,8 @@
 param(
     [string]$CmdbUrl = 'http://localhost:8090',
     [string]$CriteriaJson,
-    [string]$OwnersJson
+    [string]$OwnersJson,
+    [string]$AdminToolsJson
 )
 
 $ErrorActionPreference = 'Stop'
@@ -43,17 +53,19 @@ $ErrorActionPreference = 'Stop'
 # bloc param.
 if (-not $CriteriaJson) { $CriteriaJson = Join-Path $PSScriptRoot 'app-criteria.json' }
 if (-not $OwnersJson)   { $OwnersJson   = Join-Path $PSScriptRoot 'app-owners.json' }
+if (-not $AdminToolsJson) { $AdminToolsJson = Join-Path $PSScriptRoot 'admin-tools.json' }
 
 try {
     $health = Invoke-RestMethod "$CmdbUrl/api/health" -TimeoutSec 10
     # ForEach-Object énumère le tableau : Windows PowerShell 5.1 le renvoie comme un seul objet.
     $apps = @(Invoke-RestMethod "$CmdbUrl/api/applications" -TimeoutSec 10 | ForEach-Object { $_ })
     $committee = Invoke-RestMethod "$CmdbUrl/api/access-committee" -TimeoutSec 10
+    $tools = @(Invoke-RestMethod "$CmdbUrl/api/admin-tools" -TimeoutSec 10 | ForEach-Object { $_ })
 } catch {
     Write-Host "CMDB injoignable ($CmdbUrl) : $($_.Exception.Message). Démarrer cmdb-lab (docker compose up -d)." -ForegroundColor Red
     exit 1
 }
-Write-Host "CMDB $CmdbUrl : $($apps.Count) applications (catalogue mis à jour le $($health.updated))" -ForegroundColor Cyan
+Write-Host "CMDB $CmdbUrl : $($apps.Count) applications, $($tools.Count) outils d'administration des accès (catalogue mis à jour le $($health.updated))" -ForegroundColor Cyan
 
 # --- Écarts avec les fichiers actuels ---
 $oldCrit = @{}; $oldOwn = @{}
@@ -77,6 +89,18 @@ foreach ($a in $apps) {
     if ($o -and $o.Backup -ne $a.Backup.Name) { [void]$changes.Add("~ $n : suppléant $($o.Backup) -> $($a.Backup.Name)") }
 }
 foreach ($n in $oldCrit.Keys) { if ($n -notin $apps.Name) { [void]$changes.Add("- $n : retirée du catalogue") } }
+$oldTools = @{}
+if (Test-Path $AdminToolsJson) { foreach ($x in (Get-Content $AdminToolsJson -Raw -Encoding UTF8 | ConvertFrom-Json).Tools) { $oldTools[$x.Tool] = $x } }
+foreach ($x in $tools) {
+    $o = $oldTools[$x.Name]
+    if (-not $o) { [void]$changes.Add("+ $($x.Name) : nouvel outil d'administration des accès (relancer Update-AppCriticality.ps1)"); continue }
+    if ((@($o.Administers) -join ',') -ne (@($x.Administers) -join ',') -or [bool]$o.GrantsAccess -ne [bool]$x.GrantsAccess -or [bool]$o.SensitiveData -ne [bool]$x.BusinessCriteria.SensitiveData) {
+        [void]$changes.Add("~ $($x.Name) : périmètre ou critères modifiés (relancer Update-AppCriticality.ps1)")
+    }
+    if ($o.Owner -ne $x.Owner.Name)   { [void]$changes.Add("~ $($x.Name) : propriétaire $($o.Owner) -> $($x.Owner.Name)") }
+    if ($o.Backup -ne $x.Backup.Name) { [void]$changes.Add("~ $($x.Name) : suppléant $($o.Backup) -> $($x.Backup.Name)") }
+}
+foreach ($n in $oldTools.Keys) { if ($n -notin $tools.Name) { [void]$changes.Add("- $n : outil retiré du catalogue (relancer Update-AppCriticality.ps1)") } }
 if ($changes.Count) { $changes | ForEach-Object { Write-Host "  $_" -ForegroundColor Yellow } }
 else { Write-Host '  Aucun écart avec les fichiers du dépôt.' -ForegroundColor Green }
 
@@ -105,7 +129,18 @@ $ownText = "{`n  `"Comment`": " + (ConvertTo-JsonValue "Propriétaire et supplé
     ",`n  `"AccessCommittee`": " + (ConvertTo-JsonValue $committee.Name) + ",`n  `"AccessCommitteeEmail`": " + (ConvertTo-JsonValue $committee.Email) +
     ",`n  `"Applications`": [`n" + ($ownLines -join ",`n") + "`n  ]`n}`n"
 
-foreach ($pair in @(@($CriteriaJson, $critText), @($OwnersJson, $ownText))) {
+$toolLines = foreach ($x in $tools) {
+    '    { "Tool": ' + (ConvertTo-JsonValue $x.Name) + ', "Repository": ' + (ConvertTo-JsonValue "$($x.Repository)") +
+    ', "GrantsAccess": ' + (ConvertTo-JsonValue ([bool]$x.GrantsAccess)) + ', "Administers": ' + (ConvertTo-Json -InputObject @($x.Administers | Where-Object { $_ }) -Compress) +
+    ', "SensitiveData": ' + (ConvertTo-JsonValue ([bool]$x.BusinessCriteria.SensitiveData)) +
+    ', "Owner": ' + (ConvertTo-JsonValue $x.Owner.Name) + ', "OwnerEmail": ' + (ConvertTo-JsonValue $x.Owner.Email) +
+    ', "Backup": ' + (ConvertTo-JsonValue $x.Backup.Name) + ', "BackupEmail": ' + (ConvertTo-JsonValue $x.Backup.Email) +
+    ', "Note": ' + (ConvertTo-JsonValue "$($x.Description)") + ' }'
+}
+$toolText = "{`n  `"Comment`": " + (ConvertTo-JsonValue "Outils d'administration des accès : hors du catalogue métier et des campagnes de recertification, mais classés par Update-AppCriticality.ps1. Un outil qui attribue ou ouvre des accès (GrantsAccess) hérite de la criticité la plus haute de ce qu'il administre (Administers ; « * » : toutes les applications gérées par l'annuaire). $stamp") +
+    ",`n  `"Tools`": [`n" + ($toolLines -join ",`n") + "`n  ]`n}`n"
+
+foreach ($pair in @(@($CriteriaJson, $critText), @($OwnersJson, $ownText), @($AdminToolsJson, $toolText))) {
     if ($PSCmdlet.ShouldProcess($pair[0], 'Régénérer depuis la CMDB')) {
         [IO.File]::WriteAllText($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($pair[0]), $pair[1], (New-Object Text.UTF8Encoding $false))
         Write-Host "Écrit : $($pair[0])" -ForegroundColor Green

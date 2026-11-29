@@ -9,7 +9,7 @@ Deux services Docker, exposés uniquement sur la machine locale (`127.0.0.1`) :
 
 | Service | Rôle | Adresse |
 |---|---|---|
-| `cmdb` | catalogue des applications : propriétaire, suppléant (nom, login, adresse), critères de criticité déclarés par le métier. Interface web et API HTTP | http://localhost:8090 |
+| `cmdb` | catalogue des applications et des outils d'administration des accès : propriétaire, suppléant (nom, login, adresse), critères de criticité déclarés par le métier, périmètre administré. Interface web et API HTTP | http://localhost:8090 |
 | `mailhog` | serveur SMTP de test : reçoit les relances de recertification et les affiche dans une boîte web, sans jamais les remettre | http://localhost:8025 (SMTP : `localhost:1025`) |
 
 Les données sont **fictives** (personnes du lab AD).
@@ -42,14 +42,24 @@ login et son adresse. Le service contrôle chaque modification et refuse, avec u
 
 Chaque modification réécrit [`cmdb-data.json`](cmdb-data.json) et date le catalogue du jour.
 
+Sous le catalogue, les **outils d'administration des accès** (midPoint, bastion, coffre et JIT, Okta, Wazuh) :
+propriétaire, suppléant, dépôt du portfolio, ce que l'outil administre et s'il attribue ou ouvre des accès.
+Leur fiche se modifie comme celle d'une application ; le périmètre administré, lui, se change dans le fichier
+de données.
+
+![Outils d'administration des accès dans l'interface de la CMDB](../screenshots/cmdb-outils-administration.png)
+
 ## API
 
 | Requête | Réponse |
 |---|---|
-| `GET /api/health` | état, nombre d'applications, date du catalogue |
+| `GET /api/health` | état, nombre d'applications et d'outils, date du catalogue |
 | `GET /api/applications` | toutes les applications |
 | `GET /api/applications/<nom>` | une application (404 si inconnue) |
 | `PUT /api/applications/<nom>` | modifie une application (400 avec le motif si une règle n'est pas respectée) |
+| `GET /api/admin-tools` | outils d'administration des accès |
+| `GET /api/admin-tools/<nom>` | un outil (404 si inconnu) |
+| `PUT /api/admin-tools/<nom>` | modifie un outil : mêmes champs et mêmes contrôles qu'une application |
 | `GET /api/access-committee` | comité des accès, destinataire des escalades |
 | `POST`, `PATCH`, `DELETE` | 405 : pas de création ni de suppression |
 
@@ -63,7 +73,8 @@ Paiements-SEPA, en JSON dans le navigateur (`http://localhost:8090/api/applicati
 
 La CMDB est la **source de vérité** des applications. [`Sync-FromCmdb.ps1`](../Sync-FromCmdb.ps1)
 l'interroge, signale les écarts avec les fichiers du dépôt, puis régénère `app-criteria.json`
-(critères de criticité) et `app-owners.json` (propriétaires, suppléants, adresses). Ces deux fichiers
+(critères de criticité), `app-owners.json` (propriétaires, suppléants, adresses) et `admin-tools.json`
+(outils d'administration des accès, classés ensuite par `Update-AppCriticality.ps1`). Ces fichiers
 restent des copies versionnées : une campagne se rejoue sans la CMDB, et l'historique git montre ce
 qui a changé dans le catalogue.
 
@@ -71,7 +82,7 @@ Exemple, testé depuis l'API : le propriétaire de Marketing change, et des donn
 déclarées.
 
 ```
-CMDB http://localhost:8090 : 21 applications (catalogue mis à jour le 2026-11-29)
+CMDB http://localhost:8090 : 21 applications, 5 outils d'administration des accès (catalogue mis à jour le 2026-11-29)
   ~ Marketing : SensitiveData False -> True (relancer Update-AppCriticality.ps1)
   ~ Marketing : propriétaire ymichel -> tgirard
   ~ Marketing : suppléant tgirard -> ymichel
