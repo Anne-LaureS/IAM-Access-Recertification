@@ -118,9 +118,8 @@ L'administration courante se fait sur `/midpoint/auth/okta` ; le mot de passe lo
 ne reste qu'en accès de secours. Le compte midPoint porte l'identifiant Okta de l'utilisatrice, pas son
 adresse.
 
-![midPoint ouvert après la connexion Okta](captures/76-okta-sso-connecte.png)
-
 Configuration et diagnostic : [docs/okta-sso.md](docs/okta-sso.md).
+
 Avant cette comparaison, une prise en main de midPoint a été faite sur un CSV fictif (import, corrélation,
 rôles, campagne de certification, départ) : [docs/exercices.md](docs/exercices.md).
 
@@ -154,10 +153,14 @@ Interface : [http://localhost:8888/midpoint](http://localhost:8888/midpoint) (li
 > Le port est **8888** : sous Windows, 8080 est souvent réservé par le système. Pour en changer,
 > définir `MP_PORT` dans `.env` puis `./lab.sh stop && ./lab.sh up`.
 
-![Page de connexion](captures/02-connexion.png)
+La connexion courante passe par **Okta, avec deux facteurs** : http://localhost:8888/midpoint/auth/okta
+(voir [docs/okta-sso.md](docs/okta-sso.md)).
 
-Le compte est `administrator`. midPoint n'a plus de mot de passe par défaut depuis la 4.8.1 : il en
-génère un au premier démarrage, lisible dans ses journaux.
+<img src="captures/76-okta-connexion-midpoint.png" alt="Page de connexion Okta pour Lab - midPoint" width="360">
+
+Le compte local `administrator` sert au premier démarrage, avant la configuration d'Okta, et en accès de
+secours sur http://localhost:8888/midpoint. midPoint n'a plus de mot de passe par défaut depuis la
+4.8.1 : il en génère un au premier démarrage, lisible dans ses journaux.
 
 ```bash
 docker compose logs midpoint_server 2>&1 | grep "Administrator initial password"

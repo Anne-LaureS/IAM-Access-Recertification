@@ -13,10 +13,11 @@ obligatoire ».
 | Administration courante | http://localhost:8888/midpoint/auth/okta | Okta, deux facteurs |
 | Accès de secours | http://localhost:8888/midpoint | mot de passe local `administrator` |
 
-midPoint propose le fournisseur « okta », Okta demande l'identifiant, le mot de passe puis le second
-facteur, et l'utilisatrice arrive dans midPoint avec le rôle Superuser :
+midPoint propose le fournisseur « okta » ; Okta présente sa page de connexion pour « Lab - midPoint »,
+demande l'identifiant, le mot de passe puis le second facteur, et l'utilisatrice arrive dans midPoint
+avec le rôle Superuser :
 
-![midPoint ouvert après la connexion Okta](../captures/76-okta-sso-connecte.png)
+<img src="../captures/76-okta-connexion-midpoint.png" alt="Page de connexion Okta pour Lab - midPoint" width="360">
 
 Le compte midPoint porte l'**identifiant Okta** (`sub`) de l'utilisatrice, pas son adresse : aucune
 donnée personnelle n'est stockée dans midPoint. Il n'a pas de mot de passe local.

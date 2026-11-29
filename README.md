@@ -54,8 +54,8 @@ criticité, les reviewers et les adresses des relances.
 ![Catalogue des applications dans la CMDB](screenshots/cmdb-interface-catalogue.png)
 
 Chaque fiche se modifie dans l'interface, avec des contrôles (suppléant distinct du propriétaire, login
-et adresse valides). C'est ainsi qu'ERP a été déclaré à impact financier et à données sensibles, puis
-reclassé Très élevé dans toute la chaîne :
+et adresse valides). C'est là que sont déclarés, par exemple, l'impact financier et les données sensibles
+d'ERP, qui le classent Très élevé dans toute la chaîne :
 
 <img src="screenshots/cmdb-interface-fiche-erp.png" alt="Fiche ERP modifiée dans l'interface de la CMDB" width="460">
 
@@ -169,11 +169,11 @@ Sans aucun critère, l'application est **Non sensible**. Sur le lab : 7 applicat
 Non sensible à Élevé, parce qu'il porte un rôle d'administration (`Helpdesk-Admin`). Une violation
 prend la criticité la plus haute de ses deux applications.
 
-**ERP passe en Très élevé (29/11/2026).** Le propriétaire a déclaré dans la CMDB ([`cmdb-lab/`](cmdb-lab))
-un impact financier direct et des données sensibles pour ERP. `Sync-FromCmdb.ps1` a signalé les deux écarts, puis
-`Update-AppCriticality.ps1` a reclassé ERP ; tout ce qui en dépend a été recalculé : violations SoD touchant ERP,
-campagnes (lignes ERP en revue semestrielle Très élevé, révocation sous 15 jours au lieu de 30 pour `jdupont`),
-règle de clôture, catalogue de provisioning d'IAM-JML-Lifecycle et dashboard.
+**Les critères déclarés viennent de la CMDB** ([`cmdb-lab/`](cmdb-lab)). ERP, par exemple, y est déclaré à
+impact financier direct et à données sensibles : il est donc Très élevé. Quand un critère change dans la
+CMDB, `Sync-FromCmdb.ps1` signale l'écart et `Update-AppCriticality.ps1` reclasse l'application ; tout ce qui
+dépend de la criticité suit : niveau des violations SoD, fréquence de revue et délais de révocation dans
+les campagnes, règle de clôture, catalogue de provisioning d'IAM-JML-Lifecycle et dashboard.
 
 **Dérogations.** [`sod-exceptions.json`](sod-exceptions.json) liste les cumuls acceptés
 temporairement : personne, règle, dates de début et de fin, mesure compensatoire, approbateurs.
@@ -474,7 +474,7 @@ Sortie réelle obtenue en exécutant les 4 scripts à la suite :
 | [`New-CertificationCampaign.ps1`](New-CertificationCampaign.ps1) | [`CertificationCampaign.csv`](CertificationCampaign.csv) — **177 lignes** à revoir (1 par personne/accès, 92 personnes) : 96 sur des applications Très élevé, 77 Élevé, 4 Non sensible (revue annuelle). La campagne semestrielle (`-Criticality 'Très élevé','Élevé'`) en compte 173. **39 reviewers** : 148 lignes vont au propriétaire, 29 à son suppléant parce que le propriétaire est lui-même le titulaire (par exemple `Nicolas Aubert`, propriétaire d'ITSM, dont les accès ITSM sont revus par `Pauline Renard`). **34 lignes de priorité Haute** (cumuls SoD sans dérogation, comptes orphelins ou leavers, rôles Admin sur une application Très élevé), 28 Moyenne, 115 Basse ; 62 lignes portent une recommandation. Seules les lignes liées aux violations SoD et à un mover mal traité (`Hugo Guerin`) sont décidées ici, à titre d'exemple : 29 décisions, datées du jour où elles ont été prises (15 et 24/09/2026), reprises avec `-PreviousCampaignCsv` |
 | [`Complete-CertificationCampaign.ps1`](Complete-CertificationCampaign.ps1) | [`Remediation_Actions.csv`](Remediation_Actions.csv) — **15 révocations** (14 approuvés, 148 non traités), campagne close le 2026-11-28 : 12 à traiter sous 15 jours (application Très élevé ou rôle Admin), 3 sous 30 jours. [`Review_Quality.csv`](Review_Quality.csv) : **aucun constat** sur les 29 décisions (aucune auto-revue, toutes datées avant l'échéance, aucun cumul validé maintenu sans dérogation). [`Untreated_Actions.csv`](Untreated_Actions.csv) : à la clôture, les 148 lignes non traitées donneraient **88 révocations par défaut** (79 sur une application Très élevé, 9 rôles à privilèges) et **60 escalades** ; la règle n'est pas appliquée ici, la campagne d'exemple n'ayant pas de vrais reviewers. [`Campaign_Evidence.json`](Campaign_Evidence.json) : empreintes SHA-256 et avancement par reviewer (par exemple `Olivier Bourgeois`, propriétaire de CoreBanking : 30 lignes, 4 décidées, 2 lignes Haute restantes) |
 | [`Test-RemediationApplied.ps1`](Test-RemediationApplied.ps1) | [`Remediation_Verification.csv`](Remediation_Verification.csv) — 4 des 15 révocations ont été exécutées sur le contrôleur de domaine du lab le 2026-11-28 (tickets `REM-2026-001` à `004`), puis l'annuaire a été audité à nouveau ([`sample-data/apres-remediation/`](sample-data/apres-remediation)). Première vérification : **3 vérifiées** (`David Fabre`, `Elodie Loiseau`, `Hugo Guerin` : accès disparus), **1 échec** : `Cecile Durand` a été retirée du groupe `CoreBanking-Admin`, la commande n'a signalé aucune erreur et le ticket a été clos, mais elle n'en était pas membre directe ; son accès passait par `G-ROLE-COREBANKING-ADMIN`. Après correction dans ce groupe (ticket `REM-2026-005`), seconde vérification : **4 vérifiées**, aucun échec. **11 en attente**, dans le délai (échéances du 13 et du 28/12/2026). Depuis ces retraits, l'annuaire du lab n'est plus celui de [`sample-data/LDAP_Applications_Roles_Audit.csv`](sample-data/LDAP_Applications_Roles_Audit.csv) : les autres sorties de ce tableau restent calculées sur l'audit d'origine, l'audit d'après exécution est rangé à part |
-| [`New-ReviewReminders.ps1`](New-ReviewReminders.ps1) | [`campagne-2/relances/`](campagne-2/relances) — seconde campagne ouverte le 2026-11-28, échéance le 2026-12-28 : **39 relances de lancement, envoyées** à la boîte de test MailHog (une par reviewer, lignes en pièce jointe), 173 lignes dont 28 de priorité Haute. Elles ont été **renvoyées le 29/11** : la première version de la campagne 2 avait été calculée sous Windows PowerShell 5.1, qui lisait mal les fichiers JSON sans BOM ; les dérogations n'étaient pas reconnues (celle, active, de `Nicolas Aubert` notamment). `Find-SoDViolations.ps1` précise désormais l'encodage, et le reclassement d'ERP a été pris en compte au passage ; les plus chargés : `Olivier Bourgeois` (CoreBanking, 29 lignes dont 5 Haute) et `Marion Riviere` (Paiements-SEPA, 11 dont 5 Haute). Testé aussi au 04/01/2027 (escalade) : la ligne de `Jules Barre` part au comité, pas à `Jules Barre`, suppléant de Paiements-SEPA |
+| [`New-ReviewReminders.ps1`](New-ReviewReminders.ps1) | [`campagne-2/relances/`](campagne-2/relances) — seconde campagne ouverte le 2026-11-28, échéance le 2026-12-28 : **39 relances de lancement, envoyées** à la boîte de test MailHog (une par reviewer, lignes en pièce jointe), 173 lignes dont 28 de priorité Haute. Les plus chargés : `Olivier Bourgeois` (CoreBanking, 29 lignes dont 5 Haute) et `Marion Riviere` (Paiements-SEPA, 11 dont 5 Haute). Testé aussi au 04/01/2027 (escalade) : la ligne de `Jules Barre` part au comité, pas à `Jules Barre`, suppléant de Paiements-SEPA |
 | [`New-MoverMicroCertification.ps1`](New-MoverMicroCertification.ps1) | [`micro-certifications/MoverMicroCertification_2026-11-28.csv`](micro-certifications/MoverMicroCertification_2026-11-28.csv) — 2 mouvements simulés sur l'annuaire du lab (`Invoke-JMLBatch.ps1 -WhatIf`, aucune modification) : `Maxime Chevalier` (Crédit vers Risques) garderait `Credit-Decisionnaire`, revu par `Nicolas Perrin` puisque Maxime Chevalier est lui-même propriétaire de Credit ; `Julie Masson` (Agences vers Back-Office) garderait `KYC-Validateur`, en cumul avec `CoreBanking-Operateur`, qu'elle a déjà et que le Back-Office justifie. **2 lignes de priorité Haute, à décider sous 5 jours** au lieu d'attendre la prochaine campagne |
 
 **Deux campagnes successives.** La seconde campagne ([`campagne-2/`](campagne-2)) est générée sur
@@ -551,6 +551,8 @@ hors campagne) : [`midpoint-lab/docs/certification.md`](midpoint-lab/docs/certif
 
 La connexion à midPoint, outil classé Très élevé, passe par **Okta avec deux facteurs** (OIDC) ; le mot de
 passe local ne reste qu'en accès de secours : [`midpoint-lab/docs/okta-sso.md`](midpoint-lab/docs/okta-sso.md).
+
+<img src="midpoint-lab/captures/76-okta-connexion-midpoint.png" alt="Page de connexion Okta pour Lab - midPoint" width="360">
 
 ![Campagne de certification midPoint close : 2 révocations remédiées](midpoint-lab/captures/75-certif-campagne2-remediee.png)
 
