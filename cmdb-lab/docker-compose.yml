@@ -1,5 +1,5 @@
 # CMDB de lab et boîte mail de test, exposées uniquement sur la machine locale.
-#   CMDB    : http://localhost:8090/api/applications
+#   CMDB    : http://localhost:8090 (interface web), API sur /api/applications
 #   MailHog : http://localhost:8025 (interface web), SMTP sur localhost:1025
 # MailHog garde les messages et ne les remet jamais : aucun courrier ne sort vers Internet.
 services:
@@ -9,9 +9,12 @@ services:
     environment:
       CMDB_DATA: /data/cmdb-data.json
       CMDB_PORT: "8090"
+      CMDB_STATIC: /app/static
     volumes:
       - ./cmdb/server.py:/app/server.py:ro
-      - ./cmdb-data.json:/data/cmdb-data.json:ro
+      - ./cmdb/static:/app/static:ro
+      # Catalogue modifiable depuis l'interface (PUT /api/applications/<nom>).
+      - ./cmdb-data.json:/data/cmdb-data.json
     ports:
       - "127.0.0.1:8090:8090"
     restart: unless-stopped
