@@ -154,27 +154,19 @@ Ce compte a été mis sous coffre à la suite de la
 ## 🏗️ Architecture
 
 ```mermaid
+%%{init: {"themeVariables":{"fontSize":"13px"},"flowchart":{"nodeSpacing":25,"rankSpacing":35}}}%%
 flowchart LR
-    AD[("Active Directory<br/>DC1.society.local")]:::ad -->|connecteur AD<br/>comptes, groupes| MP
-    RH[("hr_referentiel.csv<br/>référentiel RH simulé")]:::ad -->|connecteur CSV<br/>rapprochement par login| MP
+    AD[("Active Directory<br/>DC1.society.local")]:::ad -->|connecteur AD| MP
+    RH[("hr_referentiel.csv<br/>RH simulé")]:::ad -->|connecteur CSV| MP
     subgraph MP["🔁 midPoint 4.10.5"]
         direction TB
         U["Utilisateurs"]:::rec --- RO["Rôles issus<br/>des groupes"]:::rec
     end
-    MP -.->|écriture limitée :<br/>membres des 4 groupes<br/>Paiements-SEPA| AD
+    MP -.->|écriture limitée :<br/>4 groupes Paiements-SEPA| AD
     MP --- PG[("PostgreSQL 16")]:::ad
     style MP fill:#f0fdf4,stroke:#16a34a
-  classDef risk fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
-  classDef value fill:#ffffff,stroke:#1f2328,stroke-width:2px,color:#1f2328
-  classDef ad fill:#ffffff,stroke:#8c959f,stroke-dasharray:4 3,color:#1f2328
-  classDef aud fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#1f2328
-  classDef rec fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#1f2328
-  classDef jml fill:#fef9c3,stroke:#ca8a04,stroke-width:2px,color:#1f2328
-  classDef pam fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#1f2328
-  classDef okta fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1f2328
-  classDef bind fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#1f2328
-  classDef k8s fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#1f2328
-  classDef gov fill:#e2e8f0,stroke:#475569,stroke-width:2px,color:#1f2328
+    classDef ad fill:#ffffff,stroke:#8c959f,stroke-dasharray:4 3,color:#1f2328
+    classDef rec fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#1f2328
 ```
 
 ## 🚀 Démarrage
