@@ -46,6 +46,7 @@ PowerShell 7+.
 | 5 | [`Test-RemediationApplied.ps1`](Test-RemediationApplied.ps1) | Vérifie dans un nouvel audit de l'annuaire que chaque révocation a réellement été faite, contre le journal d'exécution et l'échéance | `Remediation_Verification.csv` |
 | 6 | [`New-ReviewReminders.ps1`](New-ReviewReminders.ps1) | Prépare et, avec `-Send`, envoie par SMTP les relances d'une campagne en cours : un dossier par reviewer (ses lignes, les plus risquées d'abord) et le message, du lancement à l'escalade | `relances/Reminders.csv`, `<reviewer>.csv`, `<reviewer>.txt` |
 | 7 | [`New-MoverMicroCertification.ps1`](New-MoverMicroCertification.ps1) | Revue au fil de l'eau : micro-campagne déclenchée par un mouvement interne (rapport JML), sur les seuls accès que le mouvement ne justifie plus | `MoverMicroCertification.csv` |
+| 8 | [`Get-NonHumanIdentityReview.ps1`](Get-NonHumanIdentityReview.ps1) | Revue des identités non humaines (comptes de service et de test, secrets du coffre, jetons d'API et applications de service Okta) selon [`nhi-policy.json`](nhi-policy.json) : propriétaire, âge du secret, coffre, usage, déclaration, risque, reviewer ([détail](#-identités-non-humaines)) | `nhi/NHI_Review.csv` |
 
 ## 🗂️ CMDB du lab
 
@@ -563,6 +564,74 @@ passe local ne reste qu'en accès de secours : [`midpoint-lab/docs/okta-sso.md`]
 
 Le lab, la méthode et les mesures sont dans [`midpoint-lab/`](midpoint-lab/README.md).
 
+## 🤖 Identités non humaines
+
+Comptes de service, comptes de test, secrets du coffre, jetons d'API et applications de service :
+une identité non humaine n'a ni manager ni départ RH, rien ne la fait disparaître toute seule.
+[`Get-NonHumanIdentityReview.ps1`](Get-NonHumanIdentityReview.ps1) les passe en revue selon
+[`nhi-policy.json`](nhi-policy.json), et produit [`nhi/NHI_Review.csv`](nhi/NHI_Review.csv), qui est
+aussi la feuille de recertification : colonnes `Decision` (Conserver, Faire tourner, Désactiver),
+`Comment` et `DecidedOn`, à remplir par le reviewer.
+
+| Source | Ce qu'elle apporte |
+|---|---|
+| [`nhi/Accounts_Inventory.csv`](nhi/Accounts_Inventory.csv) | annuaire relevé le 29/11/2026 (`Get-LdapAccountInventory.ps1` de LDAP-App-Role-Audit), en lecture seule avec le compte de service du JIT retiré du coffre : aucun compte d'administration nécessaire |
+| [`nhi/Technical_Accounts_Register.csv`](nhi/Technical_Accounts_Register.csv) | registre des comptes techniques à la même date : type, propriétaire, privilèges établis (colonne `Privileges`) |
+| `Vault_Inventory.csv` ([IAM-JIT-PAM](https://github.com/Anne-LaureS/IAM-JIT-PAM)) | comptes sous coffre et date de rotation, sans aucun secret |
+| `Okta_NHI_Inventory.csv` ([Okta-SSO-Debug-Lab](https://github.com/Anne-LaureS/Okta-SSO-Debug-Lab)) | jetons d'API (rôle du compte qui les a créés, restriction réseau) et applications de service (méthode d'authentification, clés, secrets) : métadonnées seulement |
+| audit des rôles, référentiel RH, criticité, comité des accès | accès applicatifs, propriétaire encore présent ou parti, sensibilité, reviewer par défaut |
+
+Le jeu d'exemple figé (`sample-data/`, 28/11) n'est pas modifié : les trois comptes créés depuis
+(`svc-jit-pam`, `adm-bastion-dc`, `svc-midpoint`) n'existent que dans le relevé `nhi/`.
+
+| Règle (`nhi-policy.json`) | Constat |
+|---|---|
+| Propriétaire nominatif, présent au référentiel RH | sans propriétaire ; non nominatif (une équipe) ; propriétaire parti |
+| Secret récent : mot de passe de moins de 90 jours, clé de moins de 365 jours | secret ou clé trop ancien |
+| Compte de service : secret sous coffre | secret hors coffre |
+| Usage | jamais utilisé ; inutilisé depuis plus de 90 jours |
+| Pas de compte de test actif | compte de test actif |
+| Déclaration au registre (tout compte `svc-*` est contrôlé) | absent du registre |
+| Jeton Okta : rôle minimal, restreint à une zone réseau | droits d'un super administrateur ; utilisable de partout |
+| Application de service Okta : authentification par clé (`private_key_jwt`) | secret client ; plusieurs clés actives |
+
+**Niveau de risque.** Élevé quand l'identité est sensible (privilèges établis, rôle d'administration,
+accès à une application Très élevé, jeton de super administrateur) et a au moins un constat, ou
+quand elle n'a pas de propriétaire ; Moyen pour tout autre constat. **Reviewer :** le propriétaire
+s'il est une personne présente, sinon le comité des accès.
+
+**Résultat au 29/11/2026 : 11 identités, 6 à risque élevé, 3 moyen, 2 conformes.**
+
+| Identité | Type | Sensibilité | Constats | Risque | Reviewer |
+|---|---|---|---|---|---|
+| `iam-debug-m2m` | Application de service Okta | — | Sans propriétaire ; Absent du registre des comptes techniques | **Élevé** | Comité des accès (RSSI) |
+| `svc-backup` | Compte de service de l'annuaire | accès à CoreBanking (Très élevé) | Propriétaire non nominatif (« IT ») ; Secret hors coffre ; Jamais utilisé | **Élevé** | Comité des accès (RSSI) |
+| `svc-batch-sepa` | Compte de service de l'annuaire | accès à Paiements-SEPA (Très élevé) | Propriétaire non nominatif (« IT ») ; Secret hors coffre ; Jamais utilisé | **Élevé** | Comité des accès (RSSI) |
+| `svc-deploy` | Compte de service de l'annuaire | accès à CoreBanking (Très élevé) | Propriétaire non nominatif (« IT ») ; Secret hors coffre ; Jamais utilisé | **Élevé** | Comité des accès (RSSI) |
+| `svc-midpoint` | Compte de service de l'annuaire | privilèges : écriture dans l'annuaire (connecteur IGA) | Secret hors coffre | **Élevé** | Lucas Baron |
+| `iam-lab-nhi-inventaire` | Jeton d'API Okta | jeton SUPER_ADMIN | Sans propriétaire ; Jeton avec les droits d'un super administrateur (SUPER_ADMIN) ; Utilisable depuis n'importe quel réseau (ANYWHERE) ; Absent du registre des comptes techniques | **Élevé** | Comité des accès (RSSI) |
+| `svc-monitoring` | Compte de service de l'annuaire | — | Propriétaire non nominatif (« IT ») ; Secret hors coffre ; Jamais utilisé | **Moyen** | Comité des accès (RSSI) |
+| `btest` | Compte de test de l'annuaire | — | Propriétaire non nominatif (« IT ») ; Compte de test actif | **Moyen** | Comité des accès (RSSI) |
+| `svc-vault-test` | Compte de test de l'annuaire | — | Propriétaire non nominatif (« IT ») ; Compte de test actif ; Jamais utilisé | **Moyen** | Comité des accès (RSSI) |
+| `adm-bastion-dc` | Compte de service de l'annuaire | privilèges : Admins du domaine | — | **Conforme** | Lucas Baron |
+| `svc-jit-pam` | Compte de service de l'annuaire | privilèges : membres de PAM-Privileged-Test uniquement (délégation) | — | **Conforme** | Lucas Baron |
+
+Ce que la revue fait ressortir :
+
+- **`svc-batch-sepa` peut initier des virements** (`Paiements-Initiateur`) sur une application Très
+  élevé, sans propriétaire nominatif, avec un secret hors coffre, et il n'a jamais servi.
+- **`svc-midpoint`**, le compte du connecteur midPoint, écrit dans l'annuaire avec un secret hors coffre.
+- **`iam-debug-m2m`**, l'application de service de la CI GitHub d'Okta-SSO-Debug-Lab, est bien
+  configurée (clé, pas de secret client, clé récente) mais personne n'en répond : ni propriétaire ni
+  déclaration.
+- **Le jeton d'inventaire Okta** lui-même : un jeton Okta agit avec les droits du compte qui le crée,
+  ici un super administrateur. Il a été révoqué après l'export.
+- **`adm-bastion-dc` et `svc-jit-pam`**, construits avec cette politique (propriétaire, coffre,
+  rotation, privilège limité ou établi), sont conformes.
+
+```powershell
+.\Get-NonHumanIdentityReview.ps1 -AsOf 2026-11-29
+```
 ## ✅ Tests
 
 Chaque push et chaque pull request lancent les tests ([`tests/`](tests/), Pester) sous **Windows
@@ -573,6 +642,7 @@ donner le même dans les deux.
 | Fichier | Ce qu'il vérifie |
 |---|---|
 | [`Rules.Tests.ps1`](tests/Rules.Tests.ps1) | Les règles décrites dans ce README, une par une, sur un petit annuaire fictif où chaque cas figure exactement une fois : niveaux de criticité, échéances SoD (Critique 1 jour, Élevé 5 jours ou fin de dérogation, Modéré sur une application Très élevé 15 jours, règle « À valider » sans échéance), dérogation non recevable sur une règle Critique, conservation de la date de détection avec `-Cumulate`, choix du reviewer (propriétaire, suppléant, comité), score et priorité, délais de révocation (15 ou 30 jours), lignes non traitées, empreinte de la campagne dans la preuve d'audit |
+| [`Nhi.Tests.ps1`](tests/Nhi.Tests.ps1) | Chaque règle de `nhi-policy.json` sur un jeu fictif : propriétaire conforme, équipe, parti, absent ; compte de service non déclaré ; secret ancien, hors coffre ; jamais utilisé, inutilisé ; compte de test actif ; sensibilité (accès Très élevé, privilèges établis) et niveau de risque ; jetons Okta (super administrateur, réseau) et applications de service (secret client, clés multiples, clé ancienne) ; humains exclus ; tri et colonnes de décision |
 | [`Regression.Tests.ps1`](tests/Regression.Tests.ps1) | La chaîne complète rejouée sur les données d'exemple : chaque fichier versionné (violations SoD, rôles alibi, comptes dormants, campagne, révocations, preuve d'audit) en est exactement le résultat. Ces fichiers alimentent le [dashboard Access Risk](https://anne-laures.github.io/IAM-Governance-Roadmap/) : un changement de comportement est vu avant que les chiffres publiés ne divergent |
 | [`Quality.Tests.ps1`](tests/Quality.Tests.ps1) | Analyse statique (PSScriptAnalyzer) de tous les scripts, zéro avertissement avec les réglages de [`PSScriptAnalyzerSettings.psd1`](PSScriptAnalyzerSettings.psd1), et encodage UTF-8 avec BOM (sans lui, Windows PowerShell 5.1 lit mal les accents) |
 
