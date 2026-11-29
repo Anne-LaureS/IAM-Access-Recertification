@@ -5,8 +5,11 @@
     reste avant l'échéance.
 
 .DESCRIPTION
-    Ne fait aucun envoi : le message est écrit dans un fichier, prêt à être transmis par la
-    messagerie ou l'outil de tickets.
+    Le message est écrit dans un fichier. Avec -Send, il est aussi envoyé par SMTP au reviewer
+    (copie aux destinataires de l'escalade), avec ses lignes en pièce jointe. Les adresses viennent
+    d'app-owners.json (OwnerEmail, BackupEmail, AccessCommitteeEmail), régénéré depuis la CMDB par
+    Sync-FromCmdb.ps1. Un reviewer sans adresse connue n'est pas relancé par courrier : il est
+    signalé.
 
     Niveau de relance, selon les jours restants avant -Deadline à la date -AsOf :
       Lancement        plus de 7 jours : ouverture de la campagne ;
@@ -38,8 +41,24 @@
 .PARAMETER OutputFolder
     Dossier des relances (relances par défaut).
 
+.PARAMETER Send
+    Envoie les messages par SMTP (sinon, fichiers seulement).
+
+.PARAMETER SmtpServer
+    Serveur SMTP (localhost par défaut : la boîte de test MailHog de cmdb-lab).
+
+.PARAMETER SmtpPort
+    Port SMTP (1025 par défaut, MailHog).
+
+.PARAMETER From
+    Expéditeur (iam-recertification@society.local par défaut).
+
 .EXAMPLE
     .\New-ReviewReminders.ps1 -CampaignCsv .\campagne-2\CertificationCampaign.csv -Deadline 2026-12-28 -OutputFolder .\campagne-2\relances
+
+.EXAMPLE
+    # Envoi réel vers la boîte de test (cmdb-lab/docker-compose.yml)
+    .\New-ReviewReminders.ps1 -CampaignCsv .\campagne-2\CertificationCampaign.csv -Deadline 2026-12-28 -AppOwnersJson .\app-owners.json -Send
 #>
 
 [CmdletBinding()]
@@ -54,7 +73,15 @@ param(
 
     [string]$AppOwnersJson,
 
-    [string]$OutputFolder = "relances"
+    [string]$OutputFolder = "relances",
+
+    [switch]$Send,
+
+    [string]$SmtpServer = 'localhost',
+
+    [int]$SmtpPort = 1025,
+
+    [string]$From = 'iam-recertification@society.local'
 )
 
 foreach ($f in @($CampaignCsv, $AppOwnersJson)) {
@@ -78,6 +105,21 @@ if ($AppOwnersJson) {
     if ($o.AccessCommittee) { $committee = $o.AccessCommittee }
     foreach ($a in $o.Applications) { $owners[$a.Application] = $a }
 }
+# Annuaire des adresses : propriétaires, suppléants et comité (app-owners.json, issu de la CMDB).
+$emailOf = @{}
+if ($AppOwnersJson) {
+    if ($o.AccessCommitteeEmail) { $emailOf[$committee] = $o.AccessCommitteeEmail }
+    foreach ($a in $o.Applications) {
+        if ($a.OwnerEmail)  { $emailOf[$a.Owner]  = $a.OwnerEmail }
+        if ($a.BackupEmail) { $emailOf[$a.Backup] = $a.BackupEmail }
+    }
+}
+if ($Send -and -not $emailOf.Count) {
+    Write-Host "-Send demande des adresses : -AppOwnersJson avec OwnerEmail / BackupEmail (Sync-FromCmdb.ps1)." -ForegroundColor Red
+    exit 1
+}
+$smtp = $null
+if ($Send) { $smtp = New-Object System.Net.Mail.SmtpClient($SmtpServer, $SmtpPort) }
 
 $daysLeft = ($Deadline.Date - $AsOf.Date).Days
 $level = if ($daysLeft -lt 0) { 'Escalade' } elseif ($daysLeft -le 2) { 'Dernier rappel' } elseif ($daysLeft -le 7) { 'Rappel' } else { 'Lancement' }
@@ -137,6 +179,26 @@ $summary = foreach ($g in ($pending | Group-Object Reviewer | Sort-Object Name))
     ) -join "`r`n"
     [IO.File]::WriteAllText((Join-Path $outDir "$file.txt"), $msg, (New-Object Text.UTF8Encoding $true))
 
+    # --- Envoi ---
+    $to = $emailOf[$reviewer]
+    $ccMail = @($cc | ForEach-Object { $emailOf[$_] } | Where-Object { $_ } | Sort-Object -Unique)
+    $sent = if (-not $Send) { 'Non demandé' } elseif (-not $to) { 'Adresse inconnue' } else {
+        $mail = New-Object System.Net.Mail.MailMessage
+        try {
+            $mail.From = $From
+            $mail.To.Add($to)
+            foreach ($c in $ccMail) { $mail.CC.Add($c) }
+            $mail.Subject = "[$level] Recertification des accès : $($lines.Count) ligne(s) à décider avant le $deadlineText"
+            $mail.SubjectEncoding = [Text.Encoding]::UTF8
+            $mail.Body = (($msg -split "`r`n") | Select-Object -Skip $(if ($cc) { 4 } else { 3 })) -join "`r`n"
+            $mail.BodyEncoding = [Text.Encoding]::UTF8
+            $mail.Attachments.Add((New-Object System.Net.Mail.Attachment((Join-Path $outDir "$file.csv"))))
+            $smtp.Send($mail)
+            'Envoyé'
+        } catch { "Erreur : $($_.Exception.InnerException.Message) $($_.Exception.Message)" }
+        finally { $mail.Dispose() }
+    }
+
     [PSCustomObject][ordered]@{
         Reviewer     = $reviewer
         Level        = $level
@@ -144,10 +206,14 @@ $summary = foreach ($g in ($pending | Group-Object Reviewer | Sort-Object Name))
         Total        = $total
         HighPriority = $high
         Cc           = $cc -join '; '
+        Email        = $to
+        CcEmail      = $ccMail -join '; '
+        Sent         = $sent
         LinesFile    = "$file.csv"
         MessageFile  = "$file.txt"
     }
 }
+if ($smtp) { $smtp.Dispose() }
 $summary = @($summary)
 $summary | Sort-Object @{ Expression = 'HighPriority'; Descending = $true }, @{ Expression = 'Pending'; Descending = $true } |
     Export-Csv (Join-Path $outDir 'Reminders.csv') -NoTypeInformation -Encoding $csvEncoding
@@ -155,5 +221,9 @@ $summary | Sort-Object @{ Expression = 'HighPriority'; Descending = $true }, @{ 
 $done = @($rows | Where-Object Reviewer | Select-Object -ExpandProperty Reviewer -Unique).Count - $summary.Count
 Write-Host "=== Relances au $($AsOf.ToString('dd/MM/yyyy')) ($level, échéance le $deadlineText, $daysLeft jour(s)) -> $OutputFolder ===" -ForegroundColor Green
 Write-Host ("  {0} reviewer(s) à relancer, {1} ligne(s) en attente dont {2} de priorité Haute ; {3} reviewer(s) à jour" -f $summary.Count, $pending.Count, @($pending | Where-Object Priority -eq 'Haute').Count, $done)
+if ($Send) {
+    $summary | Group-Object { ($_.Sent -split ' :')[0] } | ForEach-Object {
+        Write-Host ("  Courrier {0} : {1}" -f $_.Name.ToLower(), $_.Count) -ForegroundColor $(if ($_.Name -eq 'Envoyé') { 'Green' } else { 'Red' }) }
+}
 $summary | Sort-Object HighPriority, Pending -Descending | Select-Object -First 5 |
     ForEach-Object { Write-Host ("  {0,-20} {1,3} ligne(s), {2} Haute" -f $_.Reviewer, $_.Pending, $_.HighPriority) }

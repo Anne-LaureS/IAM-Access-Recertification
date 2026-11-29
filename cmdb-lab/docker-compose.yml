@@ -1,0 +1,24 @@
+# CMDB de lab et boîte mail de test, exposées uniquement sur la machine locale.
+#   CMDB    : http://localhost:8090/api/applications
+#   MailHog : http://localhost:8025 (interface web), SMTP sur localhost:1025
+# MailHog garde les messages et ne les remet jamais : aucun courrier ne sort vers Internet.
+services:
+  cmdb:
+    image: python:3.12-alpine
+    command: ["python", "/app/server.py"]
+    environment:
+      CMDB_DATA: /data/cmdb-data.json
+      CMDB_PORT: "8090"
+    volumes:
+      - ./cmdb/server.py:/app/server.py:ro
+      - ./cmdb-data.json:/data/cmdb-data.json:ro
+    ports:
+      - "127.0.0.1:8090:8090"
+    restart: unless-stopped
+
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    restart: unless-stopped
