@@ -5,6 +5,8 @@
 [![midPoint](https://img.shields.io/badge/midPoint-comparaison%20IGA-0b6fa4?style=for-the-badge)](midpoint-lab/README.md)
 ![Cross Platform](https://img.shields.io/badge/Cross%20Platform-Windows%20%7C%20Linux%20%7C%20macOS-6e40c9?style=for-the-badge)
 [![Licence MIT](https://img.shields.io/badge/Licence-MIT-0d1117?style=for-the-badge)](LICENSE)
+![CMDB](https://img.shields.io/badge/CMDB-lab%20HTTP-0d1117?style=for-the-badge)
+![Okta](https://img.shields.io/badge/Okta-OIDC%20%C2%B7%20MFA-007DC1?style=for-the-badge&logo=okta&logoColor=white)
 
 Boîte à outils PowerShell open source de gouvernance des accès IAM, inspirée des campagnes de
 recertification type SailPoint IdentityIQ. Elle **ferme la boucle** de l'audit d'accès :
