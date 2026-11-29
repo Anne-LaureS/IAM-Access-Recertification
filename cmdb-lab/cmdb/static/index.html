@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CMDB du lab</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #1f2328; --ink-2: #57606a; --ink-3: #6e7781;
+    --line: #d8dee4; --accent: #0b6fa4; --accent-soft: #e3f0f8;
+    --high: #b4302a; --high-soft: #fbe9e7; --mid: #9a6700; --mid-soft: #fff4d6; --ok: #1a7f37; --ok-soft: #e6f4ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --panel: #161b22; --ink: #e6edf3; --ink-2: #b1bac4; --ink-3: #8b949e;
+      --line: #30363d; --accent: #58a6ff; --accent-soft: #10263b;
+      --high: #ff7b72; --high-soft: #3b1714; --mid: #d29922; --mid-soft: #3a2a07; --ok: #3fb950; --ok-soft: #0f2e18;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { background: var(--panel); border-bottom: 1px solid var(--line); }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+  header .wrap { padding-top: 18px; padding-bottom: 16px; }
+  .eyebrow { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  h1 { margin: 2px 0 4px; font-size: 26px; }
+  .sub { margin: 0; color: var(--ink-3); font-size: 13px; }
+  .stats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin: 18px 0; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .stat .v { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .l { color: var(--ink-2); font-size: 12.5px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  input[type=search], input[type=text], input[type=email], select, textarea {
+    font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+  input[type=search] { flex: 1 1 260px; min-width: 0; }
+  .chip { border: 1px solid var(--line); background: var(--panel); color: var(--ink-2); border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+  .chip[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover, tbody tr:focus { background: var(--accent-soft); outline: none; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .app { font-weight: 600; }
+  .desc { color: var(--ink-3); font-size: 12.5px; }
+  .person small { display: block; color: var(--ink-3); font-size: 12px; }
+  .tag { display: inline-block; border-radius: 6px; padding: 1px 7px; font-size: 12px; margin: 0 4px 3px 0; white-space: nowrap; }
+  .t-fin { background: var(--high-soft); color: var(--high); }
+  .t-reg { background: var(--mid-soft); color: var(--mid); }
+  .t-sens { background: var(--accent-soft); color: var(--accent); }
+  .t-none { color: var(--ink-3); }
+  .status { font-size: 12.5px; color: var(--ok); }
+  .empty { padding: 24px; text-align: center; color: var(--ink-3); }
+  dialog { border: 1px solid var(--line); border-radius: 12px; padding: 0; width: min(560px, calc(100% - 32px)); background: var(--panel); color: var(--ink); }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  form { padding: 18px 20px; }
+  form h2 { margin: 0 0 2px; font-size: 19px; }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 12px 0 0; padding: 8px 12px 12px; }
+  legend { color: var(--ink-2); font-size: 12.5px; font-weight: 600; padding: 0 4px; }
+  .grid3 { display: grid; gap: 8px; grid-template-columns: 1.2fr .8fr 1.3fr; }
+  @media (max-width: 560px) { .grid3 { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 12px; color: var(--ink-3); }
+  label input, label select, label textarea { width: 100%; margin-top: 2px; }
+  .check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink); margin-top: 6px; }
+  .check input { width: auto; margin: 0; }
+  .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+  button.primary, button.secondary { font: inherit; border-radius: 8px; padding: 7px 16px; cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border: 1px solid var(--accent); font-weight: 600; }
+  button.secondary { background: transparent; color: var(--ink-2); border: 1px solid var(--line); }
+  .error { color: var(--high); font-size: 13px; min-height: 1.2em; margin: 10px 0 0; }
+  .toast { position: fixed; right: 16px; bottom: 16px; background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  footer { color: var(--ink-3); font-size: 12px; padding: 18px 0 28px; }
+  code { font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Lab IAM</div>
+    <h1>CMDB : catalogue des applications</h1>
+    <p class="sub">Propriétaire, suppléant et critères de criticité déclarés par le métier. Données fictives. <span id="updated"></span></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="stats" id="stats" aria-label="Synthèse du catalogue"></section>
+
+  <div class="tools">
+    <input type="search" id="q" placeholder="Rechercher une application ou une personne" aria-label="Rechercher">
+    <button class="chip" data-filter="fin" aria-pressed="false">Impact financier</button>
+    <button class="chip" data-filter="reg" aria-pressed="false">Réglementaire</button>
+    <button class="chip" data-filter="sens" aria-pressed="false">Données sensibles</button>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead><tr><th>Application</th><th>Propriétaire</th><th>Suppléant</th><th>Critères déclarés</th><th>Statut</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>Aucune application ne correspond.</div>
+  </div>
+
+  <footer>
+    Cliquer une ligne pour modifier la fiche. Les fichiers de la recertification se mettent à jour avec
+    <code>Sync-FromCmdb.ps1</code>, qui signale les écarts. API : <code>/api/applications</code>.
+  </footer>
+</main>
+
+<dialog id="dlg">
+  <form id="form" method="dialog">
+    <h2 id="f-title"></h2>
+    <p class="sub" id="f-sub"></p>
+    <label style="margin-top:12px">Description <input type="text" id="f-desc" maxlength="200"></label>
+    <label style="margin-top:8px">Statut
+      <select id="f-status"><option>En production</option><option>En projet</option><option>En retrait</option></select>
+    </label>
+    <fieldset>
+      <legend>Propriétaire : reçoit la revue des accès</legend>
+      <div class="grid3">
+        <label>Nom <input type="text" id="o-name" list="people" required></label>
+        <label>Login <input type="text" id="o-login" required></label>
+        <label>Adresse <input type="email" id="o-email" required></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Suppléant : revoit les accès du propriétaire, reçoit les escalades</legend>
+      <div class="grid3">
+        <label>Nom <input type="text" id="b-name" list="people" required></label>
+        <label>Login <input type="text" id="b-login" required></label>
+        <label>Adresse <input type="email" id="b-email" required></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Critères de criticité déclarés</legend>
+      <label class="check"><input type="checkbox" id="c-fin"> Impact financier direct</label>
+      <label class="check"><input type="checkbox" id="c-sens"> Données sensibles</label>
+      <label style="margin-top:8px">Obligation réglementaire (vide si aucune) <input type="text" id="c-reg" maxlength="40"></label>
+    </fieldset>
+    <p class="error" id="f-error" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="secondary" id="cancel">Annuler</button>
+      <button type="submit" class="primary" id="save">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+<datalist id="people"></datalist>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+  var apps = [], people = {}, current = null, filters = {};
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function toast(msg) {
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+
+  function load() {
+    return Promise.all([fetch("/api/applications"), fetch("/api/health")]).then(function (r) {
+      return Promise.all([r[0].json(), r[1].json()]);
+    }).then(function (d) {
+      apps = d[0];
+      $("updated").textContent = "Catalogue mis à jour le " + d[1].updated.split("-").reverse().join("/") + ".";
+      people = {};
+      apps.forEach(function (a) { [a.Owner, a.Backup].forEach(function (p) { people[p.Name] = p; }); });
+      var dl = $("people"); dl.textContent = "";
+      Object.keys(people).sort().forEach(function (n) { var o = el("option"); o.value = n; dl.appendChild(o); });
+      renderStats(); render();
+    }).catch(function () { $("rows").textContent = ""; $("empty").hidden = false; $("empty").textContent = "CMDB injoignable."; });
+  }
+
+  function renderStats() {
+    var s = $("stats"); s.textContent = "";
+    var count = function (f) { return apps.filter(f).length; };
+    [
+      [apps.length, "applications"],
+      [count(function (a) { return a.Owner && a.Backup; }), "avec propriétaire et suppléant"],
+      [count(function (a) { return a.BusinessCriteria.FinancialImpact; }), "à impact financier"],
+      [count(function (a) { return a.BusinessCriteria.Regulatory; }), "soumises à une obligation réglementaire"],
+      [count(function (a) { return a.BusinessCriteria.SensitiveData; }), "avec données sensibles"]
+    ].forEach(function (x) {
+      var d = el("div", "stat"); d.appendChild(el("div", "v", x[0])); d.appendChild(el("div", "l", x[1])); s.appendChild(d);
+    });
+  }
+
+  function matches(a) {
+    var q = $("q").value.trim().toLowerCase();
+    var c = a.BusinessCriteria;
+    if (filters.fin && !c.FinancialImpact) return false;
+    if (filters.reg && !c.Regulatory) return false;
+    if (filters.sens && !c.SensitiveData) return false;
+    if (!q) return true;
+    return [a.Name, a.Description, a.Owner.Name, a.Owner.Login, a.Backup.Name, a.Backup.Login].join(" ").toLowerCase().indexOf(q) >= 0;
+  }
+
+  function person(p) {
+    var td = el("td", "person"); td.appendChild(document.createTextNode(p.Name)); td.appendChild(el("small", null, p.Email)); return td;
+  }
+
+  function render() {
+    var tb = $("rows"); tb.textContent = "";
+    var list = apps.filter(matches);
+    $("empty").hidden = list.length > 0;
+    list.forEach(function (a) {
+      var tr = el("tr"); tr.tabIndex = 0;
+      var td = el("td"); td.appendChild(el("div", "app", a.Name)); td.appendChild(el("div", "desc", a.Description)); tr.appendChild(td);
+      tr.appendChild(person(a.Owner)); tr.appendChild(person(a.Backup));
+      var tc = el("td"), c = a.BusinessCriteria;
+      if (c.FinancialImpact) tc.appendChild(el("span", "tag t-fin", "Impact financier"));
+      if (c.Regulatory) tc.appendChild(el("span", "tag t-reg", c.Regulatory));
+      if (c.SensitiveData) tc.appendChild(el("span", "tag t-sens", "Données sensibles"));
+      if (!c.FinancialImpact && !c.Regulatory && !c.SensitiveData) tc.appendChild(el("span", "tag t-none", "Aucun"));
+      tr.appendChild(tc);
+      tr.appendChild(el("td", "status", a.Status));
+      tr.addEventListener("click", function () { edit(a); });
+      tr.addEventListener("keydown", function (e) { if (e.key === "Enter") edit(a); });
+      tb.appendChild(tr);
+    });
+  }
+
+  function fillPerson(prefix, p) { $(prefix + "-name").value = p.Name; $(prefix + "-login").value = p.Login; $(prefix + "-email").value = p.Email; }
+  function readPerson(prefix) { return { Name: $(prefix + "-name").value.trim(), Login: $(prefix + "-login").value.trim(), Email: $(prefix + "-email").value.trim() }; }
+
+  function edit(a) {
+    current = a;
+    $("f-title").textContent = a.Name;
+    $("f-sub").textContent = "Fiche de la CMDB, catalogue du lab.";
+    $("f-desc").value = a.Description; $("f-status").value = a.Status;
+    fillPerson("o", a.Owner); fillPerson("b", a.Backup);
+    $("c-fin").checked = a.BusinessCriteria.FinancialImpact; $("c-sens").checked = a.BusinessCriteria.SensitiveData;
+    $("c-reg").value = a.BusinessCriteria.Regulatory;
+    $("f-error").textContent = "";
+    $("dlg").showModal();
+  }
+
+  // Choisir une personne connue remplit son login et son adresse.
+  ["o", "b"].forEach(function (prefix) {
+    $(prefix + "-name").addEventListener("change", function () {
+      var p = people[this.value]; if (p) { $(prefix + "-login").value = p.Login; $(prefix + "-email").value = p.Email; }
+    });
+  });
+
+  $("cancel").addEventListener("click", function () { $("dlg").close(); });
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var body = {
+      Description: $("f-desc").value.trim(), Status: $("f-status").value,
+      Owner: readPerson("o"), Backup: readPerson("b"),
+      BusinessCriteria: { FinancialImpact: $("c-fin").checked, SensitiveData: $("c-sens").checked, Regulatory: $("c-reg").value.trim() }
+    };
+    $("save").disabled = true;
+    fetch("/api/applications/" + encodeURIComponent(current.Name), {
+      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) { $("f-error").textContent = res.j.error || "Enregistrement refusé."; return; }
+        $("dlg").close(); toast(current.Name + " enregistrée. Lancer Sync-FromCmdb.ps1 pour mettre à jour la recertification."); load();
+      })
+      .catch(function () { $("f-error").textContent = "CMDB injoignable."; })
+      .then(function () { $("save").disabled = false; });
+  });
+
+  $("q").addEventListener("input", render);
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (b) {
+    b.addEventListener("click", function () {
+      var on = b.getAttribute("aria-pressed") !== "true";
+      b.setAttribute("aria-pressed", on); filters[b.dataset.filter] = on; render();
+    });
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
