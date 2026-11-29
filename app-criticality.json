@@ -19,6 +19,12 @@
       "Note": "Octroi de financements"
     },
     {
+      "Application": "ERP",
+      "Criticality": "Très élevé",
+      "Criteria": "impact financier, données sensibles, rôles à privilèges, règle SoD validée",
+      "Note": "Commandes et fournisseurs"
+    },
+    {
       "Application": "KYC-LCBFT",
       "Criticality": "Très élevé",
       "Criteria": "réglementaire (LCB-FT), données sensibles, rôles à privilèges, règle SoD validée",
@@ -65,12 +71,6 @@
       "Criticality": "Élevé",
       "Criteria": "rôles à privilèges, règle SoD validée",
       "Note": "Pipelines de mise en production"
-    },
-    {
-      "Application": "ERP",
-      "Criticality": "Élevé",
-      "Criteria": "rôles à privilèges, règle SoD validée",
-      "Note": "Commandes et fournisseurs"
     },
     {
       "Application": "Helpdesk",

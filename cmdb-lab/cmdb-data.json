@@ -136,9 +136,9 @@
       "Description": "Commandes et fournisseurs",
       "Status": "En production",
       "BusinessCriteria": {
-        "FinancialImpact": false,
+        "FinancialImpact": true,
         "Regulatory": "",
-        "SensitiveData": false
+        "SensitiveData": true
       },
       "Owner": {
         "Name": "rmoreau",

@@ -13,7 +13,7 @@
     { "Application": "Monetique", "FinancialImpact": true, "Regulatory": "", "SensitiveData": true, "Note": "Gestion des cartes et oppositions" },
     { "Application": "KYC-LCBFT", "FinancialImpact": false, "Regulatory": "LCB-FT", "SensitiveData": true, "Note": "Connaissance client et lutte anti-blanchiment" },
     { "Application": "Comptabilite", "FinancialImpact": false, "Regulatory": "", "SensitiveData": true, "Note": "Écritures comptables" },
-    { "Application": "ERP", "FinancialImpact": false, "Regulatory": "", "SensitiveData": false, "Note": "Commandes et fournisseurs" },
+    { "Application": "ERP", "FinancialImpact": true, "Regulatory": "", "SensitiveData": true, "Note": "Commandes et fournisseurs" },
     { "Application": "Achats", "FinancialImpact": false, "Regulatory": "", "SensitiveData": false, "Note": "Engagement des dépenses" },
     { "Application": "Risques", "FinancialImpact": false, "Regulatory": "", "SensitiveData": true, "Note": "Indicateurs et limites de risque" },
     { "Application": "SIRH", "FinancialImpact": false, "Regulatory": "", "SensitiveData": true, "Note": "Données personnelles des salariés" },

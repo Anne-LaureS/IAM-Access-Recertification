@@ -97,12 +97,12 @@ $levelOrder  = @{ 'Critique' = 0; 'Élevé' = 1; 'Modéré' = 2 }
 $critOrder   = @{ 'Très élevé' = 0; 'Élevé' = 1; 'Non sensible' = 2 }
 
 $auditRows  = Import-Csv $AuditCsv
-$sodRules   = Get-Content $SoDRulesJson -Raw | ConvertFrom-Json
-$exceptions = if ($ExceptionsJson) { @(Get-Content $ExceptionsJson -Raw | ConvertFrom-Json) } else { @() }
+$sodRules   = Get-Content $SoDRulesJson -Raw -Encoding UTF8 | ConvertFrom-Json
+$exceptions = if ($ExceptionsJson) { @(Get-Content $ExceptionsJson -Raw -Encoding UTF8 | ConvertFrom-Json) } else { @() }
 
 $criticalityByApp = @{}
 if ($AppCriticalityJson) {
-    foreach ($a in (Get-Content $AppCriticalityJson -Raw | ConvertFrom-Json).Applications) {
+    foreach ($a in (Get-Content $AppCriticalityJson -Raw -Encoding UTF8 | ConvertFrom-Json).Applications) {
         $criticalityByApp[$a.Application] = $a.Criticality
     }
 }

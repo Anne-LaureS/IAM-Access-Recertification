@@ -7,8 +7,8 @@ La campagne de recertification des accès est ouverte. Merci de décider chacune
 
 Lignes à décider : 11 sur 11, dont 5 de priorité Haute (à traiter en premier).
 Priorité Haute :
-  - Bastien Henry / Paiements-Initiateur : Révoquer l'un des deux rôles du cumul (Paiements — Initiateur + Validateur (4 yeux))
   - Bastien Henry / Paiements-Validateur : Révoquer l'un des deux rôles du cumul (Admin Coeur bancaire + Validateur Paiements) ; Révoquer l'un des deux rôles du cumul (Paiements — Initiateur + Validateur (4 yeux))
+  - Bastien Henry / Paiements-Initiateur : Révoquer l'un des deux rôles du cumul (Paiements — Initiateur + Validateur (4 yeux))
   - Jules Barre / Paiements-Initiateur : Révoquer l'un des deux rôles du cumul (Approbateur Comptabilité + Initiateur Paiements)
   - Ancien Collaborateur (former-employee) / Paiements-Validateur : Révoquer (compte leaver encore actif)
   - Ancien Utilisateur02 (old-user02) / Paiements-Consultation : Révoquer (compte orphelin)

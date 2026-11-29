@@ -2,7 +2,7 @@
     "campaign":  "CertificationCampaign.csv",
     "closedOn":  "2026-11-28",
     "reviewDeadline":  "2026-11-28",
-    "generatedAt":  "2026-11-28T22:16:17",
+    "generatedAt":  "2026-11-29T01:21:09",
     "generatedBy":  "Complete-CertificationCampaign.ps1",
     "policy":  {
                    "revocationDelays":  "Très élevé ou rôle à privilèges : 15 jours ; autres : 30 jours",
@@ -15,8 +15,8 @@
                    "approved":  14,
                    "revoked":  15,
                    "untreated":  148,
-                   "defaultRevocations":  81,
-                   "escalations":  67,
+                   "defaultRevocations":  88,
+                   "escalations":  60,
                    "qualityFindings":  0
                },
     "reviewers":  [
@@ -376,13 +376,13 @@
                   {
                       "role":  "campagne revue",
                       "file":  "CertificationCampaign.csv",
-                      "sha256":  "7e8d3b3243e8cb43b294ae4cf5be7ab87417caa2c14f72915e4de6a373985a3e",
+                      "sha256":  "5b60c21c2f42a3015eba730e5598e212de8a5d2488a0c1663afd21be55ea213d",
                       "lines":  177
                   },
                   {
                       "role":  "révocations",
                       "file":  "Remediation_Actions.csv",
-                      "sha256":  "52df98971264be175c51565552243f29b403bb132dcfb0187f5b8cf8f26850f0",
+                      "sha256":  "75e5a5cc19f7edc5ba54c51dc415cc03ae1e9014f5f27162cf498e73d4868529",
                       "lines":  15
                   },
                   {
@@ -394,7 +394,7 @@
                   {
                       "role":  "lignes non traitées",
                       "file":  "Untreated_Actions.csv",
-                      "sha256":  "db2b956aa002da89c9007d3c8161b40873fd18e8604c8e31f13ce51e4e080dbd",
+                      "sha256":  "639890b4fa43bddf1411cd17bd363fcd178c3a838e1de615849cf4ead3a29ab1",
                       "lines":  148
                   }
               ]
