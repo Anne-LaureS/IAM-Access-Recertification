@@ -431,5 +431,136 @@
         "Email": "amaillard@society.local"
       }
     }
+  ],
+  "AdminToolsComment": "Outils d'administration des accès : ils ne portent pas de métier, mais attribuent, ouvrent ou contrôlent les accès aux applications du catalogue. Un outil qui attribue ou ouvre des accès (GrantsAccess) hérite de la criticité la plus haute de ce qu'il administre (Administers ; « * » : toutes les applications gérées par l'annuaire). Les autres sont classés sur leurs critères déclarés, comme une application. Ils ne font pas partie des campagnes de recertification métier.",
+  "AdminTools": [
+    {
+      "Name": "midPoint",
+      "Description": "Outil IGA : attribue et retire les rôles, écrit dans l'annuaire",
+      "Status": "En production",
+      "Repository": "IAM-Access-Recertification",
+      "GrantsAccess": true,
+      "Administers": [
+        "*"
+      ],
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "",
+        "SensitiveData": true
+      },
+      "Owner": {
+        "Name": "Lucas Baron",
+        "Login": "lbaron",
+        "Email": "lbaron@society.local"
+      },
+      "Backup": {
+        "Name": "Hamza Cherif",
+        "Login": "hcherif",
+        "Email": "hcherif@society.local"
+      }
+    },
+    {
+      "Name": "Bastion",
+      "Description": "Bastion d'administration (Apache Guacamole) : sessions RDP sur le contrôleur de domaine, mot de passe injecté depuis le coffre",
+      "Status": "En production",
+      "Repository": "IAM-JIT-PAM",
+      "GrantsAccess": true,
+      "Administers": [
+        "*"
+      ],
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "",
+        "SensitiveData": true
+      },
+      "Owner": {
+        "Name": "Lucas Baron",
+        "Login": "lbaron",
+        "Email": "lbaron@society.local"
+      },
+      "Backup": {
+        "Name": "Ines Mercier",
+        "Login": "imercier",
+        "Email": "imercier@society.local"
+      }
+    },
+    {
+      "Name": "Coffre et JIT",
+      "Description": "Accès juste-à-temps aux groupes à privilège et coffre des secrets des comptes de service et d'administration",
+      "Status": "En production",
+      "Repository": "IAM-JIT-PAM",
+      "GrantsAccess": true,
+      "Administers": [
+        "*"
+      ],
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "",
+        "SensitiveData": true
+      },
+      "Owner": {
+        "Name": "Lucas Baron",
+        "Login": "lbaron",
+        "Email": "lbaron@society.local"
+      },
+      "Backup": {
+        "Name": "Ines Mercier",
+        "Login": "imercier",
+        "Email": "imercier@society.local"
+      }
+    },
+    {
+      "Name": "Okta",
+      "Description": "Fournisseur d'identité : SSO et MFA de midPoint, du bastion, de Wazuh et des applications du lab",
+      "Status": "En production",
+      "Repository": "Okta-SSO-Debug-Lab",
+      "GrantsAccess": true,
+      "Administers": [
+        "midPoint",
+        "Bastion",
+        "Wazuh",
+        "CoreBanking",
+        "CRM",
+        "Marketing"
+      ],
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "",
+        "SensitiveData": true
+      },
+      "Owner": {
+        "Name": "Lucas Baron",
+        "Login": "lbaron",
+        "Email": "lbaron@society.local"
+      },
+      "Backup": {
+        "Name": "Hamza Cherif",
+        "Login": "hcherif",
+        "Email": "hcherif@society.local"
+      }
+    },
+    {
+      "Name": "Wazuh",
+      "Description": "SIEM : journaux de sécurité de l'annuaire et d'Okta, alertes de contournement (RDP hors bastion, privilège hors JIT)",
+      "Status": "En production",
+      "Repository": "Kubernetes-Kind-HA-Lab",
+      "GrantsAccess": false,
+      "Administers": [],
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "",
+        "SensitiveData": true
+      },
+      "Owner": {
+        "Name": "Lucas Baron",
+        "Login": "lbaron",
+        "Email": "lbaron@society.local"
+      },
+      "Backup": {
+        "Name": "Ines Mercier",
+        "Login": "imercier",
+        "Email": "imercier@society.local"
+      }
+    }
   ]
 }

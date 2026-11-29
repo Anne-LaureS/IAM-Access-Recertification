@@ -66,10 +66,27 @@ BeforeAll {
 }
 '@
 
+    # Outils d'administration des accès : héritage de la criticité de ce qu'ils administrent.
+    Write-Utf8 "$D\tools.json" @'
+{
+  "Tools": [
+    { "Tool": "IGA", "GrantsAccess": true, "Administers": ["*"], "SensitiveData": false, "Note": "attribue les rôles" },
+    { "Tool": "Portail", "GrantsAccess": true, "Administers": ["Cantine"], "SensitiveData": false, "Note": "demandes d'accès à la cantine" },
+    { "Tool": "SSO", "GrantsAccess": true, "Administers": ["IGA"], "SensitiveData": false, "Note": "connexion à l'IGA" },
+    { "Tool": "Journal", "GrantsAccess": false, "Administers": [], "SensitiveData": true, "Note": "journaux de sécurité" },
+    { "Tool": "Affichage", "GrantsAccess": false, "Administers": [], "SensitiveData": false, "Note": "écran d'accueil" }
+  ]
+}
+'@
+
     Invoke-Quiet 'Update-AppCriticality.ps1' @{
-        AuditCsv = "$D\audit.csv"; CriteriaJson = "$D\criteria.json"; SoDRulesJson = "$D\sod-rules.json"; OutputJson = 'criticality.json' }
+        AuditCsv = "$D\audit.csv"; CriteriaJson = "$D\criteria.json"; SoDRulesJson = "$D\sod-rules.json"
+        AdminToolsJson = "$D\tools.json"; OutputJson = 'criticality.json' }
+    $critDoc = Get-Content "$D\criticality.json" -Raw -Encoding UTF8 | ConvertFrom-Json
     $crit = @{}
-    (Get-Content "$D\criticality.json" -Raw -Encoding UTF8 | ConvertFrom-Json).Applications | ForEach-Object { $crit[$_.Application] = $_ }
+    $critDoc.Applications | ForEach-Object { $crit[$_.Application] = $_ }
+    $tool = @{}
+    @($critDoc.AdminTools) | ForEach-Object { $tool[$_.Application] = $_ }
 
     Invoke-Quiet 'Find-SoDViolations.ps1' @{
         AuditCsv = "$D\audit.csv"; SoDRulesJson = "$D\sod-rules.json"; ExceptionsJson = "$D\exceptions.json"
@@ -100,6 +117,28 @@ Describe 'Criticité déduite des critères' {
     }
     It 'une règle « À valider » ne rend pas une application critique' {
         $crit['Dossiers'].Criteria | Should -Not -Match 'SoD'
+    }
+}
+
+Describe 'Criticité des outils d''administration des accès' {
+    It 'un outil qui attribue des accès à toutes les applications hérite de la plus haute (Très élevé)' {
+        $tool['IGA'].Criticality | Should -Be 'Très élevé'
+        $tool['IGA'].Criteria | Should -Match 'Paie'
+    }
+    It 'un outil limité à une application Élevé est Élevé' { $tool['Portail'].Criticality | Should -Be 'Élevé' }
+    It 'un outil qui ouvre l''accès à un autre outil hérite de sa criticité' { $tool['SSO'].Criticality | Should -Be 'Très élevé' }
+    It 'un outil en lecture seule est classé sur ses critères déclarés' {
+        $tool['Journal'].Criticality | Should -Be 'Élevé'
+        $tool['Affichage'].Criticality | Should -Be 'Non sensible'
+    }
+    It 'les outils sont à part : la campagne et les applications n''en contiennent aucun' {
+        $crit.Keys | Should -Not -Contain 'IGA'
+        @($campaign | Where-Object Application -in $tool.Keys).Count | Should -Be 0
+    }
+    It 'refuse des outils qui s''administrent en boucle' {
+        Write-Utf8 "$D\loop.json" '{ "Tools": [ { "Tool": "A", "GrantsAccess": true, "Administers": ["B"] }, { "Tool": "B", "GrantsAccess": true, "Administers": ["A"] } ] }'
+        { & (Join-Path $script:RepoRoot 'Update-AppCriticality.ps1') -AuditCsv "$D\audit.csv" -CriteriaJson "$D\criteria.json" -SoDRulesJson "$D\sod-rules.json" -AdminToolsJson "$D\loop.json" -OutputJson 'loop-out.json' 6> $null } |
+            Should -Throw '*boucle*'
     }
 }
 

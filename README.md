@@ -73,8 +73,8 @@ flowchart TB
 | # | Script | Rôle | Sortie |
 |---|---|---|---|
 | 0 | [`Find-CrossAppAdminOverlap.ps1`](Find-CrossAppAdminOverlap.ps1) | *(optionnel)* Amorce des règles SoD candidates quand `sod-rules.json` n'existe pas encore | `Candidate_SoD_Rules.json`, `Candidate_SoD_Rules_Evidence.csv` |
-| 00 | [`Sync-FromCmdb.ps1`](Sync-FromCmdb.ps1) | Interroge la CMDB ([`cmdb-lab/`](cmdb-lab)), signale les écarts (propriétaire, suppléant, critères) et régénère les fichiers des applications | `app-criteria.json`, `app-owners.json` |
-| 0a | [`Update-AppCriticality.ps1`](Update-AppCriticality.ps1) | Déduit la criticité de chaque application de critères déclarés et détectés | `app-criticality.json` |
+| 00 | [`Sync-FromCmdb.ps1`](Sync-FromCmdb.ps1) | Interroge la CMDB ([`cmdb-lab/`](cmdb-lab)), signale les écarts (propriétaire, suppléant, critères) et régénère les fichiers des applications et des outils d'administration des accès | `app-criteria.json`, `app-owners.json`, `admin-tools.json` |
+| 0a | [`Update-AppCriticality.ps1`](Update-AppCriticality.ps1) | Déduit la criticité de chaque application de critères déclarés et détectés, et celle des outils d'administration des accès de ce qu'ils administrent | `app-criticality.json` |
 | 0b | [`Find-CandidateSoDRules.ps1`](Find-CandidateSoDRules.ps1) | *(optionnel)* Propose des règles SoD candidates au sein d'une même application, par archétypes de conflits entre familles de rôles ([`sod-archetypes.json`](sod-archetypes.json)) | `Candidate_SoD_Rules_Archetypes.json`, `Candidate_SoD_Rules_Archetypes_Evidence.csv` |
 | — | *(revue métier des candidats, puis écriture de `sod-rules.json`)* | | |
 | 1 | [`Find-SoDViolations.ps1`](Find-SoDViolations.ps1) | Détecte les personnes cumulant deux accès déclarés incompatibles, avec niveau de risque, criticité de l'application, dérogation et échéance | `SoD_Violations.csv` |
@@ -103,6 +103,24 @@ et adresse valides). C'est là que sont déclarés, par exemple, l'impact financ
 d'ERP, qui le classent Très élevé dans toute la chaîne :
 
 <img src="screenshots/cmdb-interface-fiche-erp.png" alt="Fiche ERP modifiée dans l'interface de la CMDB" width="460">
+
+**Outils d'administration des accès.** midPoint, le bastion, le coffre et le JIT, Okta et Wazuh sont aussi dans
+la CMDB, à part des 21 applications métier : propriétaire, suppléant, dépôt, et ce qu'ils administrent. Ils
+n'entrent pas dans les campagnes de recertification métier, mais `Update-AppCriticality.ps1` les classe : un
+outil qui attribue ou ouvre des accès hérite de la criticité la plus haute de ce qu'il administre (« * » :
+toutes les applications de l'annuaire ; Okta, qui ouvre midPoint et le bastion, hérite de leur criticité).
+Les autres sont classés sur leurs critères déclarés : Wazuh, en lecture seule, est Élevé (données
+sensibles). Cette criticité fixe le MFA exigé par Okta ([Okta-SSO-Debug-Lab](https://github.com/Anne-LaureS/Okta-SSO-Debug-Lab/tree/main/mfa-par-criticite)).
+
+| Outil | Dépôt | Administre | Criticité |
+|---|---|---|---|
+| midPoint | IAM-Access-Recertification | toutes les applications de l'annuaire | Très élevé |
+| Bastion | IAM-JIT-PAM | toutes (sessions sur le contrôleur de domaine) | Très élevé |
+| Coffre et JIT | IAM-JIT-PAM | toutes (groupes à privilège, secrets d'administration) | Très élevé |
+| Okta | Okta-SSO-Debug-Lab | midPoint, bastion, Wazuh, CoreBanking, CRM, Marketing | Très élevé |
+| Wazuh | Kubernetes-Kind-HA-Lab | rien (lecture seule) | Élevé |
+
+![Outils d'administration des accès dans la CMDB](screenshots/cmdb-outils-administration.png)
 
 ```bash
 cd cmdb-lab && docker compose up -d    # interface : http://localhost:8090, boîte mail de test : http://localhost:8025

@@ -73,13 +73,16 @@
   .toast.show { opacity: 1; }
   footer { color: var(--ink-3); font-size: 12px; padding: 18px 0 28px; }
   code { font-size: 12px; }
+  h2.section { font-size: 17px; margin: 26px 0 4px; }
+  p.section { margin: 0 0 10px; color: var(--ink-3); font-size: 13px; }
+  .t-grant { background: var(--high-soft); color: var(--high); }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
     <div class="eyebrow">Lab IAM</div>
-    <h1>CMDB : catalogue des applications</h1>
+    <h1>CMDB : applications et outils d'administration des accès</h1>
     <p class="sub">Propriétaire, suppléant et critères de criticité déclarés par le métier. Données fictives. <span id="updated"></span></p>
   </div>
 </header>
@@ -102,9 +105,21 @@
     <div class="empty" id="empty" hidden>Aucune application ne correspond.</div>
   </div>
 
+  <h2 class="section">Outils d'administration des accès</h2>
+  <p class="section">Ils ne portent pas de métier, mais attribuent, ouvrent ou contrôlent les accès aux applications
+    ci-dessus. Un outil qui attribue ou ouvre des accès hérite de la criticité la plus haute de ce qu'il administre
+    (calculée par <code>Update-AppCriticality.ps1</code>).</p>
+  <div class="card">
+    <table>
+      <thead><tr><th>Outil</th><th>Propriétaire</th><th>Suppléant</th><th>Administre</th><th>Critères</th><th>Statut</th></tr></thead>
+      <tbody id="tool-rows"></tbody>
+    </table>
+    <div class="empty" id="tool-empty" hidden>Aucun outil ne correspond.</div>
+  </div>
+
   <footer>
     Cliquer une ligne pour modifier la fiche. Les fichiers de la recertification se mettent à jour avec
-    <code>Sync-FromCmdb.ps1</code>, qui signale les écarts. API : <code>/api/applications</code>.
+    <code>Sync-FromCmdb.ps1</code>, qui signale les écarts. API : <code>/api/applications</code>, <code>/api/admin-tools</code>.
   </footer>
 </main>
 
@@ -151,7 +166,7 @@
 <script>
 (function () {
   "use strict";
-  var apps = [], people = {}, current = null, filters = {};
+  var apps = [], tools = [], people = {}, current = null, currentKind = "applications", filters = {};
   var $ = function (id) { return document.getElementById(id); };
 
   function el(tag, cls, text) {
@@ -166,13 +181,13 @@
   }
 
   function load() {
-    return Promise.all([fetch("/api/applications"), fetch("/api/health")]).then(function (r) {
-      return Promise.all([r[0].json(), r[1].json()]);
+    return Promise.all([fetch("/api/applications"), fetch("/api/health"), fetch("/api/admin-tools")]).then(function (r) {
+      return Promise.all([r[0].json(), r[1].json(), r[2].json()]);
     }).then(function (d) {
-      apps = d[0];
+      apps = d[0]; tools = d[2];
       $("updated").textContent = "Catalogue mis à jour le " + d[1].updated.split("-").reverse().join("/") + ".";
       people = {};
-      apps.forEach(function (a) { [a.Owner, a.Backup].forEach(function (p) { people[p.Name] = p; }); });
+      apps.concat(tools).forEach(function (a) { [a.Owner, a.Backup].forEach(function (p) { people[p.Name] = p; }); });
       var dl = $("people"); dl.textContent = "";
       Object.keys(people).sort().forEach(function (n) { var o = el("option"); o.value = n; dl.appendChild(o); });
       renderStats(); render();
@@ -187,7 +202,8 @@
       [count(function (a) { return a.Owner && a.Backup; }), "avec propriétaire et suppléant"],
       [count(function (a) { return a.BusinessCriteria.FinancialImpact; }), "à impact financier"],
       [count(function (a) { return a.BusinessCriteria.Regulatory; }), "soumises à une obligation réglementaire"],
-      [count(function (a) { return a.BusinessCriteria.SensitiveData; }), "avec données sensibles"]
+      [count(function (a) { return a.BusinessCriteria.SensitiveData; }), "avec données sensibles"],
+      [tools.length, "outils d'administration des accès"]
     ].forEach(function (x) {
       var d = el("div", "stat"); d.appendChild(el("div", "v", x[0])); d.appendChild(el("div", "l", x[1])); s.appendChild(d);
     });
@@ -203,6 +219,16 @@
     return [a.Name, a.Description, a.Owner.Name, a.Owner.Login, a.Backup.Name, a.Backup.Login].join(" ").toLowerCase().indexOf(q) >= 0;
   }
 
+  function criteriaCell(c, grants) {
+    var tc = el("td");
+    if (grants) tc.appendChild(el("span", "tag t-grant", "Attribue ou ouvre des accès"));
+    if (c.FinancialImpact) tc.appendChild(el("span", "tag t-fin", "Impact financier"));
+    if (c.Regulatory) tc.appendChild(el("span", "tag t-reg", c.Regulatory));
+    if (c.SensitiveData) tc.appendChild(el("span", "tag t-sens", "Données sensibles"));
+    if (!grants && !c.FinancialImpact && !c.Regulatory && !c.SensitiveData) tc.appendChild(el("span", "tag t-none", "Aucun"));
+    return tc;
+  }
+
   function person(p) {
     var td = el("td", "person"); td.appendChild(document.createTextNode(p.Name)); td.appendChild(el("small", null, p.Email)); return td;
   }
@@ -215,26 +241,40 @@
       var tr = el("tr"); tr.tabIndex = 0;
       var td = el("td"); td.appendChild(el("div", "app", a.Name)); td.appendChild(el("div", "desc", a.Description)); tr.appendChild(td);
       tr.appendChild(person(a.Owner)); tr.appendChild(person(a.Backup));
-      var tc = el("td"), c = a.BusinessCriteria;
-      if (c.FinancialImpact) tc.appendChild(el("span", "tag t-fin", "Impact financier"));
-      if (c.Regulatory) tc.appendChild(el("span", "tag t-reg", c.Regulatory));
-      if (c.SensitiveData) tc.appendChild(el("span", "tag t-sens", "Données sensibles"));
-      if (!c.FinancialImpact && !c.Regulatory && !c.SensitiveData) tc.appendChild(el("span", "tag t-none", "Aucun"));
-      tr.appendChild(tc);
+      tr.appendChild(criteriaCell(a.BusinessCriteria, false));
       tr.appendChild(el("td", "status", a.Status));
-      tr.addEventListener("click", function () { edit(a); });
-      tr.addEventListener("keydown", function (e) { if (e.key === "Enter") edit(a); });
+      tr.addEventListener("click", function () { edit(a, "applications"); });
+      tr.addEventListener("keydown", function (e) { if (e.key === "Enter") edit(a, "applications"); });
       tb.appendChild(tr);
+    });
+
+    var tt = $("tool-rows"); tt.textContent = "";
+    var tl = tools.filter(matches);
+    $("tool-empty").hidden = tl.length > 0;
+    tl.forEach(function (a) {
+      var tr = el("tr"); tr.tabIndex = 0;
+      var td = el("td"); td.appendChild(el("div", "app", a.Name)); td.appendChild(el("div", "desc", a.Description));
+      td.appendChild(el("div", "desc", "Dépôt : " + a.Repository)); tr.appendChild(td);
+      tr.appendChild(person(a.Owner)); tr.appendChild(person(a.Backup));
+      var adm = (a.Administers || []).map(function (x) { return x === "*" ? "toutes les applications de l'annuaire" : x; }).join(", ");
+      tr.appendChild(el("td", "desc", adm || "rien (lecture seule)"));
+      tr.appendChild(criteriaCell(a.BusinessCriteria, a.GrantsAccess));
+      tr.appendChild(el("td", "status", a.Status));
+      tr.addEventListener("click", function () { edit(a, "admin-tools"); });
+      tr.addEventListener("keydown", function (e) { if (e.key === "Enter") edit(a, "admin-tools"); });
+      tt.appendChild(tr);
     });
   }
 
   function fillPerson(prefix, p) { $(prefix + "-name").value = p.Name; $(prefix + "-login").value = p.Login; $(prefix + "-email").value = p.Email; }
   function readPerson(prefix) { return { Name: $(prefix + "-name").value.trim(), Login: $(prefix + "-login").value.trim(), Email: $(prefix + "-email").value.trim() }; }
 
-  function edit(a) {
-    current = a;
+  function edit(a, kind) {
+    current = a; currentKind = kind;
     $("f-title").textContent = a.Name;
-    $("f-sub").textContent = "Fiche de la CMDB, catalogue du lab.";
+    $("f-sub").textContent = kind === "admin-tools"
+      ? "Outil d'administration des accès. Ce qu'il administre se modifie dans le fichier de données."
+      : "Fiche de la CMDB, catalogue du lab.";
     $("f-desc").value = a.Description; $("f-status").value = a.Status;
     fillPerson("o", a.Owner); fillPerson("b", a.Backup);
     $("c-fin").checked = a.BusinessCriteria.FinancialImpact; $("c-sens").checked = a.BusinessCriteria.SensitiveData;
@@ -259,7 +299,7 @@
       BusinessCriteria: { FinancialImpact: $("c-fin").checked, SensitiveData: $("c-sens").checked, Regulatory: $("c-reg").value.trim() }
     };
     $("save").disabled = true;
-    fetch("/api/applications/" + encodeURIComponent(current.Name), {
+    fetch("/api/" + currentKind + "/" + encodeURIComponent(current.Name), {
       method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
     }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (res) {
