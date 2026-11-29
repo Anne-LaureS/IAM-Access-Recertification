@@ -5,6 +5,7 @@
 "svc-monitoring","Compte de service de l'annuaire","Stella Laporte","Stella Laporte","Propriétaire","","Risques / Risques-Consultation","2026-11-29","0","","Oui","Jamais utilisé","Moyen","Désactiver (inutilisé ou de test), après confirmation du propriétaire","","",""
 "iam-debug-m2m","Application de service Okta","Lucas Baron","Lucas Baron","Propriétaire","","","2026-09-12","78","","","","Conforme","Conserver","","",""
 "iam-lab-lecture","Application de service Okta","Lucas Baron","Lucas Baron","Propriétaire","","","2026-11-29","0","","","","Conforme","Conserver","","",""
+"wazuh-okta-logs","Application de service Okta","Lucas Baron","Lucas Baron","Propriétaire","","","2026-11-29","0","","","","Conforme","Conserver","","",""
 "adm-bastion-dc","Compte de service de l'annuaire","Lucas Baron","Lucas Baron","Propriétaire","privilèges : Admins du domaine","","2026-11-29","0","2026-11-29","Oui","","Conforme","Conserver","","",""
 "svc-jit-pam","Compte de service de l'annuaire","Lucas Baron","Lucas Baron","Propriétaire","privilèges : membres de PAM-Privileged-Test uniquement (délégation)","","2026-11-29","0","2026-11-29","Oui","","Conforme","Conserver","","",""
 "svc-midpoint","Compte de service de l'annuaire","Lucas Baron","Lucas Baron","Propriétaire","privilèges : écriture dans l'annuaire (connecteur IGA)","","2026-11-29","0","2026-11-28","Oui","","Conforme","Conserver","","",""

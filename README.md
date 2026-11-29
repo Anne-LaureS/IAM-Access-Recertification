@@ -637,13 +637,16 @@ d'un super administrateur.
 
 | | Avant | Après |
 |---|---|---|
-| Conformes | 2 | **5** |
+| Identités revues | 11 | 12 |
+| Conformes | 2 | **6** |
 | Désactivées (à supprimer après la quarantaine) | 0 | 2 |
 | Risque élevé | 6 | 3 |
 | Risque moyen | 3 | 1 |
 
 Le jeton SSWS a disparu de l'inventaire Okta, relevé par l'application de service qui le remplace :
-`iam-lab-lecture` entre dans la revue, conforme (propriétaire, déclarée, `private_key_jwt`, une clé).
+`iam-lab-lecture` entre dans la revue, conforme (propriétaire, déclarée, `private_key_jwt`, une clé). `wazuh-okta-logs`,
+l'application de service du collecteur du journal Okta pour Wazuh ([Kubernetes-Kind-HA-Lab](https://github.com/Anne-LaureS/Kubernetes-Kind-HA-Lab)),
+y entre aussi, conforme : une identité par usage, `okta.logs.read` seulement.
 Ce qui reste, assumé : les quatre comptes de service conservés n'ont jamais servi ; la décision de les
 garder fait persister ce constat jusqu'à leur premier usage, que la prochaine revue vérifiera.
 
@@ -655,7 +658,7 @@ garder fait persister ce constat jusqu'à leur premier usage, que la prochaine r
 
 Après remédiation, dans le [dashboard Access Risk](https://anne-laures.github.io/IAM-Governance-Roadmap/) (carte « Comptes à privilèges ») :
 
-<img src="screenshots/nhi-dashboard.png" alt="Dashboard Access Risk après remédiation : 5 identités conformes, 2 désactivées, 4 à traiter avec leur propriétaire" width="520">
+<img src="screenshots/nhi-dashboard.png" alt="Dashboard Access Risk après remédiation : 6 identités conformes sur 12, 2 désactivées, 4 à traiter avec leur propriétaire" width="520">
 
 ## ✅ Tests
 
