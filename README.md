@@ -632,6 +632,12 @@ Ce que la revue fait ressortir :
 ```powershell
 .\Get-NonHumanIdentityReview.ps1 -AsOf 2026-11-29
 ```
+
+![Revue des identités non humaines en console : 11 identités, 6 à risque élevé, 3 moyen, 2 conformes](screenshots/nhi-review-console.png)
+
+Les mêmes résultats dans le [dashboard Access Risk](https://anne-laures.github.io/IAM-Governance-Roadmap/) (carte « Comptes à privilèges ») :
+
+<img src="screenshots/nhi-dashboard.png" alt="Dashboard Access Risk : identités non humaines par niveau de risque et détail des 9 identités à traiter" width="520">
 ## ✅ Tests
 
 Chaque push et chaque pull request lancent les tests ([`tests/`](tests/), Pester) sous **Windows
