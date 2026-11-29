@@ -9,3 +9,4 @@
 "svc-vault-test","Désactiver","Compte désactivé dans l'annuaire, motif dans la description","Fait","2026-11-29 19:30","Suppression après la quarantaine"
 "iam-lab-nhi-inventaire","Désactiver","Jeton révoqué dans la console Okta ; remplacé par l'application de service OAuth 2.0 iam-lab-lecture (lecture seule, clé privée au coffre)","Fait","2026-11-29",""
 "iam-lab-lecture","Créer","Application de service Okta déclarée au registre (propriétaire Lucas Baron) ; 4 autorisations en lecture, rôle Read-Only Administrator ; accès en écriture et aux utilisateurs refusés (403)","Fait","2026-11-29 20:30",""
+"wazuh-okta-logs","Créer","Application de service Okta du collecteur Wazuh déclarée au registre (propriétaire Lucas Baron) ; okta.logs.read seulement, rôle Read-Only Administrator ; une identité par usage, distincte de iam-lab-lecture","Fait","2026-11-29 21:40",""
