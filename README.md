@@ -552,6 +552,8 @@ hors campagne) : [`midpoint-lab/docs/certification.md`](midpoint-lab/docs/certif
 La connexion à midPoint, outil classé Très élevé, passe par **Okta avec deux facteurs** (OIDC) ; le mot de
 passe local ne reste qu'en accès de secours : [`midpoint-lab/docs/okta-sso.md`](midpoint-lab/docs/okta-sso.md).
 
+<img src="midpoint-lab/captures/76-okta-connexion-midpoint.png" alt="Page de connexion Okta pour Lab - midPoint" width="360">
+
 ![Campagne de certification midPoint close : 2 révocations remédiées](midpoint-lab/captures/75-certif-campagne2-remediee.png)
 
 Le lab, la méthode et les mesures sont dans [`midpoint-lab/`](midpoint-lab/README.md).
