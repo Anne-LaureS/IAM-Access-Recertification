@@ -27,6 +27,47 @@ Contrairement à `LDAP-App-Role-Audit`, ces scripts ne dépendent d'aucune fonct
 Windows — pur traitement CSV/JSON, testable et utilisable sous Windows, Linux ou macOS avec
 PowerShell 7+.
 
+## 🗺️ En un coup d'œil
+
+Le risque traité (en rouge), ce que fait le dépôt, ce qu'il apporte. Une couleur par dépôt, la même dans tout le portfolio.
+
+```mermaid
+%%{init: {"theme":"base","flowchart":{"wrappingWidth":300,"nodeSpacing":30,"rankSpacing":45},"themeVariables":{"fontSize":"17px","lineColor":"#8c959f","primaryTextColor":"#1f2328","edgeLabelBackground":"#ffffff"}}}%%
+flowchart TB
+  R["❓ Les accès s'accumulent :<br/>cumuls incompatibles, rôles inutiles,<br/>départs oubliés, comptes techniques<br/>sans propriétaire"]:::risk
+  subgraph IN[" "]
+    direction TB
+    AUD["🔍 LDAP-App-Role-Audit<br/>qui a accès à quoi"]:::aud
+    CMDB["CMDB de lab<br/>propriétaires, criticité"]:::rec
+    NHI["⏱️ IAM-JIT-PAM · 🔑 Okta<br/>coffre, applications de service"]:::pam
+  end
+  D["Détecter<br/>SoD, rôles alibi, dormants,<br/>identités non humaines"]:::rec
+  C["Campagne priorisée par risque<br/>un reviewer par ligne,<br/>relances par courrier"]:::rec
+  X["Décider puis vérifier<br/>révocations contrôlées<br/>dans l'annuaire, preuves"]:::rec
+  JML["🔄 IAM-JML-Lifecycle<br/>exécute les retraits"]:::jml
+  GOV["🧭 Dashboard Access Risk"]:::gov
+  V["✅ Chaque accès revu par son<br/>propriétaire, chaque écart a une<br/>échéance, chaque retrait une preuve"]:::value
+  R --> D
+  AUD --> D
+  CMDB --> D
+  NHI --> D
+  D --> C --> X --> V
+  X --> JML
+  X --> GOV
+  style IN fill:none,stroke:none
+  classDef risk fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
+  classDef value fill:#ffffff,stroke:#1f2328,stroke-width:2px,color:#1f2328
+  classDef ad fill:#ffffff,stroke:#8c959f,stroke-dasharray:4 3,color:#1f2328
+  classDef aud fill:#ccfbf1,stroke:#0d9488,stroke-width:2px,color:#1f2328
+  classDef rec fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#1f2328
+  classDef jml fill:#fef9c3,stroke:#ca8a04,stroke-width:2px,color:#1f2328
+  classDef pam fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#1f2328
+  classDef okta fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1f2328
+  classDef bind fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#1f2328
+  classDef k8s fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#1f2328
+  classDef gov fill:#e2e8f0,stroke:#475569,stroke-width:2px,color:#1f2328
+```
+
 ## ⚙️ Les scripts (dans l'ordre d'exécution)
 
 | # | Script | Rôle | Sortie |
