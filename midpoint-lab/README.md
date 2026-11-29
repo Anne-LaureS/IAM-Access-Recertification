@@ -6,6 +6,7 @@
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
 ![IAM](<https://img.shields.io/badge/IAM-Gouvernance%20des%20acc%C3%A8s-0d1117?style=for-the-badge>)
+![Okta](https://img.shields.io/badge/Okta-OIDC%20%C2%B7%20MFA-007DC1?style=for-the-badge&logo=okta&logoColor=white)
 
 ![Démarrage de midPoint 4.10.5](captures/01-demarrage-4.10.5.png)
 

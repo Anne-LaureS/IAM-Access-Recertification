@@ -1,5 +1,10 @@
 # CMDB de lab et boîte mail de test
 
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![MailHog](https://img.shields.io/badge/MailHog-1.0.1-8B0000?style=for-the-badge)
+![CMDB](https://img.shields.io/badge/CMDB-source%20de%20v%C3%A9rit%C3%A9-0d1117?style=for-the-badge)
+
 Deux services Docker, exposés uniquement sur la machine locale (`127.0.0.1`) :
 
 | Service | Rôle | Adresse |

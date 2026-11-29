@@ -5,6 +5,8 @@
 [![midPoint](https://img.shields.io/badge/midPoint-comparaison%20IGA-0b6fa4?style=for-the-badge)](midpoint-lab/README.md)
 ![Cross Platform](https://img.shields.io/badge/Cross%20Platform-Windows%20%7C%20Linux%20%7C%20macOS-6e40c9?style=for-the-badge)
 [![Licence MIT](https://img.shields.io/badge/Licence-MIT-0d1117?style=for-the-badge)](LICENSE)
+![CMDB](https://img.shields.io/badge/CMDB-lab%20HTTP-0d1117?style=for-the-badge)
+![Okta](https://img.shields.io/badge/Okta-OIDC%20%C2%B7%20MFA-007DC1?style=for-the-badge&logo=okta&logoColor=white)
 
 Boîte à outils PowerShell open source de gouvernance des accès IAM, inspirée des campagnes de
 recertification type SailPoint IdentityIQ. Elle **ferme la boucle** de l'audit d'accès :
@@ -521,6 +523,8 @@ Puis le traitement de la campagne par `Complete-CertificationCampaign.ps1` : 14 
 ![Traitement de la campagne : 15 accès à révoquer](screenshots/campaign-completion.png)
 
 ## 🧪 Comparaison avec un outil IGA
+
+<p align="center"><img src="midpoint-lab/captures/logo-midpoint.png" alt="midPoint" width="190"><br><sub>Logo : marque d'Evolveum</sub></p>
 
 Les mêmes contrôles ont été rejoués sur une plateforme IGA, [Evolveum midPoint](midpoint-lab/README.md),
 sur le même annuaire de test. À périmètre égal (appartenances directes), midPoint retrouve les mêmes
