@@ -185,8 +185,8 @@ politique (`policyRule`) dont la contrainte `exclusion` vise le rôle `Access2`,
 ./Set-MidpointSoDPolicies.ps1 -Recompute   # demande le mot de passe administrator ; -PreventiveAction Approval par défaut
 ```
 
-La règle apparaît dans les attributions du rôle `Paiements-Initiateur` : contrainte d'exclusion (`exc`).
-La capture a été prise en détection seule (`record`) ; l'action `approval` a été ajoutée ensuite :
+La règle apparaît dans les attributions du rôle `Paiements-Initiateur` : contrainte d'exclusion (`exc`),
+ici en détection seule (`record`) ; l'action `approval` s'ajoute au même endroit :
 
 ![Règle d'exclusion sur le rôle Paiements-Initiateur](../captures/62-sod-regle-exclusion.png)
 
@@ -198,7 +198,7 @@ la situation `exclusionViolation` lors du recalcul :
 Le formulaire d'attribution n'affiche pas cette donnée calculée ; elle se lit dans la vue XML de
 l'utilisateur (« Modifier en mode brut », sans enregistrer). Sur l'attribution `Paiements-Initiateur`, le
 bloc `triggeredPolicyRule` désigne le rôle en conflit (`conflictingObjectRef` : `Paiements-Validateur`),
-et l'attribution a été mise à jour par la tâche de recalcul des règles SoD :
+et l'attribution est mise à jour par la tâche de recalcul des règles SoD :
 
 ![Violation enregistrée dans l'attribution de dfabre](../captures/65-sod-violation-xml.png)
 
@@ -206,76 +206,41 @@ Le recalcul est une tâche midPoint, lancée par le script sur les 121 utilisate
 
 ![Tâche de recalcul terminée](../captures/64-sod-tache-recalcul.png)
 
-Le script est rejouable (une règle déjà présente n'est pas dupliquée) et écrit les violations relevées par
-midPoint dans [`SoD_Violations_midPoint.csv`](../SoD_Violations_midPoint.csv). Exécution réelle après
-l'ajout des 3 règles « À valider » (saisie du mot de passe retirée de la capture) :
+Le script est rejouable (une règle déjà présente n'est pas dupliquée, ses actions sont remises à jour) et
+écrit les violations relevées par midPoint dans [`SoD_Violations_midPoint.csv`](../SoD_Violations_midPoint.csv) :
 
-![Exécution de Set-MidpointSoDPolicies.ps1](../captures/68-sod-script-execute.png)
+![Exécution de Set-MidpointSoDPolicies.ps1 avec les 19 règles](../captures/69-sod-script-19-regles.png)
 
-**Ajout des 4 dernières règles.** Quatre archétypes SoD n'avaient pas d'exemple dans le lab : attribuer
-un accès, créer des comptes, modifier une donnée de référence, déployer, chacun contre l'approbation.
-Six groupes ont été créés dans `OU=Applications` pour les illustrer (`IAM-Provisioning`,
-`IAM-CreationComptes`, `IAM-ApprobateurAcces`, `ERP-ModificationTiers`, `ITSM-Deploiement`,
-`ITSM-ApprobateurChangement`), avec un cumul de démonstration par règle. midPoint les a pris en compte
-par deux tâches d'import relancées sur la ressource AD : les groupes d'abord (6 rôles créés, 74 au
-total), puis les comptes (attributions issues de `memberOf`). Le script a ensuite ajouté les 4 règles
-d'exclusion et mis à jour les 15 existantes :
+Les 19 règles couvrent les 9 archétypes du modèle de rôles. Quatre d'entre eux (attribuer un accès, créer
+des comptes, modifier une donnée de référence, déployer, chacun contre l'approbation) s'appuient sur 6
+groupes de `OU=Applications` (`IAM-Provisioning`, `IAM-CreationComptes`, `IAM-ApprobateurAcces`,
+`ERP-ModificationTiers`, `ITSM-Deploiement`, `ITSM-ApprobateurChangement`), importés comme les autres :
+midPoint compte 74 rôles. Les 7 règles « À valider » (KYC, Risques, SecOps et ces 4 archétypes) relèvent
+chacune une violation, des deux côtés ; midPoint leur applique la détection seule, l'approbation
+préventive étant réservée aux règles validées.
 
-```
-Règles SoD : 19 ; rôles midPoint : 74
-  + IAM-Provisioning exclut IAM-ApprobateurAcces  (IAM — Provisioning + Approbateur des accès)
-  + IAM-CreationComptes exclut IAM-ApprobateurAcces  (IAM — Création de comptes + Approbateur des accès)
-  + ERP-ModificationTiers exclut ERP-Approbateur  (ERP — Modification des tiers + Approbateur)
-  + ITSM-Deploiement exclut ITSM-ApprobateurChangement  (ITSM — Déploiement + Approbateur des changements)
-Règles d'exclusion ajoutées : 4 ; déjà présentes (actions mises à jour) : 15
-=== midPoint signale 20 violation(s) SoD sur 19 utilisateur(s) ===
-```
+Comparaison avec `Find-SoDViolations.ps1` (avec résolution des groupes imbriqués), avant et après les
+révocations de la recertification, exécutées puis vérifiées dans l'annuaire (README du dépôt, étape 5) :
 
-Relancé ensuite, le script n'ajoute rien (19 règles déjà présentes, actions mises à jour) et retrouve
-les mêmes 20 violations :
+| | Script PowerShell | midPoint (attributions directes) | Communes | Seulement dans midPoint |
+|---|---|---|---|---|
+| Avant les révocations | 21 | 20 | 20 | 0 |
+| Après les révocations | 18 | 18 | 18 | 0 |
 
-![Relance de Set-MidpointSoDPolicies.ps1 avec les 19 règles](../captures/69-sod-script-19-regles.png)
+Avant, la seule violation que midPoint ne voit pas porte sur la règle « Admin cœur bancaire + Validateur
+paiements » : l'accès administrateur de `cdurand` y est indirect, par le groupe imbriqué
+`G-ROLE-COREBANKING-ADMIN`, invisible tant que la hiérarchie n'est pas modélisée. Les révocations
+retirent `Paiements-Validateur` à `dfabre`, `Tresorerie-BackOffice` à `eloiseau`, `CRM-Lecture` à
+`hguerin`, et `cdurand` du groupe imbriqué ; l'import des comptes répercute ces retraits dans midPoint
+(les attributions issues de `memberOf` disparaissent avec le groupe), et les deux outils convergent.
 
-Comparaison avec le script PowerShell :
-
-| | Violations |
-|---|---|
-| Script `Find-SoDViolations.ps1` (avec résolution des groupes imbriqués) | 21 |
-| midPoint (attributions directes) | 20 |
-| Communes | 20 |
-| Présentes seulement dans midPoint | 0 |
-
-Les 7 règles « À valider » (KYC, Risques, SecOps, et les 4 dernières) ajoutent chacune une violation, des
-deux côtés. midPoint leur applique la détection seule : l'approbation préventive est réservée aux règles
-validées.
-
-**Après les révocations de la recertification (28/11/2026).** Quatre révocations décidées en campagne ont
-été exécutées puis vérifiées dans l'annuaire (voir le README du dépôt, étape 5) : `dfabre` perd
-`Paiements-Validateur`, `eloiseau` `Tresorerie-BackOffice`, `hguerin` `CRM-Lecture`, et `cdurand` est retirée
-du groupe imbriqué `G-ROLE-COREBANKING-ADMIN`. midPoint est remis à jour par une tâche d'import des comptes
-(les attributions issues de `memberOf` disparaissent avec le groupe), puis par
-`Set-MidpointSoDPolicies.ps1 -Recompute` :
-
-| | Violations |
-|---|---|
-| Script `Find-SoDViolations.ps1` sur l'annuaire actuel (avec résolution des groupes imbriqués) | 18 |
-| midPoint (attributions directes) | 18 |
-| Communes | 18 |
-
-Les deux outils convergent : la seule violation que midPoint ne voyait pas était celle de `cdurand`, par
-le groupe imbriqué, et elle a été supprimée. Le paragraphe suivant décrit l'écart tel qu'il était avant.
-
-La violation manquante porte sur la règle « Admin cœur bancaire + Validateur paiements » : l'accès
-administrateur y est indirect, par un groupe `G-ROLE-…` imbriqué, donc invisible tant que la hiérarchie
-n'est pas modélisée.
-
-Précision de méthode : la SoD est désormais évaluée **nativement** par midPoint (règles d'exclusion),
-et non plus par une requête sur les attributions.
+La SoD est évaluée **nativement** par midPoint (règles d'exclusion), et non par une requête sur les
+attributions.
 
 ### 🛡️ Contrôle préventif : approbation plutôt que blocage
 
-midPoint propose deux actions préventives sur une règle d'exclusion. Les deux ont été testées sur un
-utilisateur de test (`sod-test`, supprimé ensuite), sur la règle « Paiements — Initiateur + Validateur ».
+midPoint propose deux actions préventives sur une règle d'exclusion. Les deux sont comparées sur un
+utilisateur de test (`sod-test`), sur la règle « Paiements — Initiateur + Validateur ».
 
 **Exemple : le blocage (`enforcement`).** L'attribution de `Paiements-Validateur` à un détenteur de
 `Paiements-Initiateur` est refusée net :
@@ -294,7 +259,7 @@ demande n'est pas approuvée :
 ![Demande de cumul en attente d'approbation](../captures/67-sod-approbation-en-attente.png)
 
 Avec l'approbation, les comptes déjà en violation restent recalculables (recalcul des 121 utilisateurs
-sans erreur, toutes les violations toujours relevées). Elle a été préférée au blocage pour deux raisons :
+sans erreur, toutes les violations toujours relevées). Elle est préférée au blocage pour deux raisons :
 
 - **plus souple** : elle n'immobilise pas les comptes existants, qui sont traités en campagne de
   recertification selon les délais de `Find-SoDViolations.ps1` ;
@@ -318,7 +283,7 @@ Les scripts `Get-LdapAppRoleAudit.ps1` et `Find-SoDViolations.ps1` ont été rel
 | | Scripts (directes) | midPoint | Écart |
 |---|---|---|---|
 | Appartenances (compte, rôle) | 158 | 158 | aucun, les mêmes couples |
-| Violations SoD (12 règles validées, avant l'ajout des 3 règles « À valider ») | 13 | 13 | aucun |
+| Violations SoD (12 règles validées) | 13 | 13 | aucun |
 | Signaux « orphelin », « leaver », « désactivé avec accès » | 6, 2, 1 | 6, 2, 1 | aucun |
 | Rôles alibi (sans membre) | 2 | 7 | définition différente |
 

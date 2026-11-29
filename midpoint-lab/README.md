@@ -23,7 +23,7 @@ par midPoint (6 comptes machine en plus), 61 groupes d'application.
 
 Un accès est **direct** quand la personne est membre du groupe de l'application, **indirect** quand elle
 est membre d'un autre groupe lui-même inclus dans celui de l'application (groupes imbriqués). Les scripts
-ont été lancés deux fois : en suivant les accès indirects (option `-ResolveNested`), et sans, ce qui les
+sont lancés de deux façons : en suivant les accès indirects (option `-ResolveNested`), et sans, ce qui les
 place sur le même périmètre que midPoint.
 
 | Contrôle | Scripts PowerShell, accès directs et indirects | Scripts PowerShell, accès directs seulement | midPoint (accès directs) |
@@ -58,8 +58,8 @@ diffèrent par la méthode.
 | Adaptation | modification du code | interface, puis XML à la main |
 
 Sur la détection, à périmètre égal, les résultats sont les mêmes, et les scripts font mieux tant que la
-hiérarchie des groupes n'est pas modélisée dans midPoint. Les lignes traçabilité et remédiation ont été
-constatées lors de la prise en main (campagne de certification, révocation appliquée, journal d'audit).
+hiérarchie des groupes n'est pas modélisée dans midPoint. Les lignes traçabilité et remédiation
+s'appuient sur la campagne de certification native (révocation appliquée dans l'AD, journal d'audit).
 
 Le détail des mesures est dans [docs/active-directory.md](docs/active-directory.md).
 
@@ -71,22 +71,22 @@ recalcul des utilisateurs et liste les violations relevées par midPoint lui-mê
 
 ![Exécution de Set-MidpointSoDPolicies.ps1 avec les 19 règles](captures/69-sod-script-19-regles.png)
 
-Avec les 19 règles (12 validées, 7 « À valider »), midPoint relève **20 violations** et le script PowerShell
-21 : 20 en commun, aucune propre à midPoint ; la différence est un accès obtenu par un groupe imbriqué.
-Les 4 dernières règles (attribuer un accès, créer des comptes, modifier une donnée de référence, déployer,
-chacune contre l'approbation) portent sur 6 groupes ajoutés à l'annuaire : un nouvel import des groupes
-puis des comptes les a fait entrer dans midPoint (74 rôles), et chacune de leurs violations est relevée
-des deux côtés.
+Les 19 règles (12 validées, 7 « À valider ») couvrent les 9 archétypes du modèle de rôles. Comparaison
+avec le script PowerShell, avant et après les révocations de la recertification, vérifiées dans
+l'annuaire ([`Test-RemediationApplied.ps1`](../Test-RemediationApplied.ps1)) :
 
-**Après les révocations de la recertification.** Les révocations vérifiées dans l'annuaire
-([`Test-RemediationApplied.ps1`](../Test-RemediationApplied.ps1)) ont retiré trois cumuls Critique, dont
-celui de `Cecile Durand`, obtenu par un groupe imbriqué. Un nouvel import des comptes a fait disparaître
-les attributions retirées dans midPoint, et le recalcul relève **18 violations, les mêmes que le
-script** : 18 en commun, aucun écart. L'accès indirect qui faisait la seule différence n'existe plus.
+| | Script PowerShell | midPoint | Communes |
+|---|---|---|---|
+| Avant les révocations | 21 | 20 | 20 |
+| Après les révocations | 18 | 18 | 18 |
 
-Deux contrôles préventifs ont été testés sur la règle « Paiements — Initiateur + Validateur » :
+Aucune violation n'est propre à midPoint. Avant les révocations, la seule différence est un accès obtenu
+par un groupe imbriqué (`Cecile Durand`, Admin Coeur bancaire) ; sa révocation dans le groupe imbriqué
+fait converger les deux outils.
 
-| Blocage (`enforcement`) : testé, écarté | Approbation (`approval`) : retenue |
+Deux contrôles préventifs sont possibles ; ils sont comparés sur la règle « Paiements — Initiateur + Validateur » :
+
+| Blocage (`enforcement`) : écarté | Approbation (`approval`) : retenue |
 |---|---|
 | ![Refus de l'attribution](captures/66-sod-enforcement-refus.png) | ![Demande en attente d'approbation](captures/67-sod-approbation-en-attente.png) |
 | Le cumul est refusé, mais les comptes **déjà** en violation deviennent impossibles à modifier, même pour les désactiver. | Le cumul attend la décision de l'approbateur ; les comptes existants restent recalculables, et un cumul justifié peut être accordé et tracé. |
@@ -97,11 +97,11 @@ complet (règle sur le rôle, violation dans la vue XML, tâche de recalcul) est
 
 ## ✅ Campagne de certification native, révocation appliquée dans l'AD
 
-La recertification des scripts a été rejouée dans midPoint sur Paiements-SEPA
+La recertification se mène aussi en campagne native dans midPoint, sur Paiements-SEPA
 ([`Set-MidpointCertification.ps1`](Set-MidpointCertification.ps1)) : la propriétaire des rôles décide
 dans l'écran de revue, et à la clôture midPoint **retire lui-même le groupe dans l'AD**, grâce à un
 droit d'écriture limité à l'attribut `member` de ces 4 groupes. Deux révocations (un compte orphelin,
-un leaver encore actif), vérifiées ensuite directement dans l'annuaire.
+un leaver encore actif), vérifiées directement dans l'annuaire.
 
 ![Campagne close : 2 révocations remédiées](captures/75-certif-campagne2-remediee.png)
 
@@ -120,8 +120,8 @@ adresse.
 
 Configuration et diagnostic : [docs/okta-sso.md](docs/okta-sso.md).
 
-Avant cette comparaison, une prise en main de midPoint a été faite sur un CSV fictif (import, corrélation,
-rôles, campagne de certification, départ) : [docs/exercices.md](docs/exercices.md).
+Une prise en main de midPoint sur un CSV fictif (import, corrélation, rôles, campagne de certification,
+départ) est décrite dans [docs/exercices.md](docs/exercices.md).
 
 ## 🏗️ Architecture
 
@@ -201,8 +201,8 @@ désaccord entre mot de passe et base.
 
 ## 📸 État final
 
-121 utilisateurs (112 actifs), 68 rôles dont 61 issus des groupes, 3 ressources. Après l'ajout des
-6 groupes des 4 dernières règles SoD : 123 utilisateurs (112 actifs), 74 rôles dont 67 issus des groupes.
+124 utilisateurs (113 actifs), 74 rôles dont 67 issus des groupes de l'annuaire, 3 ressources (Active
+Directory, référentiel RH, source CSV de la prise en main) ; connexion par Okta avec deux facteurs.
 
 ![Tableau de bord final](captures/61-tableau-de-bord-final.png)
 
