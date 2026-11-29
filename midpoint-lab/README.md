@@ -1,5 +1,7 @@
 # 🧪 midPoint Lab : gouvernance des identités sur une plateforme IGA
 
+<p align="center"><img src="captures/logo-midpoint.png" alt="midPoint" width="190"><br><sub>Logo : marque de Evolveum</sub></p>
+
 ![midPoint](https://img.shields.io/badge/midPoint-4.10.5-0b6fa4?style=for-the-badge)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
