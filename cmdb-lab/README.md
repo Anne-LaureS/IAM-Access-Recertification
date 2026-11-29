@@ -29,7 +29,11 @@ curl http://localhost:8090/api/health
 
 Le service ([`cmdb/server.py`](cmdb/server.py)) n'utilise que la bibliothèque standard Python. Il relit
 [`cmdb-data.json`](cmdb-data.json) à chaque requête : une modification du catalogue est servie
-immédiatement. Exemple de fiche :
+immédiatement. La fiche de Paiements-SEPA, ouverte dans le navigateur (`http://localhost:8090/api/applications/Paiements-SEPA`) :
+
+![Fiche Paiements-SEPA servie par la CMDB](../screenshots/cmdb-fiche-paiements-sepa.png)
+
+Le même contenu, en texte :
 
 ```json
 {
