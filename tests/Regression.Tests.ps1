@@ -111,3 +111,11 @@ Describe 'Chaîne de recertification rejouée sur les données d''exemple' {
         }
     }
 }
+
+Describe 'Revue des identités non humaines rejouée sur le relevé du 2026-11-29' -Skip:(-not ((Test-Path (Join-Path $PSScriptRoot '..\..\IAM-JIT-PAM\Vault_Inventory.csv')) -and (Test-Path (Join-Path $PSScriptRoot '..\..\Okta-SSO-Debug-Lab\identites-non-humaines\Okta_NHI_Inventory.csv')))) {
+    It 'Get-NonHumanIdentityReview reproduit nhi/NHI_Review.csv' {
+        $out = Join-Path $TestDrive 'NHI_Review.csv'
+        Invoke-Quiet 'Get-NonHumanIdentityReview.ps1' @{ AsOf = [datetime]'2026-11-29'; OutputCsv = $out }
+        Assert-SameRows $out (Join-Path $script:RepoRoot 'nhi\NHI_Review.csv')
+    }
+}

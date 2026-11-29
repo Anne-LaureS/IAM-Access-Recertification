@@ -1,0 +1,12 @@
+{
+  "Comment": "Politique des identités non humaines (comptes de service et de test, secrets du coffre, jetons d'API et applications de service Okta), appliquée par Get-NonHumanIdentityReview.ps1.",
+  "ServiceAccountPattern": "^svc-",
+  "MaxPasswordAgeDays": 90,
+  "MaxKeyAgeDays": 365,
+  "DormantDays": 90,
+  "RequireVaultForTypes": ["Service"],
+  "PreferredOktaAuthMethod": "private_key_jwt",
+  "TrustedTokenNetwork": "ZONE",
+  "PrivilegedOktaRoles": ["SUPER_ADMIN", "ORG_ADMIN"],
+  "PrivilegedRolePattern": "Admin"
+}
