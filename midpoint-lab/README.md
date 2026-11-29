@@ -110,6 +110,17 @@ révocation est reprise au prochain import ; modifier un rôle demande l'accord 
 midPoint laisse le propriétaire revoir son propre accès ; un accès par groupe imbriqué
 (`adm-mfabre`, Paiements-Admin) échappe à la campagne.
 
+## 🔐 Connexion par Okta, avec deux facteurs
+
+midPoint administre les accès de toutes les applications : il est classé Très élevé, et sa connexion
+passe par **Okta (OpenID Connect) avec deux facteurs** ([`Set-MidpointOktaSso.ps1`](Set-MidpointOktaSso.ps1)).
+L'administration courante se fait sur `/midpoint/auth/okta` ; le mot de passe local `administrator`
+ne reste qu'en accès de secours. Le compte midPoint porte l'identifiant Okta de l'utilisatrice, pas son
+adresse.
+
+![midPoint ouvert après la connexion Okta](captures/76-okta-sso-connecte.png)
+
+Configuration et diagnostic : [docs/okta-sso.md](docs/okta-sso.md).
 Avant cette comparaison, une prise en main de midPoint a été faite sur un CSV fictif (import, corrélation,
 rôles, campagne de certification, départ) : [docs/exercices.md](docs/exercices.md).
 
@@ -167,6 +178,8 @@ docker compose logs midpoint_server 2>&1 | grep "Administrator initial password"
 - Les comptes dormants ne peuvent pas être évalués : l'annuaire de test n'a que 4 dates de connexion.
 - Le connecteur AD **n'écrit que dans les 4 groupes Paiements-SEPA** (attribut `member`) : partout
   ailleurs, midPoint reste en lecture, et une révocation décidée dans midPoint n'atteint pas l'AD.
+- La connexion par **mot de passe local reste ouverte** en accès de secours : en production, elle serait
+  restreinte et surveillée (voir [docs/okta-sso.md](docs/okta-sso.md)).
 - **Auto-revue** : midPoint confie au propriétaire d'un rôle la revue de son propre accès ; à
   configurer si on veut l'éviter (voir [docs/certification.md](docs/certification.md)).
 
