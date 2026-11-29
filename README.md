@@ -522,6 +522,8 @@ Puis le traitement de la campagne par `Complete-CertificationCampaign.ps1` : 14 
 
 ## 🧪 Comparaison avec un outil IGA
 
+<p align="center"><img src="midpoint-lab/captures/logo-midpoint.png" alt="midPoint" width="190"><br><sub>Logo : marque d'Evolveum</sub></p>
+
 Les mêmes contrôles ont été rejoués sur une plateforme IGA, [Evolveum midPoint](midpoint-lab/README.md),
 sur le même annuaire de test. À périmètre égal (appartenances directes), midPoint retrouve les mêmes
 comptes orphelins, leavers encore actifs et désactivés avec accès, les mêmes appartenances (158 sur 158)
