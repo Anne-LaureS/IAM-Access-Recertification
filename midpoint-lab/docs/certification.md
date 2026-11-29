@@ -1,9 +1,9 @@
 # Campagne de certification native, avec révocation appliquée dans l'AD
 
 La recertification du dépôt est conçue en scripts PowerShell : campagne en CSV, décisions, révocations
-à exécuter puis vérifiées dans l'annuaire. Cette page rejoue la même revue **dans midPoint**, sur une
-application (Paiements-SEPA, 4 rôles), pour comparer ce que l'outil IGA apporte et ce qu'il ne fait
-pas tout seul.
+à exécuter puis vérifiées dans l'annuaire. La même revue se mène aussi **dans midPoint**, en campagne de
+certification native, sur une application (Paiements-SEPA, 4 rôles) : cette page montre ce que l'outil IGA
+apporte et ce qu'il ne fait pas tout seul.
 
 ## Mise en place
 
@@ -18,8 +18,8 @@ pas tout seul.
 | Propriétaire des rôles | `mriviere` (Marion Riviere), relation `owner` | elle reçoit la revue (`useTargetOwner`) |
 | Définition de campagne | périmètre : attributions de ces 4 rôles ; une phase de 14 jours ; remédiation automatique | |
 
-Marion Riviere a reçu, pour la démonstration, un mot de passe midPoint et les rôles système End user,
-Reviewer et Approver.
+Marion Riviere dispose d'un accès à l'interface de midPoint et des rôles système End user, Reviewer et
+Approver.
 
 ## Déroulé
 
@@ -43,7 +43,7 @@ de la personne connectée :
 
 À la clôture, la remédiation applique les deux révocations :
 
-![Campagne 2 close : 2 révocations remédiées](../captures/75-certif-campagne2-remediee.png)
+![Campagne close : 2 révocations remédiées](../captures/75-certif-campagne2-remediee.png)
 
 Vérification directe dans l'annuaire après la remédiation :
 
@@ -54,19 +54,17 @@ old-user02      : compte présent, aucun groupe applicatif
 former-employee : compte présent, Monetique-Legacy-Operateur    (groupe non géré : intact)
 ```
 
-## Ce que la démonstration a montré
+## Points d'attention
 
-**1. Une révocation sans provisioning ne tient pas.** Dans la première campagne
-([capture](../captures/74-certif-campagne1-remediee.png)), midPoint a remédié les deux révocations… dans
-sa base seulement : les rôles n'étaient pas encore reliés à leurs groupes AD. Au premier import
-suivant, l'AD, source des appartenances, a remis les deux accès. Un outil IGA qui n'écrit pas dans les
-applications ne fait que constater ; c'est ce qui a justifié de lui donner un droit d'écriture, limité.
+**1. Sans provisioning, une révocation ne tient pas.** Si un rôle n'est pas relié à son groupe AD,
+midPoint remédie la révocation dans sa base seulement ; au premier import suivant, l'AD, source des
+appartenances, remet l'accès. Un outil IGA qui n'écrit pas dans les applications ne fait que constater :
+c'est pourquoi le connecteur a un droit d'écriture, limité aux membres des groupes concernés.
 
-**2. Modifier un rôle demande l'accord de son propriétaire.** Les liens vers les groupes AD, posés après
-la désignation de la propriétaire, sont restés en attente : midPoint a ouvert une demande
-d'approbation par rôle, adressée à Marion Riviere (**Cas > Mes travaux**). C'est une bonne règle de
-gouvernance du catalogue de rôles, mais elle bloque sans bruit une modification technique : le script
-pose donc les liens **avant** le propriétaire.
+**2. Modifier un rôle demande l'accord de son propriétaire.** Dès qu'un rôle a un propriétaire, midPoint
+soumet toute modification du rôle à son approbation (**Cas > Mes travaux**). C'est une bonne règle de
+gouvernance du catalogue de rôles, qui s'applique aussi aux modifications techniques : le script relie
+donc les rôles à leurs groupes **avant** de désigner le propriétaire.
 
 **3. midPoint laisse le propriétaire revoir son propre accès.** La ligne `mriviere / Paiements-Initiateur`
 est confiée à Marion Riviere, avec les boutons Accepter et Révoquer. `New-CertificationCampaign.ps1`
