@@ -32,8 +32,8 @@ PowerShell 7+.
 Le risque traité (en rouge), ce que fait le dépôt, ce qu'il apporte. Une couleur par dépôt, la même dans tout le portfolio.
 
 ```mermaid
-%%{init: {"theme":"base","flowchart":{"wrappingWidth":300,"nodeSpacing":30,"rankSpacing":45},"themeVariables":{"fontSize":"17px","lineColor":"#8c959f","primaryTextColor":"#1f2328","edgeLabelBackground":"#ffffff"}}}%%
-flowchart TB
+%%{init: {"flowchart":{"wrappingWidth":220}}}%%
+flowchart LR
   R["❓ Les accès s'accumulent :<br/>cumuls incompatibles, rôles inutiles,<br/>départs oubliés, comptes techniques<br/>sans propriétaire"]:::risk
   subgraph IN[" "]
     direction TB
