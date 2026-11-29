@@ -7,8 +7,8 @@ La campagne de recertification des accès est ouverte. Merci de décider chacune
 
 Lignes à décider : 2 sur 2, dont 2 de priorité Haute (à traiter en premier).
 Priorité Haute :
-  - Maxime Chevalier / Credit-Analyste : Révoquer l'un des deux rôles du cumul (Crédit — Analyste + Décisionnaire)
   - Maxime Chevalier / Credit-Decisionnaire : Révoquer l'un des deux rôles du cumul (Crédit — Analyste + Décisionnaire)
+  - Maxime Chevalier / Credit-Analyste : Révoquer l'un des deux rôles du cumul (Crédit — Analyste + Décisionnaire)
 
 Pour chaque ligne : Decision = Approve ou Revoke, DecidedOn = date de la décision, Comment si l'accès est maintenu malgré une recommandation de révocation.
 Vous ne pouvez pas décider de vos propres accès : ils ont été confiés à un autre reviewer.

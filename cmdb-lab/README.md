@@ -33,6 +33,8 @@ login et son adresse. Le service contrôle chaque modification et refuse, avec u
 - une adresse ou un login invalide ;
 - un critère qui n'est pas vrai ou faux.
 
+<img src="../screenshots/cmdb-interface-fiche-erp.png" alt="Fiche ERP dans l'interface de la CMDB" width="460">
+
 Chaque modification réécrit [`cmdb-data.json`](cmdb-data.json) et date le catalogue du jour.
 
 ## API

@@ -1,6 +1,6 @@
 ﻿"Person","Application","Role","AppCriticality","Priority","RiskFlags","Recommendation","Decision","DecidedOn","Comment"
 "Bastien Henry","CoreBanking","CoreBanking-Admin","Très élevé","Haute","SoD Critique : Admin Coeur bancaire + Validateur Paiements (sans dérogation) ; Rôle à privilèges","Révoquer l'un des deux rôles du cumul (Admin Coeur bancaire + Validateur Paiements)","","",""
-"Enzo Riou","CoreBanking","CoreBanking-Admin","Très élevé","Haute","SoD Élevé : DevOps — Admin Dev + Admin Coeur bancaire (production) (sans dérogation) ; Rôle à privilèges","Révoquer l'un des deux rôles du cumul (DevOps — Admin Dev + Admin Coeur bancaire (production))","","",""
+"Enzo Riou","CoreBanking","CoreBanking-Admin","Très élevé","Haute","SoD Élevé : DevOps — Admin Dev + Admin Coeur bancaire (production) (dérogation expirée le 2026-10-31) ; Rôle à privilèges","Révoquer l'un des deux rôles du cumul (DevOps — Admin Dev + Admin Coeur bancaire (production))","","",""
 "Legacy Admin (legacy-admin)","CoreBanking","CoreBanking-Admin","Très élevé","Haute","Compte : Orphelin ; Rôle à privilèges","Révoquer (compte orphelin)","","",""
 "Julie Masson","CoreBanking","CoreBanking-Operateur","Très élevé","Haute","SoD Critique : Opérateur Coeur bancaire + Validateur KYC (sans dérogation)","Révoquer l'un des deux rôles du cumul (Opérateur Coeur bancaire + Validateur KYC)","","",""
 "Compte Test (test-user)","CoreBanking","CoreBanking-Consultation","Très élevé","Haute","Compte : Orphelin","Révoquer (compte orphelin)","","",""
