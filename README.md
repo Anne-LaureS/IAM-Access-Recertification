@@ -1,6 +1,7 @@
 # 🔁 IAM Access Recertification
 
 ![PowerShell](https://img.shields.io/badge/PowerShell-5391FE?style=for-the-badge&logo=powershell&logoColor=white)
+[![Tests](https://img.shields.io/github/actions/workflow/status/Anne-LaureS/IAM-Access-Recertification/tests.yml?branch=main&style=for-the-badge&label=Tests%205.1%20%C2%B7%207&logo=githubactions&logoColor=white)](https://github.com/Anne-LaureS/IAM-Access-Recertification/actions/workflows/tests.yml)
 ![IAM](https://img.shields.io/badge/IAM-Access%20Governance-0d1117?style=for-the-badge)
 [![midPoint](https://img.shields.io/badge/midPoint-comparaison%20IGA-0b6fa4?style=for-the-badge)](midpoint-lab/README.md)
 ![Cross Platform](https://img.shields.io/badge/Cross%20Platform-Windows%20%7C%20Linux%20%7C%20macOS-6e40c9?style=for-the-badge)
@@ -561,6 +562,30 @@ passe local ne reste qu'en accès de secours : [`midpoint-lab/docs/okta-sso.md`]
 ![Campagne de certification midPoint close : 2 révocations remédiées](midpoint-lab/captures/75-certif-campagne2-remediee.png)
 
 Le lab, la méthode et les mesures sont dans [`midpoint-lab/`](midpoint-lab/README.md).
+
+## ✅ Tests
+
+Chaque push et chaque pull request lancent les tests ([`tests/`](tests/), Pester) sous **Windows
+PowerShell 5.1 et sous PowerShell 7** : les deux versions diffèrent sur des points qui changent un
+résultat (tableau d'un seul élément, fichier JSON sans BOM, tri des chaînes), et les scripts doivent
+donner le même dans les deux.
+
+| Fichier | Ce qu'il vérifie |
+|---|---|
+| [`Rules.Tests.ps1`](tests/Rules.Tests.ps1) | Les règles décrites dans ce README, une par une, sur un petit annuaire fictif où chaque cas figure exactement une fois : niveaux de criticité, échéances SoD (Critique 1 jour, Élevé 5 jours ou fin de dérogation, Modéré sur une application Très élevé 15 jours, règle « À valider » sans échéance), dérogation non recevable sur une règle Critique, conservation de la date de détection avec `-Cumulate`, choix du reviewer (propriétaire, suppléant, comité), score et priorité, délais de révocation (15 ou 30 jours), lignes non traitées, empreinte de la campagne dans la preuve d'audit |
+| [`Regression.Tests.ps1`](tests/Regression.Tests.ps1) | La chaîne complète rejouée sur les données d'exemple : chaque fichier versionné (violations SoD, rôles alibi, comptes dormants, campagne, révocations, preuve d'audit) en est exactement le résultat. Ces fichiers alimentent le [dashboard Access Risk](https://anne-laures.github.io/IAM-Governance-Roadmap/) : un changement de comportement est vu avant que les chiffres publiés ne divergent |
+| [`Quality.Tests.ps1`](tests/Quality.Tests.ps1) | Analyse statique (PSScriptAnalyzer) de tous les scripts, zéro avertissement avec les réglages de [`PSScriptAnalyzerSettings.psd1`](PSScriptAnalyzerSettings.psd1), et encodage UTF-8 avec BOM (sans lui, Windows PowerShell 5.1 lit mal les accents) |
+
+Le contenu des fichiers est comparé ligne à ligne, sans tenir compte de leur ordre : à score égal,
+Windows PowerShell 5.1 et PowerShell 7 ne classent pas « IT-Standard » et « ITSM-Deploiement » dans
+le même ordre (le premier ignore le tiret, le second non). L'ordre qui a un sens, par reviewer puis
+par risque décroissant, est vérifié à part.
+
+```powershell
+Install-Module Pester -RequiredVersion 6.2.0 -Scope CurrentUser -SkipPublisherCheck
+Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser
+Invoke-Pester .\tests
+```
 
 ## 🔐 Sécurité & précautions
 

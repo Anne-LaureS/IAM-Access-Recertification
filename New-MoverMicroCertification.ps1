@@ -42,6 +42,8 @@
     .\New-MoverMicroCertification.ps1 -JmlReportCsv ..\IAM-JML-Lifecycle\sample-data\JML_Run_Report_Mover_Revue.csv
 #>
 
+# DueDays est lu dans une propriété calculée (Select-Object), que l'analyseur ne suit pas.
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', 'DueDays', Justification = 'Utilisé dans la colonne calculée DueDate')]
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
@@ -117,14 +119,14 @@ try {
 
     $lines = foreach ($c in (Import-Csv $tmpCampaign)) {
         $m = $events["$($c.Person)|$($c.Role)"]
-        $event = if ($m.EventDate) { [datetime]$m.EventDate } else { Get-Date }
+        $eventDate = if ($m.EventDate) { [datetime]$m.EventDate } else { Get-Date }
         # La raison du mouvement d'abord ; les autres faits (cumul SoD, compte à risque) sont ceux
         # d'avant le mouvement et viennent en complément.
         $reco = "Révoquer, sauf justification : accès non prévu pour le département $($m.NewDepartment)"
         if ($c.Recommendation) { $reco += " ; avant le mouvement : $($c.Recommendation)" }
         $c | Select-Object *, @{ n = 'Trigger'; e = { "Mover : $($m.OldDepartment) -> $($m.NewDepartment)" } },
-            @{ n = 'EventDate'; e = { $event.ToString('yyyy-MM-dd HH:mm') } },
-            @{ n = 'DueDate'; e = { $event.Date.AddDays($DueDays).ToString('yyyy-MM-dd') } } -ExcludeProperty Recommendation |
+            @{ n = 'EventDate'; e = { $eventDate.ToString('yyyy-MM-dd HH:mm') } },
+            @{ n = 'DueDate'; e = { $eventDate.Date.AddDays($DueDays).ToString('yyyy-MM-dd') } } -ExcludeProperty Recommendation |
             Select-Object *, @{ n = 'Recommendation'; e = { $reco } }
     }
     $lines = @($lines)
