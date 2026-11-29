@@ -1,0 +1,26 @@
+# Tests de l'API de la CMDB de lab (cmdb-lab/cmdb/server.py) : lecture, règles de modification
+# (suppléant, adresse, critères, statut), outils d'administration des accès, méthodes refusées.
+# Bibliothèque standard Python uniquement, même version que l'image du service (python:3.12-alpine).
+name: CMDB
+
+on:
+  push:
+    branches: [main]
+    paths: ['cmdb-lab/**', '.github/workflows/cmdb.yml']
+  pull_request:
+    paths: ['cmdb-lab/**', '.github/workflows/cmdb.yml']
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Tests de l'API
+        run: python -B cmdb-lab/tests/test_server.py
