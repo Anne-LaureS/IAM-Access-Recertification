@@ -19,3 +19,4 @@
 "svc-jit-pam","svc-jit-pam","Service","Lucas Baron","Compte de service du JIT (IAM-JIT-PAM) : modifie les membres des groupes gérés par le JIT, rien d'autre","membres de PAM-Privileged-Test uniquement (délégation)"
 "svc-midpoint","svc-midpoint","Service","Lucas Baron","Compte du connecteur Active Directory de midPoint (outil IGA)","écriture dans l'annuaire (connecteur IGA)"
 "iam-debug-m2m","iam-debug-m2m","Okta","Lucas Baron","Application de service Okta (client_credentials, private_key_jwt) de la preuve CI d'Okta-SSO-Debug-Lab",""
+"iam-lab-lecture","iam-lab-lecture","Okta","Lucas Baron","Application de service Okta (API Services, private_key_jwt, clé au coffre) des scripts en lecture : contrôle du MFA, inventaire des identités non humaines","Read-Only Administrator ; okta.apps.read, okta.policies.read, okta.apiTokens.read, okta.roles.read"

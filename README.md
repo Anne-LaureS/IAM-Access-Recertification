@@ -631,20 +631,22 @@ d'un super administrateur.
 | Faire tourner `svc-midpoint` | rotation coordonnée ([`midpoint-lab/Rotate-MidpointServiceAccount.ps1`](midpoint-lab/Rotate-MidpointServiceAccount.ps1)) : nouveau mot de passe dans l'annuaire et le coffre, puis dans la ressource midPoint « AD society » par l'API, puis test de connexion de la ressource : `success`. Sans la mise à jour de midPoint, la synchronisation se serait arrêtée |
 | Conserver `iam-debug-m2m` | déclarée au registre, propriétaire Lucas Baron |
 | Désactiver `btest`, `svc-vault-test` | comptes désactivés, motif dans la description ; suppression après la quarantaine |
-| Désactiver `iam-lab-nhi-inventaire` | jeton révoqué dans la console Okta |
+| Désactiver `iam-lab-nhi-inventaire` | jeton révoqué dans la console Okta, remplacé par l'application de service OAuth 2.0 `iam-lab-lecture` ([api-oauth](https://github.com/Anne-LaureS/Okta-SSO-Debug-Lab/tree/main/api-oauth)) : 4 autorisations en lecture, rôle Read-Only Administrator, clé privée au coffre, jeton d'une heure ; déclarée au registre, propriétaire Lucas Baron |
 
-**3. Après remédiation** ([`nhi/NHI_Review.csv`](nhi/NHI_Review.csv), annuaire et coffre relevés de nouveau) :
+**3. Après remédiation** ([`nhi/NHI_Review.csv`](nhi/NHI_Review.csv), annuaire, coffre et Okta relevés de nouveau) :
 
 | | Avant | Après |
 |---|---|---|
-| Conformes | 2 | **4** |
+| Conformes | 2 | **5** |
 | Désactivées (à supprimer après la quarantaine) | 0 | 2 |
-| Risque élevé | 6 | 4 |
+| Risque élevé | 6 | 3 |
 | Risque moyen | 3 | 1 |
 
+Le jeton SSWS a disparu de l'inventaire Okta, relevé par l'application de service qui le remplace :
+`iam-lab-lecture` entre dans la revue, conforme (propriétaire, déclarée, `private_key_jwt`, une clé).
 Ce qui reste, assumé : les quatre comptes de service conservés n'ont jamais servi ; la décision de les
-garder fait persister ce constat jusqu'à leur premier usage, que la prochaine revue vérifiera. Le
-jeton révoqué figure encore dans l'inventaire Okta du 29/11 : il disparaîtra du prochain export.
+garder fait persister ce constat jusqu'à leur premier usage, que la prochaine revue vérifiera.
+
 ```powershell
 .\Get-NonHumanIdentityReview.ps1 -AsOf 2026-11-29
 ```
@@ -653,7 +655,8 @@ jeton révoqué figure encore dans l'inventaire Okta du 29/11 : il disparaîtra 
 
 Après remédiation, dans le [dashboard Access Risk](https://anne-laures.github.io/IAM-Governance-Roadmap/) (carte « Comptes à privilèges ») :
 
-<img src="screenshots/nhi-dashboard.png" alt="Dashboard Access Risk après remédiation : 4 identités conformes, 2 désactivées, 5 à traiter avec leur propriétaire" width="520">
+<img src="screenshots/nhi-dashboard.png" alt="Dashboard Access Risk après remédiation : 5 identités conformes, 2 désactivées, 4 à traiter avec leur propriétaire" width="520">
+
 ## ✅ Tests
 
 Chaque push et chaque pull request lancent les tests ([`tests/`](tests/), Pester) sous **Windows
