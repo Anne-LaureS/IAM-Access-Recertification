@@ -21,6 +21,7 @@ BeforeAll {
 "svc-paie","Service Paie","OU=Services","True","2026-01-01","2026-11-28","2026-10-30","","","1"
 "svc-dc","Service DC","OU=Services","True","2026-01-01","2026-11-28","2026-07-01","","","1"
 "test-actif","Test Actif","OU=Tests","True","2026-01-01","2026-11-28","2026-10-30","","","0"
+"test-off","Test Désactivé","OU=Tests","False","2026-01-01","","2026-01-01","","","0"
 "amartin","Alice Martin","OU=Utilisateurs","True","2026-01-01","2026-11-28","2026-01-01","","Paie","2"
 '@
     Write-Utf8 "$D\register.csv" @'
@@ -36,6 +37,7 @@ BeforeAll {
 "svc-paie","Service Paie","Service","Alice Martin","accès Très élevé",""
 "svc-dc","Service DC","Service","Alice Martin","privilégié","Admins du domaine"
 "test-actif","Test Actif","Test","Alice Martin","compte de test",""
+"test-off","Test Désactivé","Test","IT","compte de test désactivé",""
 "amartin","Alice Martin","Employee","","humain",""
 "jeton-ok","jeton-ok","Okta","Alice Martin","jeton conforme",""
 "app-ok","app-ok","Okta","Alice Martin","application conforme",""
@@ -74,7 +76,7 @@ BeforeAll {
 Describe 'Périmètre' {
     It 'revoit les comptes de service et de test, et les identités Okta, jamais les humains' {
         $review.Identity | Should -Not -Contain 'amartin'
-        $review.Count | Should -Be 17
+        $review.Count | Should -Be 18
     }
 }
 
@@ -108,6 +110,11 @@ Describe 'Comptes de l''annuaire' {
         (Get-Review 'svc-jamais').Recommendation | Should -Match '^Désactiver'
     }
     It 'compte de test actif' { (Get-Review 'test-actif').Findings | Should -Match 'Compte de test actif' }
+    It 'compte désactivé : classé à part, sans autre contrôle, à supprimer après la quarantaine' {
+        $r = Get-Review 'test-off'
+        $r.Risk | Should -Be 'Désactivé'
+        $r.Findings | Should -Be 'Désactivé : à supprimer après la quarantaine'
+    }
     It 'accès à une application Très élevé : sensible, et sans constat reste conforme' {
         $r = Get-Review 'svc-paie'
         $r.Sensitivity | Should -Be 'accès à Paie (Très élevé)'
@@ -140,7 +147,7 @@ Describe 'Okta' {
 
 Describe 'Feuille de recertification' {
     It 'trie du risque le plus élevé au plus faible, avec les colonnes de décision vides' {
-        $order = @{ 'Élevé' = 0; 'Moyen' = 1; 'Conforme' = 2 }
+        $order = @{ 'Élevé' = 0; 'Moyen' = 1; 'Conforme' = 2; 'Désactivé' = 3 }
         for ($i = 1; $i -lt $review.Count; $i++) { $order[$review[$i - 1].Risk] | Should -BeLessOrEqual $order[$review[$i].Risk] }
         ($review | Where-Object { $_.Decision -or $_.DecidedOn }).Count | Should -Be 0
     }

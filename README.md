@@ -600,44 +600,60 @@ accès à une application Très élevé, jeton de super administrateur) et a au 
 quand elle n'a pas de propriétaire ; Moyen pour tout autre constat. **Reviewer :** le propriétaire
 s'il est une personne présente, sinon le comité des accès.
 
-**Résultat au 29/11/2026 : 11 identités, 6 à risque élevé, 3 moyen, 2 conformes.**
+**1. Revue initiale** : 11 identités, 6 à risque élevé, 3 moyen, 2 conformes. Les décisions des
+reviewers sont consignées dans la feuille remplie [`nhi/NHI_Certification_2026-11-29.csv`](nhi/NHI_Certification_2026-11-29.csv) :
 
-| Identité | Type | Sensibilité | Constats | Risque | Reviewer |
-|---|---|---|---|---|---|
-| `iam-debug-m2m` | Application de service Okta | — | Sans propriétaire ; Absent du registre des comptes techniques | **Élevé** | Comité des accès (RSSI) |
-| `svc-backup` | Compte de service de l'annuaire | accès à CoreBanking (Très élevé) | Propriétaire non nominatif (« IT ») ; Secret hors coffre ; Jamais utilisé | **Élevé** | Comité des accès (RSSI) |
-| `svc-batch-sepa` | Compte de service de l'annuaire | accès à Paiements-SEPA (Très élevé) | Propriétaire non nominatif (« IT ») ; Secret hors coffre ; Jamais utilisé | **Élevé** | Comité des accès (RSSI) |
-| `svc-deploy` | Compte de service de l'annuaire | accès à CoreBanking (Très élevé) | Propriétaire non nominatif (« IT ») ; Secret hors coffre ; Jamais utilisé | **Élevé** | Comité des accès (RSSI) |
-| `svc-midpoint` | Compte de service de l'annuaire | privilèges : écriture dans l'annuaire (connecteur IGA) | Secret hors coffre | **Élevé** | Lucas Baron |
-| `iam-lab-nhi-inventaire` | Jeton d'API Okta | jeton SUPER_ADMIN | Sans propriétaire ; Jeton avec les droits d'un super administrateur (SUPER_ADMIN) ; Utilisable depuis n'importe quel réseau (ANYWHERE) ; Absent du registre des comptes techniques | **Élevé** | Comité des accès (RSSI) |
-| `svc-monitoring` | Compte de service de l'annuaire | — | Propriétaire non nominatif (« IT ») ; Secret hors coffre ; Jamais utilisé | **Moyen** | Comité des accès (RSSI) |
-| `btest` | Compte de test de l'annuaire | — | Propriétaire non nominatif (« IT ») ; Compte de test actif | **Moyen** | Comité des accès (RSSI) |
-| `svc-vault-test` | Compte de test de l'annuaire | — | Propriétaire non nominatif (« IT ») ; Compte de test actif ; Jamais utilisé | **Moyen** | Comité des accès (RSSI) |
-| `adm-bastion-dc` | Compte de service de l'annuaire | privilèges : Admins du domaine | — | **Conforme** | Lucas Baron |
-| `svc-jit-pam` | Compte de service de l'annuaire | privilèges : membres de PAM-Privileged-Test uniquement (délégation) | — | **Conforme** | Lucas Baron |
+| Identité | Type | Constats | Risque | Décision |
+|---|---|---|---|---|
+| `iam-debug-m2m` | Application de service Okta | Sans propriétaire ; Absent du registre des comptes techniques | **Élevé** | Conserver |
+| `svc-backup` | Compte de service de l'annuaire | Propriétaire non nominatif (« IT ») ; Secret hors coffre ; Jamais utilisé | **Élevé** | Conserver |
+| `svc-batch-sepa` | Compte de service de l'annuaire | Propriétaire non nominatif (« IT ») ; Secret hors coffre ; Jamais utilisé | **Élevé** | Conserver |
+| `svc-deploy` | Compte de service de l'annuaire | Propriétaire non nominatif (« IT ») ; Secret hors coffre ; Jamais utilisé | **Élevé** | Conserver |
+| `svc-midpoint` | Compte de service de l'annuaire | Secret hors coffre | **Élevé** | Faire tourner |
+| `iam-lab-nhi-inventaire` | Jeton d'API Okta | Sans propriétaire ; Jeton avec les droits d'un super administrateur (SUPER_ADMIN) ; Utilisable depuis n'importe quel réseau (ANYWHERE) ; Absent du registre des comptes techniques | **Élevé** | Désactiver |
+| `svc-monitoring` | Compte de service de l'annuaire | Propriétaire non nominatif (« IT ») ; Secret hors coffre ; Jamais utilisé | **Moyen** | Conserver |
+| `btest` | Compte de test de l'annuaire | Propriétaire non nominatif (« IT ») ; Compte de test actif | **Moyen** | Désactiver |
+| `svc-vault-test` | Compte de test de l'annuaire | Propriétaire non nominatif (« IT ») ; Compte de test actif ; Jamais utilisé | **Moyen** | Désactiver |
+| `adm-bastion-dc` | Compte de service de l'annuaire | — | **Conforme** | Conserver |
+| `svc-jit-pam` | Compte de service de l'annuaire | — | **Conforme** | Conserver |
 
-Ce que la revue fait ressortir :
+Ce que la revue faisait ressortir : `svc-batch-sepa` pouvait initier des virements sur une application
+Très élevé sans propriétaire nominatif, avec un secret hors coffre ; `svc-midpoint` écrivait dans
+l'annuaire avec un secret connu de midPoint seul ; l'application de service de la CI Okta, bien
+configurée, n'avait personne pour en répondre ; le jeton d'inventaire Okta agissait avec les droits
+d'un super administrateur.
 
-- **`svc-batch-sepa` peut initier des virements** (`Paiements-Initiateur`) sur une application Très
-  élevé, sans propriétaire nominatif, avec un secret hors coffre, et il n'a jamais servi.
-- **`svc-midpoint`**, le compte du connecteur midPoint, écrit dans l'annuaire avec un secret hors coffre.
-- **`iam-debug-m2m`**, l'application de service de la CI GitHub d'Okta-SSO-Debug-Lab, est bien
-  configurée (clé, pas de secret client, clé récente) mais personne n'en répond : ni propriétaire ni
-  déclaration.
-- **Le jeton d'inventaire Okta** lui-même : un jeton Okta agit avec les droits du compte qui le crée,
-  ici un super administrateur. Il a été révoqué après l'export.
-- **`adm-bastion-dc` et `svc-jit-pam`**, construits avec cette politique (propriétaire, coffre,
-  rotation, privilège limité ou établi), sont conformes.
+**2. Remédiation** ([`nhi/NHI_Remediation_Log.csv`](nhi/NHI_Remediation_Log.csv)) :
 
+| Décision | Action |
+|---|---|
+| Conserver `svc-backup`, `svc-batch-sepa`, `svc-deploy`, `svc-monitoring` | propriétaire nominatif au registre (propriétaire de l'application à laquelle le compte accède) ; secret mis sous coffre, mot de passe aléatoire de 20 caractères posé par `Rotate-VaultSecret.ps1` |
+| Faire tourner `svc-midpoint` | rotation coordonnée ([`midpoint-lab/Rotate-MidpointServiceAccount.ps1`](midpoint-lab/Rotate-MidpointServiceAccount.ps1)) : nouveau mot de passe dans l'annuaire et le coffre, puis dans la ressource midPoint « AD society » par l'API, puis test de connexion de la ressource : `success`. Sans la mise à jour de midPoint, la synchronisation se serait arrêtée |
+| Conserver `iam-debug-m2m` | déclarée au registre, propriétaire Lucas Baron |
+| Désactiver `btest`, `svc-vault-test` | comptes désactivés, motif dans la description ; suppression après la quarantaine |
+| Désactiver `iam-lab-nhi-inventaire` | jeton révoqué dans la console Okta |
+
+**3. Après remédiation** ([`nhi/NHI_Review.csv`](nhi/NHI_Review.csv), annuaire et coffre relevés de nouveau) :
+
+| | Avant | Après |
+|---|---|---|
+| Conformes | 2 | **4** |
+| Désactivées (à supprimer après la quarantaine) | 0 | 2 |
+| Risque élevé | 6 | 4 |
+| Risque moyen | 3 | 1 |
+
+Ce qui reste, assumé : les quatre comptes de service conservés n'ont jamais servi ; la décision de les
+garder fait persister ce constat jusqu'à leur premier usage, que la prochaine revue vérifiera. Le
+jeton révoqué figure encore dans l'inventaire Okta du 29/11 : il disparaîtra du prochain export.
 ```powershell
 .\Get-NonHumanIdentityReview.ps1 -AsOf 2026-11-29
 ```
 
-![Revue des identités non humaines en console : 11 identités, 6 à risque élevé, 3 moyen, 2 conformes](screenshots/nhi-review-console.png)
+![Revue initiale en console : 11 identités, 6 à risque élevé, 3 moyen, 2 conformes](screenshots/nhi-review-console.png)
 
-Les mêmes résultats dans le [dashboard Access Risk](https://anne-laures.github.io/IAM-Governance-Roadmap/) (carte « Comptes à privilèges ») :
+Après remédiation, dans le [dashboard Access Risk](https://anne-laures.github.io/IAM-Governance-Roadmap/) (carte « Comptes à privilèges ») :
 
-<img src="screenshots/nhi-dashboard.png" alt="Dashboard Access Risk : identités non humaines par niveau de risque et détail des 9 identités à traiter" width="520">
+<img src="screenshots/nhi-dashboard.png" alt="Dashboard Access Risk après remédiation : 4 identités conformes, 2 désactivées, 5 à traiter avec leur propriétaire" width="520">
 ## ✅ Tests
 
 Chaque push et chaque pull request lancent les tests ([`tests/`](tests/), Pester) sous **Windows

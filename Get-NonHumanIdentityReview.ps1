@@ -21,7 +21,8 @@
 
     Niveau de risque : Élevé quand l'identité est sensible (privilèges déclarés, rôle Admin, accès à
     une application Très élevé, jeton super administrateur) et a au moins un constat, ou quand elle
-    n'a pas de propriétaire ; Moyen pour tout autre constat ; Conforme sinon.
+    n'a pas de propriétaire ; Moyen pour tout autre constat ; Conforme sinon. Un compte désactivé est
+    classé « Désactivé », sans autre contrôle : il reste à le supprimer après la quarantaine.
 
     Reviewer : le propriétaire s'il est une personne présente, sinon le comité des accès. Colonnes
     Decision (Conserver / Faire tourner / Désactiver), Comment, DecidedOn : à remplir.
@@ -151,8 +152,20 @@ foreach ($sam in $candidates | Sort-Object -Unique) {
     if (-not $acc) { continue }   # déclaré mais absent de l'annuaire : hors périmètre de cette revue
     $findings = [System.Collections.Generic.List[string]]::new()
     $type = if ($reg) { $reg.Type } else { 'Service' }
+    if ($acc.Enabled -ne 'True') {
+        # Désactivée : plus utilisable, les autres contrôles n'ont plus d'objet. Reste à la supprimer
+        # après la quarantaine (le temps de vérifier que rien n'en dépendait).
+        $rows.Add([PSCustomObject][ordered]@{
+            Identity = $sam; Kind = $(if ($type -eq 'Test') { "Compte de test de l'annuaire" } else { "Compte de service de l'annuaire" })
+            Owner = $(if ($reg) { $reg.Owner } else { '' }); Reviewer = ''; ReviewerRole = ''; Sensitivity = ''; Access = ''
+            SecretSetOn = $acc.PasswordLastSet; SecretAgeDays = Get-AgeDays $acc.PasswordLastSet; LastUsed = $acc.LastLogon
+            InVault = $(if ($vaultBySam.ContainsKey($sam)) { 'Oui' } else { 'Non' })
+            Findings = 'Désactivé : à supprimer après la quarantaine'; Risk = 'Désactivé'
+            Recommendation = 'Supprimer après la quarantaine si rien n''en dépendait'; Decision = ''; Comment = ''; DecidedOn = ''
+        })
+        continue
+    }
     if (-not $reg) { $findings.Add('Absent du registre des comptes techniques') }
-    if ($acc.Enabled -ne 'True') { $findings.Add('Compte désactivé encore présent') }
     if ($type -eq 'Test' -and $acc.Enabled -eq 'True') { $findings.Add('Compte de test actif') }
 
     $age = Get-AgeDays $acc.PasswordLastSet
@@ -197,7 +210,7 @@ foreach ($o in $okta) {
         -SecretDate $secretDate -LastUsed $o.LastUsed -InVault '' -Access @()
 }
 
-$order = @{ 'Élevé' = 0; 'Moyen' = 1; 'Conforme' = 2 }
+$order = @{ 'Élevé' = 0; 'Moyen' = 1; 'Conforme' = 2; 'Désactivé' = 3 }
 $sorted = @($rows | Sort-Object @{ Expression = { $order[$_.Risk] } }, Kind, Identity)
 $sorted | Export-Csv $OutputCsv -NoTypeInformation -Encoding $csvEncoding
 
