@@ -44,6 +44,24 @@ PowerShell 7+.
 | 6 | [`New-ReviewReminders.ps1`](New-ReviewReminders.ps1) | Prépare et, avec `-Send`, envoie par SMTP les relances d'une campagne en cours : un dossier par reviewer (ses lignes, les plus risquées d'abord) et le message, du lancement à l'escalade | `relances/Reminders.csv`, `<reviewer>.csv`, `<reviewer>.txt` |
 | 7 | [`New-MoverMicroCertification.ps1`](New-MoverMicroCertification.ps1) | Revue au fil de l'eau : micro-campagne déclenchée par un mouvement interne (rapport JML), sur les seuls accès que le mouvement ne justifie plus | `MoverMicroCertification.csv` |
 
+## 🗂️ CMDB du lab
+
+Le catalogue des applications (propriétaire, suppléant, critères de criticité déclarés par le métier) est
+tenu dans une **CMDB de lab**, avec une interface web et une API HTTP ([`cmdb-lab/`](cmdb-lab)) : c'est la
+source de vérité dont `Sync-FromCmdb.ps1` tire `app-criteria.json` et `app-owners.json`, et donc la
+criticité, les reviewers et les adresses des relances.
+
+![Catalogue des applications dans la CMDB](screenshots/cmdb-interface-catalogue.png)
+
+Chaque fiche se modifie dans l'interface, avec des contrôles (suppléant distinct du propriétaire, login
+et adresse valides). C'est ainsi qu'ERP a été déclaré à impact financier et à données sensibles, puis
+reclassé Très élevé dans toute la chaîne :
+
+<img src="screenshots/cmdb-interface-fiche-erp.png" alt="Fiche ERP modifiée dans l'interface de la CMDB" width="460">
+
+```bash
+cd cmdb-lab && docker compose up -d    # interface : http://localhost:8090, boîte mail de test : http://localhost:8025
+```
 ## ▶️ Utilisation
 
 Les commandes ci-dessous s'exécutent depuis la racine du repo et sont directement à
