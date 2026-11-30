@@ -4,6 +4,7 @@
 "svc-deploy","Compte de service de l'annuaire","Olivier Bourgeois","Olivier Bourgeois","Propriétaire","accès à CoreBanking (Très élevé)","CoreBanking / CoreBanking-Consultation","2026-11-29","0","","Oui","Jamais utilisé","Élevé","Désactiver (inutilisé ou de test), après confirmation du propriétaire","","",""
 "svc-monitoring","Compte de service de l'annuaire","Stella Laporte","Stella Laporte","Propriétaire","","Risques / Risques-Consultation","2026-11-29","0","","Oui","Jamais utilisé","Moyen","Désactiver (inutilisé ou de test), après confirmation du propriétaire","","",""
 "iam-debug-m2m","Application de service Okta","Lucas Baron","Lucas Baron","Propriétaire","","","2026-09-12","78","","","","Conforme","Conserver","","",""
+"iam-jml-provisioning","Application de service Okta","Lucas Baron","Lucas Baron","Propriétaire","","","2026-11-29","0","","","","Conforme","Conserver","","",""
 "iam-lab-lecture","Application de service Okta","Lucas Baron","Lucas Baron","Propriétaire","","","2026-11-29","0","","","","Conforme","Conserver","","",""
 "wazuh-okta-logs","Application de service Okta","Lucas Baron","Lucas Baron","Propriétaire","","","2026-11-29","0","","","","Conforme","Conserver","","",""
 "adm-bastion-dc","Compte de service de l'annuaire","Lucas Baron","Lucas Baron","Propriétaire","privilèges : Admins du domaine","","2026-11-29","0","2026-11-29","Oui","","Conforme","Conserver","","",""
