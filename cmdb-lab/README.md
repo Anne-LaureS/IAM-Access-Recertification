@@ -99,6 +99,18 @@ Les relances partent ensuite vers les bonnes personnes :
 
 ![Les 39 relances de lancement reçues dans MailHog](../screenshots/mailhog-relances-lancement.png)
 
+## ✅ Tests
+
+[`tests/test_server.py`](tests/test_server.py) démarre le vrai serveur sur une copie du catalogue et l'interroge
+comme l'interface et `Sync-FromCmdb.ps1` : lecture (applications, outils, casse ignorée, 404), règles de modification
+(suppléant distinct, adresse valide, critères vrai ou faux, statut, aucune écriture en cas de refus), enregistrement daté,
+périmètre d'un outil non modifiable par l'API, création et suppression refusées. Lancé à chaque push par la CI
+([`cmdb.yml`](../.github/workflows/cmdb.yml)), bibliothèque standard Python uniquement.
+
+```bash
+python -B cmdb-lab/tests/test_server.py
+```
+
 ## ⚠️ Limites
 
 - Pas d'authentification ni d'historique des modifications : acceptable pour un service qui n'écoute
