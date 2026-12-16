@@ -52,6 +52,13 @@ reste le relevé suivant : nouvel audit, puis `Test-RemediationApplied.ps1` avec
 Le compte n'est pas supprimé. Au relevé suivant, ajouter `Accounts_Inventory.csv`
 (`Get-LdapAccountInventory.ps1`) pour qu'AccessRisk constate la désactivation.
 
+## 2026-12-16-5
+
+Après `Disable-OrphanAccount.ps1 -Apply` sur trois comptes de personnes parties : `former-employee`, `stagiaire-2023` et
+`old-user01` (tickets `REM-2026-018` à `REM-2026-020`). Rôle retiré, compte désactivé, aucun compte supprimé.
+
+- 156 accès (3 de moins).
+
 ## 2026-12-16-4
 
 Après `Invoke-Revocation.ps1 -Person 'Jules Barre','Sabrina Lopes' -Apply` (tickets `REM-2026-016` et `REM-2026-017`),
