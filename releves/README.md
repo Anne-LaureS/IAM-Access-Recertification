@@ -52,6 +52,13 @@ reste le relevé suivant : nouvel audit, puis `Test-RemediationApplied.ps1` avec
 Le compte n'est pas supprimé. Au relevé suivant, ajouter `Accounts_Inventory.csv`
 (`Get-LdapAccountInventory.ps1`) pour qu'AccessRisk constate la désactivation.
 
+## 2026-12-16-6
+
+Après `Disable-OrphanAccount.ps1 -SamAccountName test-user -Apply` (ticket `REM-2026-021`) : compte de test sans
+propriétaire, rôle `CoreBanking-Consultation` retiré et compte désactivé.
+
+- 155 accès (1 de moins).
+
 ## 2026-12-16-5
 
 Après `Disable-OrphanAccount.ps1 -Apply` sur trois comptes de personnes parties : `former-employee`, `stagiaire-2023` et
