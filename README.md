@@ -130,7 +130,7 @@ cd cmdb-lab && docker compose up -d    # interface : http://localhost:8090, boî
 Les commandes ci-dessous s'exécutent depuis la racine du repo et sont directement à
 copier-coller.
 
-### 0. Amorcer des règles SoD candidates (optionnel, si vous n'avez pas encore de sod-rules.json)
+### 🌱 0. Amorcer des règles SoD candidates (optionnel, si vous n'avez pas encore de sod-rules.json)
 
 ```powershell
 .\Find-CrossAppAdminOverlap.ps1 -AuditCsv .\sample-data\LDAP_Applications_Roles_Audit.csv -PrivilegeKeyword Admin -RulesOutputJson .\Candidate_SoD_Rules.json -EvidenceOutputCsv .\Candidate_SoD_Rules_Evidence.csv
@@ -150,7 +150,7 @@ générique ne peut pas le déterminer sans risquer de multiplier les faux posit
 ayant un accès ailleurs se ferait signaler). Ces cas-là restent à repérer manuellement en
 inspectant l'audit, comme pour les 2 autres règles de l'exemple ci-dessous.
 
-### 0b. Proposer des règles candidates par archétypes (optionnel)
+### 🧬 0b. Proposer des règles candidates par archétypes (optionnel)
 
 ```powershell
 .\Find-CandidateSoDRules.ps1 -AuditCsv .\sample-data\LDAP_Applications_Roles_Audit.csv -RoleFamilyCsv .\sample-data\Role_Family_Mapping.csv -SoDRulesJson .\sod-rules.json
@@ -182,7 +182,7 @@ nombre de personnes qui cumulent déjà les deux rôles, et le nom de la règle 
 déjà au catalogue. Une candidate est à qualifier par le propriétaire de l'application avant d'entrer
 dans `sod-rules.json`.
 
-### 1. Détection des violations SoD
+### 🔎 1. Détection des violations SoD
 
 ```powershell
 .\Find-SoDViolations.ps1 -AuditCsv .\sample-data\LDAP_Applications_Roles_Audit.csv -SoDRulesJson .\sod-rules.json -ExceptionsJson .\sod-exceptions.json -AppCriticalityJson .\app-criticality.json -OutputCsv .\SoD_Violations.csv
@@ -267,7 +267,7 @@ tel quel contre `sample-data/`. Les règles réellement utilisées dans l'exempl
 ([`sod-rules.json`](sod-rules.json)) sont, elles, dérivées des cumuls constatés dans
 `sample-data/`.
 
-### 2. Détection des rôles alibi
+### 🎭 2. Détection des rôles alibi
 
 ```powershell
 .\Find-AlibiRoles.ps1 -AuditCsv .\sample-data\LDAP_Applications_Roles_Audit.csv -MinMemberThreshold 1 -OutputCsv .\Alibi_Roles_Candidates.csv
@@ -278,7 +278,7 @@ Signale les rôles à 0 membre ("Vide") et ceux à `MinMemberThreshold` membre(s
 activité (non disponibles via LDAP seul), le script ne peut pas confirmer qu'un rôle est
 réellement obsolète, seulement qu'il mérite qu'on s'y penche.
 
-### 2b. Comptes dormants, orphelins et leavers encore actifs
+### 💤 2b. Comptes dormants, orphelins et leavers encore actifs
 
 ```powershell
 .\Find-DormantAccounts.ps1 -AccountsCsv .\sample-data\Accounts_Inventory.csv -AuditCsv .\sample-data\LDAP_Applications_Roles_Audit.csv -ReferentialCsv .\sample-data\HR_Referential.csv -DormantDays 90 -OutputCsv .\Dormant_Accounts.csv
@@ -296,7 +296,7 @@ Trois sources croisées, toutes en CSV (aucune connexion à l'annuaire) :
   sources **indépendantes de l'annuaire** : un référentiel tiré de l'AD lui-même ne peut pas révéler
   un orphelin. `Build-HrReferential.ps1` l'assemble (voir ci-dessous).
 
-#### Construire le référentiel : `Build-HrReferential.ps1`
+#### 🧾 Construire le référentiel : `Build-HrReferential.ps1`
 
 ```powershell
 .\Build-HrReferential.ps1 -BaselineCsv .\sample-data\HR_Baseline.csv -HRFeedCsv .\sample-data\HR_Feed_Sample.csv, .\sample-data\HR_Feed_Banque.csv, .\sample-data\HR_Feed_Banque_Reprise.csv -RegisterCsv .\sample-data\Technical_Accounts_Register.csv -OutputCsv .\sample-data\HR_Referential.csv
@@ -311,7 +311,7 @@ Trois sources croisées, toutes en CSV (aucune connexion à l'annuaire) :
 Un compte de l'annuaire absent de ces trois sources est un orphelin. Les flux ne portent pas de date
 de départ : `LeaveDate` n'est renseignée que pour l'état de base.
 
-#### Les signaux
+#### 🚨 Les signaux
 
 Résultat sur le lab, ouvert en tableau (`Dormant_Accounts.csv`) :
 
@@ -335,7 +335,7 @@ La gravité est **Élevée** si un rôle détenu contient `-PrivilegeKeyword` (`
 que des seuils de plusieurs dizaines de jours. Ce sont des **candidats à vérifier avec le
 propriétaire du compte**, pas des confirmations.
 
-### 3. Génération d'une campagne de recertification
+### 📋 3. Génération d'une campagne de recertification
 
 ```powershell
 .\New-CertificationCampaign.ps1 -AuditCsv .\sample-data\LDAP_Applications_Roles_Audit.csv -AppCriticalityJson .\app-criticality.json `
@@ -376,7 +376,7 @@ semestrielle :
 .\New-CertificationCampaign.ps1 -AuditCsv .\sample-data\LDAP_Applications_Roles_Audit.csv -AppCriticalityJson .\app-criticality.json -Criticality 'Très élevé','Élevé'
 ```
 
-### 4. Traitement de la campagne remplie
+### 📥 4. Traitement de la campagne remplie
 
 ```powershell
 .\Complete-CertificationCampaign.ps1 -CampaignCsv .\CertificationCampaign.csv -AppOwnersJson .\app-owners.json `
@@ -419,7 +419,7 @@ Les six contrôles de qualité ont été vérifiés sur une copie piégée de la
 une décision non datée, une décision tardive, un leaver approuvé, un cumul SoD critique approuvé,
 un reviewer qui approuve 5 lignes sans rien révoquer) : chacun est détecté.
 
-### 5. Vérification des révocations dans l'annuaire (boucle fermée)
+### ✅ 5. Vérification des révocations dans l'annuaire (boucle fermée)
 
 ```powershell
 .\Test-RemediationApplied.ps1 -AuditCsv .\sample-data\apres-remediation\Audit_ResolveNested.csv `
@@ -481,7 +481,7 @@ l'opérateur que l'accès est resté.
 L'autre détenteur de l'accès par ce groupe (`adm-cbonnin`) le garde : seul le retrait demandé a été
 fait.
 
-### 6. Relances d'une campagne en cours
+### 🔔 6. Relances d'une campagne en cours
 
 ```powershell
 .\New-ReviewReminders.ps1 -CampaignCsv .\campagne-2\CertificationCampaign.csv -Deadline 2026-12-28 -AppOwnersJson .\app-owners.json -OutputFolder .\campagne-2\relances
@@ -497,7 +497,7 @@ test MailHog : aucun courrier ne sort du poste). Le niveau dépend des jours res
 comité des accès si le suppléant est lui-même titulaire d'une des lignes : personne ne reçoit à
 décider ses propres accès. Un reviewer à jour ne reçoit rien.
 
-### 7. Revue au fil de l'eau : micro-certification des movers
+### 🔁 7. Revue au fil de l'eau : micro-certification des movers
 
 ```powershell
 .\New-MoverMicroCertification.ps1 -JmlReportCsv ..\IAM-JML-Lifecycle\sample-data\JML_Run_Report_Mover_Revue.csv
@@ -593,10 +593,11 @@ révocation est hors délai, en simulation tant que `-Apply` n'est pas donné
 compte que personne ne revendique et le désactive, en simulation tant que `-Apply` n'est pas donné.
 
 **Suivi après la campagne** ([`releves/`](releves/)) : au 16/12/2026, un nouvel audit de l'annuaire montre
-**9 révocations hors délai**, 4 vérifiées et 2 en attente. Elles ont été appliquées le même jour, puis l'annuaire relevé
-de nouveau : **13 vérifiées, 2 en attente, aucune hors délai**. Le retrait encore en attente pour
-Jules Barre et Sabrina Lopes a ensuite été appliqué sans attendre l'échéance (`-Person`) : **15 vérifiées, aucune en
-attente**. Les fichiers de la campagne close ne changent pas.
+**9 révocations hors délai**. Elles ont été appliquées, puis les retraits encore en attente : **15 révocations
+vérifiées, aucune en attente**. Ont suivi la neutralisation de cinq comptes (orphelin, personnes parties, compte de
+test), le remplacement d'un privilège permanent par le juste-à-temps, puis la révocation par défaut de **61 accès jamais
+revus**, vérifiés un par un. L'annuaire passe de 171 à 93 accès. Les rôles d'administration et les comptes de service
+restent à traiter. Les fichiers de la campagne close ne changent pas.
 
 ## 🧪 Comparaison avec un outil IGA
 
