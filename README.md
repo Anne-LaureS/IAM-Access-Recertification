@@ -594,7 +594,9 @@ compte que personne ne revendique et le désactive, en simulation tant que `-App
 
 **Suivi après la campagne** ([`releves/`](releves/)) : au 16/12/2026, un nouvel audit de l'annuaire montre
 **9 révocations hors délai**, 4 vérifiées et 2 en attente. Elles ont été appliquées le même jour, puis l'annuaire relevé
-de nouveau : **13 vérifiées, 2 en attente, aucune hors délai**. Les fichiers de la campagne close ne changent pas.
+de nouveau : **13 vérifiées, 2 en attente, aucune hors délai**. Le retrait encore en attente pour
+Jules Barre et Sabrina Lopes a ensuite été appliqué sans attendre l'échéance (`-Person`) : **15 vérifiées, aucune en
+attente**. Les fichiers de la campagne close ne changent pas.
 
 ## 🧪 Comparaison avec un outil IGA
 
