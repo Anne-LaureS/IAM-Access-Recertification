@@ -593,10 +593,11 @@ révocation est hors délai, en simulation tant que `-Apply` n'est pas donné
 compte que personne ne revendique et le désactive, en simulation tant que `-Apply` n'est pas donné.
 
 **Suivi après la campagne** ([`releves/`](releves/)) : au 16/12/2026, un nouvel audit de l'annuaire montre
-**9 révocations hors délai**, 4 vérifiées et 2 en attente. Elles ont été appliquées le même jour, puis l'annuaire relevé
-de nouveau : **13 vérifiées, 2 en attente, aucune hors délai**. Le retrait encore en attente pour
-Jules Barre et Sabrina Lopes a ensuite été appliqué sans attendre l'échéance (`-Person`) : **15 vérifiées, aucune en
-attente**. Les fichiers de la campagne close ne changent pas.
+**9 révocations hors délai**. Elles ont été appliquées, puis les retraits encore en attente : **15 révocations
+vérifiées, aucune en attente**. Ont suivi la neutralisation de cinq comptes (orphelin, personnes parties, compte de
+test), le remplacement d'un privilège permanent par le juste-à-temps, puis la révocation par défaut de **61 accès jamais
+revus**, vérifiés un par un. L'annuaire passe de 171 à 93 accès. Les rôles d'administration et les comptes de service
+restent à traiter. Les fichiers de la campagne close ne changent pas.
 
 ## 🧪 Comparaison avec un outil IGA
 
