@@ -1,11 +1,11 @@
-# Campagne de certification native, avec révocation appliquée dans l'AD
+# 🎓 Campagne de certification native, avec révocation appliquée dans l'AD
 
 La recertification du dépôt est conçue en scripts PowerShell : campagne en CSV, décisions, révocations
 à exécuter puis vérifiées dans l'annuaire. La même revue se mène aussi **dans midPoint**, en campagne de
 certification native, sur une application (Paiements-SEPA, 4 rôles) : cette page montre ce que l'outil IGA
 apporte et ce qu'il ne fait pas tout seul.
 
-## Mise en place
+## 🔧 Mise en place
 
 [`Set-MidpointCertification.ps1`](../Set-MidpointCertification.ps1) prépare tout, de façon rejouable :
 
@@ -21,7 +21,7 @@ apporte et ce qu'il ne fait pas tout seul.
 Marion Riviere dispose d'un accès à l'interface de midPoint et des rôles système End user, Reviewer et
 Approver.
 
-## Déroulé
+## 🚀 Déroulé
 
 La définition apparaît dans **Certification > Définitions de campagne** ; la campagne est créée puis
 démarrée par l'administrateur :
@@ -54,7 +54,7 @@ old-user02      : compte présent, aucun groupe applicatif
 former-employee : compte présent, Monetique-Legacy-Operateur    (groupe non géré : intact)
 ```
 
-## Points d'attention
+## 🚧 Points d'attention
 
 **1. Sans provisioning, une révocation ne tient pas.** Si un rôle n'est pas relié à son groupe AD,
 midPoint remédie la révocation dans sa base seulement ; au premier import suivant, l'AD, source des
@@ -76,7 +76,7 @@ différent pour ces cas, ou une règle qui interdit l'auto-approbation.
 Les scripts, avec `-ResolveNested`, la voient. C'est la même limite que pour la SoD : tant que la
 hiérarchie des groupes n'est pas modélisée, un accès Admin peut échapper à la revue.
 
-## Scripts et outil IGA : qui fait quoi
+## 🆚 Scripts et outil IGA : qui fait quoi
 
 | Besoin | Scripts PowerShell | midPoint (campagne native) |
 |---|---|---|

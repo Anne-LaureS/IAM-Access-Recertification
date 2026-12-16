@@ -1,4 +1,4 @@
-# Connexion à midPoint par Okta, avec deux facteurs
+# 🔐 Connexion à midPoint par Okta, avec deux facteurs
 
 midPoint est l'outil le plus sensible du lab : il attribue et retire les rôles, y compris dans
 l'Active Directory. Selon la règle du dépôt, une application Très élevé exige deux facteurs, et un
@@ -6,7 +6,7 @@ outil qui administre les accès hérite de la criticité la plus haute de ce qu'
 connexion à midPoint passe donc par Okta (OpenID Connect), sous la politique « Lab - MFA
 obligatoire ».
 
-## Accès
+## 🚪 Accès
 
 | Accès | Adresse | Authentification |
 |---|---|---|
@@ -25,7 +25,7 @@ donnée personnelle n'est stockée dans midPoint. Il n'a pas de mot de passe loc
 Dans le contrôle MFA d'Okta-SSO-Debug-Lab (`Test-OktaMfaPolicy.ps1`), « Lab - midPoint » est classée
 Très élevé par `iam-tools-criticality.json` : deux facteurs exigés, deux obtenus, conforme.
 
-## Mise en place
+## 🔧 Mise en place
 
 [`Set-MidpointOktaSso.ps1`](../Set-MidpointOktaSso.ps1), rejouable, configure les deux côtés par leurs
 API :
@@ -40,7 +40,7 @@ API :
 ./Set-MidpointOktaSso.ps1 -OktaDomain integrator-1234567.okta.com -Credential (Get-Credential administrator)
 ```
 
-## Points de configuration
+## 🎯 Points de configuration
 
 **Adresses d'Okta déclarées explicitement.** midPoint 4.10 ne déduit pas les adresses du fournisseur
 à partir de son émetteur (`issuerUri`) : sans elles, le module ne se construit pas
@@ -70,7 +70,7 @@ docker compose exec midpoint_server sh -c '
 docker compose restart midpoint_server
 ```
 
-## Diagnostic
+## 🩺 Diagnostic
 
 Deux journaux se complètent :
 
@@ -80,7 +80,7 @@ Deux journaux se complètent :
   `org.springframework.security.oauth2` en DEBUG (Configuration système > Journalisation), donne la
   cause d'un échec au retour d'Okta.
 
-## Limites
+## 🚧 Limites
 
 - L'accès de secours par mot de passe reste ouvert : en production, il serait restreint (réseau,
   compte sous coffre-fort, alerte à chaque usage).
