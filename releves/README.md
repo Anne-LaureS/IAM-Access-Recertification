@@ -52,6 +52,18 @@ reste le relevé suivant : nouvel audit, puis `Test-RemediationApplied.ps1` avec
 Le compte n'est pas supprimé. Au relevé suivant, ajouter `Accounts_Inventory.csv`
 (`Get-LdapAccountInventory.ps1`) pour qu'AccessRisk constate la désactivation.
 
+## 2026-12-16-8
+
+Révocation par défaut de la clôture, appliquée aux utilisateurs courants : `default-revocations.csv` (61 accès jamais
+revus, 40 personnes, échéance du 13/12) avec `Invoke-Revocation.ps1 -VerificationCsv .\releves\default-revocations.csv
+-Apply` (tickets `REM-2026-023` à `REM-2026-083`).
+
+- 93 accès (61 de moins).
+- `Default_Verification.csv` : **61 vérifiées**, aucun échec.
+- Exclus : 13 rôles d'administration (à passer en juste-à-temps), 3 comptes de service (à confirmer par leur
+  propriétaire) et les 3 accès de `Fabien Guillot`.
+- 12 rôles métier n'ont plus de titulaire, par exemple `ERP-Approbateur` et `KYC-Validateur`.
+
 ## 2026-12-16-7
 
 Privilège permanent remplacé par un accès juste-à-temps : `adm-cbonnin` retiré de `G-ROLE-COREBANKING-ADMIN`
