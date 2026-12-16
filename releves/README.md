@@ -52,6 +52,14 @@ reste le relevé suivant : nouvel audit, puis `Test-RemediationApplied.ps1` avec
 Le compte n'est pas supprimé. Au relevé suivant, ajouter `Accounts_Inventory.csv`
 (`Get-LdapAccountInventory.ps1`) pour qu'AccessRisk constate la désactivation.
 
+## 📅 2026-12-16-9
+
+Après `Disable-OrphanAccount.ps1 -SamAccountName old-user02 -Apply` : dernier compte orphelin du lab, désactivé. Il
+n'avait plus de rôle applicatif, le journal de remédiation ne reçoit donc pas de ticket.
+
+- 93 accès (inchangé).
+- `Accounts_Inventory.csv` : `old-user02` apparaît désactivé.
+
 ## 📅 2026-12-16-8
 
 Révocation par défaut de la clôture, appliquée aux utilisateurs courants : `default-revocations.csv` (61 accès jamais
