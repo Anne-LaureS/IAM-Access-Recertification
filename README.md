@@ -583,6 +583,9 @@ Puis le traitement de la campagne par `Complete-CertificationCampaign.ps1` : 14 
 
 ![Traitement de la campagne : 15 accès à révoquer](screenshots/campaign-completion.png)
 
+**Suivi après la campagne** ([`releves/`](releves/)) : au 16/12/2026, un nouvel audit de l'annuaire montre
+**9 révocations hors délai**, 4 vérifiées et 2 en attente. Les fichiers de la campagne close ne changent pas.
+
 ## 🧪 Comparaison avec un outil IGA
 
 <p align="center"><img src="midpoint-lab/captures/logo-midpoint.png" alt="midPoint" width="190"><br><sub>Logo : marque d'Evolveum</sub></p>
