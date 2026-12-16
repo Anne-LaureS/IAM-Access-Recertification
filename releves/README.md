@@ -11,6 +11,25 @@ révocations décidées par la campagne. La campagne close et ses fichiers, à l
 
 L'audit se fait en lecture seule avec le compte de service du JIT, retiré du coffre (retrait consigné).
 
+## Appliquer les révocations hors délai
+
+```powershell
+.\Invoke-Revocation.ps1          # simulation : affiche les retraits prévus, ne modifie rien
+.\Invoke-Revocation.ps1 -Apply   # retire les accès, puis consigne l'exécution
+```
+
+Le script part de la vérification du relevé le plus récent. Il demande un compte autorisé à modifier les groupes et
+ne traite que les lignes « Hors délai » à accès direct, quand le groupe et la personne sont trouvés sans ambiguïté.
+Il écrit dans `releves/Remediation_Execution_Log.csv` (le journal de la campagne close n'est pas modifié). La preuve
+reste le relevé suivant : nouvel audit, puis `Test-RemediationApplied.ps1` avec ce journal.
+
+## 2026-12-16-2
+
+Second relevé le même jour, après `Invoke-Revocation.ps1 -Apply` (tickets `REM-2026-006` à `REM-2026-014`).
+
+- 162 accès (9 de moins).
+- Révocations : **13 vérifiées**, 2 en attente, aucune hors délai.
+
 ## 2026-12-16
 
 - 171 accès.
