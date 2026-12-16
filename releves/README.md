@@ -26,8 +26,9 @@ Admin + Analyste sur `Risques` jusqu'au 31/03/2027, malgré la révocation par d
 ```
 
 Le script crée le dossier daté avec les quatre fichiers ci-dessus. Il n'écrase rien, et supprime le dossier si l'audit
-est incomplet. Lancer ensuite `Get-IdentityRisk.ps1` (IAM-Governance-Roadmap). Un relevé régulier, chaque semaine par
-exemple, donne une évolution dans le temps et permet de constater les délais dépassés.
+est incomplet. Lancer ensuite `Get-IdentityRisk.ps1` (IAM-Governance-Roadmap). La cadence retenue est un relevé par
+campagne ou par mois : elle donne une évolution dans le temps et permet de constater les délais dépassés. Les neuf
+relevés du 16/12/2026 sont une exception : chacun prouve l'effet d'une correction.
 
 ## ✂ Appliquer les révocations hors délai
 
