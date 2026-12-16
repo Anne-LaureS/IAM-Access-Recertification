@@ -1,0 +1,11 @@
+[
+  {
+    "Person": "Fabien Guillot",
+    "RuleName": "Risques — Admin + Analyste",
+    "DecidedOn": "2026-12-16",
+    "EndDate": "2027-03-31",
+    "ApprovedBy": "Propriétaire de l'application Risques (Stella Laporte)",
+    "CompensatingControl": "Revue mensuelle par la suppléante de l'application (Manon Marechal) des paramètres et limites modifiés avec Risques-Admin.",
+    "Justification": "Cumul maintenu à titre temporaire, le temps de séparer le paramétrage et l'analyse dans le service Risques."
+  }
+]

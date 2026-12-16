@@ -14,6 +14,11 @@ révocations décidées par la campagne. La campagne close et ses fichiers, à l
 
 L'audit se fait en lecture seule avec le compte de service du JIT, retiré du coffre (retrait consigné).
 
+`sod-decisions.json`, à côté des dossiers, enregistre les décisions prises après la campagne : règle SoD validée et
+dérogation datée, avec son approbateur et son contrôle compensatoire. AccessRisk les applique à la date du relevé ; la
+campagne close, à la racine, n'est pas réécrite. Première décision (16/12/2026) : `Fabien Guillot` garde son cumul
+Admin + Analyste sur `Risques` jusqu'au 31/03/2027, malgré la révocation par défaut que prévoyait la clôture.
+
 ## Faire un nouveau relevé
 
 ```powershell
