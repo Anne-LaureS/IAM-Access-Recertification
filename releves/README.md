@@ -23,6 +23,16 @@ ne traite que les lignes « Hors délai » à accès direct, quand le groupe et 
 Il écrit dans `releves/Remediation_Execution_Log.csv` (le journal de la campagne close n'est pas modifié). La preuve
 reste le relevé suivant : nouvel audit, puis `Test-RemediationApplied.ps1` avec ce journal.
 
+## Neutraliser un compte orphelin
+
+```powershell
+.\Disable-OrphanAccount.ps1 -SamAccountName legacy-admin          # simulation
+.\Disable-OrphanAccount.ps1 -SamAccountName legacy-admin -Apply   # retire ses rôles applicatifs et le désactive
+```
+
+Le compte n'est pas supprimé. Au relevé suivant, ajouter `Accounts_Inventory.csv`
+(`Get-LdapAccountInventory.ps1`) pour qu'AccessRisk constate la désactivation.
+
 ## 2026-12-16-2
 
 Second relevé le même jour, après `Invoke-Revocation.ps1 -Apply` (tickets `REM-2026-006` à `REM-2026-014`).

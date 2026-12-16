@@ -587,6 +587,9 @@ Puis le traitement de la campagne par `Complete-CertificationCampaign.ps1` : 14 
 révocation est hors délai, en simulation tant que `-Apply` n'est pas donné
 ([mode d'emploi](releves/README.md)).
 
+**Compte orphelin** : [`Disable-OrphanAccount.ps1`](Disable-OrphanAccount.ps1) retire les rôles applicatifs d'un
+compte que personne ne revendique et le désactive, en simulation tant que `-Apply` n'est pas donné.
+
 **Suivi après la campagne** ([`releves/`](releves/)) : au 16/12/2026, un nouvel audit de l'annuaire montre
 **9 révocations hors délai**, 4 vérifiées et 2 en attente. Elles ont été appliquées le même jour, puis l'annuaire relevé
 de nouveau : **13 vérifiées, 2 en attente, aucune hors délai**. Les fichiers de la campagne close ne changent pas.

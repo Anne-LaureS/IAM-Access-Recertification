@@ -18,7 +18,7 @@ BeforeAll {
 }
 
 AfterAll {
-    Remove-Item function:Get-ADGroup, function:Get-ADGroupMember, function:Remove-ADGroupMember
+    Remove-Item function:Get-ADGroup, function:Get-ADGroupMember, function:Remove-ADGroupMember -ErrorAction SilentlyContinue
     Remove-Variable Directory, Names -Scope Global
 }
 
@@ -54,5 +54,36 @@ Describe 'Révocations hors délai' {
     It 'ne choisit pas entre deux homonymes' {
         Invoke-Tool -Apply
         $global:Directory['App-Lecture'] | Should -Be @('h1', 'h2')
+    }
+}
+
+Describe 'Compte orphelin' {
+    BeforeAll {
+        $script:Orphan = Join-Path $PSScriptRoot '..\Disable-OrphanAccount.ps1'
+        function global:Get-ADUser { param($Identity, $Properties, $Server, $Credential)
+            [pscustomobject]@{ Enabled = $true; DistinguishedName = $Identity; MemberOf = @('CN=App-Admin,OU=App,OU=Applications,DC=lab', 'CN=Autre,CN=Users,DC=lab') } }
+        function global:Remove-ADGroupMember { param($Identity, $Members, $Server, $Credential, [switch]$Confirm) $global:Removed += @($Identity) }
+        function global:Disable-ADAccount { param($Identity, $Server, $Credential) $global:Disabled += @($Identity) }
+    }
+    AfterAll {
+        Remove-Item function:Get-ADUser, function:Remove-ADGroupMember, function:Disable-ADAccount
+        Remove-Variable Removed, Disabled -Scope Global
+    }
+    BeforeEach {
+        $global:Removed = @(); $global:Disabled = @()
+        $script:OrphanLog = Join-Path $TestDrive 'orphelin.csv'
+        Remove-Item $OrphanLog -ErrorAction SilentlyContinue
+    }
+
+    It 'ne modifie rien sans -Apply' {
+        & $Orphan -SamAccountName 'x' -Credential $Cred -ExecutionLogCsv $OrphanLog 6> $null
+        $global:Removed.Count + $global:Disabled.Count | Should -Be 0
+    }
+
+    It 'retire les seuls rôles applicatifs, désactive et consigne' {
+        & $Orphan -SamAccountName 'x' -Credential $Cred -ExecutionLogCsv $OrphanLog -Apply 6> $null
+        $global:Removed | Should -Be @('CN=App-Admin,OU=App,OU=Applications,DC=lab')
+        $global:Disabled | Should -Be @('x')
+        @(Import-Csv $OrphanLog -Encoding UTF8).Role | Should -Be 'App-Admin'
     }
 }
