@@ -5,7 +5,7 @@
 
 .DESCRIPTION
     Lit la vérification d'un relevé (Remediation_Verification.csv) et ne traite que les lignes
-    « Hors délai » dont l'accès est direct. Pour chacune, le script retrouve dans l'annuaire le groupe du
+    « Hors délai » dont l'accès est direct (avec -Person, aussi celles « En attente » des personnes nommées). Pour chacune, le script retrouve dans l'annuaire le groupe du
     rôle et, parmi ses membres directs, la personne. Il n'agit que si les deux sont trouvés sans ambiguïté.
 
     Sans -Apply, rien n'est modifié : le script affiche ce qu'il retirerait.
@@ -17,6 +17,9 @@
 
 .PARAMETER VerificationCsv
     Vérification à traiter. Par défaut, celle du relevé daté le plus récent (releves\AAAA-MM-JJ).
+
+.PARAMETER Person
+    Personnes à traiter sans attendre l'échéance : leurs révocations décidées, « En attente » ou « Hors délai ».
 
 .PARAMETER ExecutionLogCsv
     Journal cumulé des exécutions. Créé à partir de celui de la campagne s'il n'existe pas.
@@ -34,11 +37,14 @@
     .\Invoke-Revocation.ps1            # simulation : affiche les retraits prévus
 .EXAMPLE
     .\Invoke-Revocation.ps1 -Apply     # retire, puis consigne
+.EXAMPLE
+    .\Invoke-Revocation.ps1 -Person 'Alice Durand'     # simulation, sans attendre l'échéance
 #>
 [CmdletBinding()]
 param(
     [string]$VerificationCsv,
     [string]$ExecutionLogCsv,
+    [string[]]$Person,
     [string]$Server = 'DC1.society.local',
     [System.Management.Automation.PSCredential]$Credential,
     [switch]$Apply
@@ -47,14 +53,23 @@ param(
 $ErrorActionPreference = 'Stop'
 $releves = Join-Path $PSScriptRoot 'releves'
 if (-not $VerificationCsv) {
-    $last = @(Get-ChildItem -LiteralPath $releves -Directory | Where-Object Name -match '^\d{4}-\d{2}-\d{2}$' | ForEach-Object Name | Sort-Object) | Select-Object -Last 1
+    $last = @(Get-ChildItem -LiteralPath $releves -Directory | Where-Object Name -match '^\d{4}-\d{2}-\d{2}(-\d+)?$' | ForEach-Object Name | Sort-Object) | Select-Object -Last 1
     $VerificationCsv = Join-Path (Join-Path $releves $last) 'Remediation_Verification.csv'
 }
 if (-not $ExecutionLogCsv) { $ExecutionLogCsv = Join-Path $releves 'Remediation_Execution_Log.csv' }
 
-$late = @(Import-Csv -LiteralPath $VerificationCsv -Encoding UTF8 | Where-Object { $_.Status -eq 'Hors délai' })
+$rows = @(Import-Csv -LiteralPath $VerificationCsv -Encoding UTF8)
 Write-Host "Source : $VerificationCsv"
-Write-Host "$($late.Count) révocation(s) hors délai."
+if ($Person) {
+    $late = @($rows | Where-Object { $_.Status -in 'Hors délai', 'En attente' -and $_.Person -in $Person })
+    # Un nom mal saisi ne doit pas passer pour « rien à faire ».
+    foreach ($name in @($Person | Where-Object { $_ -notin $late.Person })) { Write-Warning "Aucune révocation à appliquer pour : $name" }
+    Write-Host "$($late.Count) révocation(s) pour les personnes nommées."
+}
+else {
+    $late = @($rows | Where-Object { $_.Status -eq 'Hors délai' })
+    Write-Host "$($late.Count) révocation(s) hors délai."
+}
 if (-not $late.Count) { return }
 
 if (-not (Get-Command Get-ADGroup -ErrorAction SilentlyContinue)) { Import-Module ActiveDirectory }

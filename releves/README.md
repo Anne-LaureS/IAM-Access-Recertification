@@ -29,6 +29,7 @@ exemple, donne une évolution dans le temps et permet de constater les délais d
 ```powershell
 .\Invoke-Revocation.ps1          # simulation : affiche les retraits prévus, ne modifie rien
 .\Invoke-Revocation.ps1 -Apply   # retire les accès, puis consigne l'exécution
+.\Invoke-Revocation.ps1 -Person 'Prénom Nom' -Apply   # sans attendre l'échéance, pour cette personne
 ```
 
 Le script part de la vérification du relevé le plus récent. Il demande un compte autorisé à modifier les groupes et
