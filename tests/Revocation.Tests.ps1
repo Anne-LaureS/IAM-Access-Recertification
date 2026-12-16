@@ -12,8 +12,8 @@ BeforeAll {
     function global:Remove-ADGroupMember { param($Identity, $Members, $Server, $Credential, [switch]$Confirm)
         $global:Directory[$Identity] = @($global:Directory[$Identity] | Where-Object { $_ -ne $Members }) }
 
-    function Invoke-Tool([switch]$Apply) {
-        & $Tool -VerificationCsv $script:Verification -ExecutionLogCsv $script:Log -Credential $Cred -Apply:$Apply 6> $null
+    function Invoke-Tool([switch]$Apply, [string[]]$Person) {
+        & $Tool -VerificationCsv $script:Verification -ExecutionLogCsv $script:Log -Credential $Cred -Apply:$Apply -Person $Person 6> $null
     }
 }
 
@@ -34,6 +34,12 @@ Describe 'Révocations hors délai' {
             [pscustomobject]@{ Person = 'Bruno Martin'; Application = 'App'; Role = 'App-Admin'; Status = 'En attente'; AccessPath = 'Direct' }
             [pscustomobject]@{ Person = 'Paul Petit'; Application = 'App'; Role = 'App-Lecture'; Status = 'Hors délai'; AccessPath = 'Direct' }
         ) | Export-Csv $Verification -NoTypeInformation -Encoding UTF8
+    }
+
+    It 'avec -Person, retire aussi un accès en attente, et lui seul' {
+        Invoke-Tool -Apply -Person 'Bruno Martin'
+        $global:Directory['App-Admin'] | Should -Be @('adurand')
+        @(Import-Csv $Log -Encoding UTF8 | Where-Object Person -eq 'Bruno Martin').Count | Should -Be 1
     }
 
     It 'ne modifie rien sans -Apply' {
