@@ -45,7 +45,7 @@ flowchart LR
   C["Campagne priorisée par risque<br/>un reviewer par ligne,<br/>relances par courrier"]:::rec
   X["Décider puis vérifier<br/>révocations contrôlées<br/>dans l'annuaire, preuves"]:::rec
   JML["🔄 IAM-JML-Lifecycle<br/>exécute les retraits"]:::jml
-  GOV["🧭 Dashboard Access Risk"]:::gov
+  GOV["🧭 KPI du programme"]:::gov
   V["✅ Chaque accès revu par son<br/>propriétaire, chaque écart a une<br/>échéance, chaque retrait une preuve"]:::value
   R --> D
   AUD --> D
@@ -720,9 +720,9 @@ garder fait persister ce constat jusqu'à leur premier usage, que la prochaine r
 
 ![Revue initiale en console : 11 identités, 6 à risque élevé, 3 moyen, 2 conformes](screenshots/nhi-review-console.png)
 
-Après remédiation, dans le [dashboard Access Risk](https://anne-laures.github.io/IAM-Governance-Roadmap/) (carte « Comptes à privilèges ») :
+Après remédiation, dans le [dashboard des KPI du programme](https://anne-laures.github.io/IAM-Governance-Roadmap/kpi.html) (carte « Comptes à privilèges ») :
 
-<img src="screenshots/nhi-dashboard.png" alt="Dashboard Access Risk après remédiation : 7 identités conformes sur 13, 2 désactivées, 4 à traiter avec leur propriétaire" width="520">
+<img src="screenshots/nhi-dashboard.png" alt="KPI du programme après remédiation : 7 identités conformes sur 13, 2 désactivées, 4 à traiter avec leur propriétaire" width="520">
 
 ## ✅ Tests
 
@@ -735,7 +735,7 @@ donner le même dans les deux.
 |---|---|
 | [`Rules.Tests.ps1`](tests/Rules.Tests.ps1) | Les règles décrites dans ce README, une par une, sur un petit annuaire fictif où chaque cas figure exactement une fois : niveaux de criticité, échéances SoD (Critique 1 jour, Élevé 5 jours ou fin de dérogation, Modéré sur une application Très élevé 15 jours, règle « À valider » sans échéance), dérogation non recevable sur une règle Critique, conservation de la date de détection avec `-Cumulate`, choix du reviewer (propriétaire, suppléant, comité), score et priorité, délais de révocation (15 ou 30 jours), lignes non traitées, empreinte de la campagne dans la preuve d'audit |
 | [`Nhi.Tests.ps1`](tests/Nhi.Tests.ps1) | Chaque règle de `nhi-policy.json` sur un jeu fictif : propriétaire conforme, équipe, parti, absent ; compte de service non déclaré ; secret ancien, hors coffre ; jamais utilisé, inutilisé ; compte de test actif ; sensibilité (accès Très élevé, privilèges établis) et niveau de risque ; jetons Okta (super administrateur, réseau) et applications de service (secret client, clés multiples, clé ancienne) ; humains exclus ; tri et colonnes de décision |
-| [`Regression.Tests.ps1`](tests/Regression.Tests.ps1) | La chaîne complète rejouée sur les données d'exemple : chaque fichier versionné (violations SoD, rôles alibi, comptes dormants, campagne, révocations, preuve d'audit) en est exactement le résultat. Ces fichiers alimentent le [dashboard Access Risk](https://anne-laures.github.io/IAM-Governance-Roadmap/) : un changement de comportement est vu avant que les chiffres publiés ne divergent |
+| [`Regression.Tests.ps1`](tests/Regression.Tests.ps1) | La chaîne complète rejouée sur les données d'exemple : chaque fichier versionné (violations SoD, rôles alibi, comptes dormants, campagne, révocations, preuve d'audit) en est exactement le résultat. Ces fichiers alimentent le [dashboard des KPI du programme](https://anne-laures.github.io/IAM-Governance-Roadmap/kpi.html) : un changement de comportement est vu avant que les chiffres publiés ne divergent |
 | [`Quality.Tests.ps1`](tests/Quality.Tests.ps1) | Analyse statique (PSScriptAnalyzer) de tous les scripts, zéro avertissement avec les réglages de [`PSScriptAnalyzerSettings.psd1`](PSScriptAnalyzerSettings.psd1), et encodage UTF-8 avec BOM (sans lui, Windows PowerShell 5.1 lit mal les accents) |
 
 Le contenu des fichiers est comparé ligne à ligne, sans tenir compte de leur ordre : à score égal,
