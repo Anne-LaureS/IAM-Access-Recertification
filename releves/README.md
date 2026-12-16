@@ -52,6 +52,14 @@ reste le relevé suivant : nouvel audit, puis `Test-RemediationApplied.ps1` avec
 Le compte n'est pas supprimé. Au relevé suivant, ajouter `Accounts_Inventory.csv`
 (`Get-LdapAccountInventory.ps1`) pour qu'AccessRisk constate la désactivation.
 
+## 2026-12-16-7
+
+Privilège permanent remplacé par un accès juste-à-temps : `adm-cbonnin` retiré de `G-ROLE-COREBANKING-ADMIN`
+(ticket `REM-2026-022`). Ensuite, accès de 15 minutes accordé par le JIT puis retiré par la tâche planifiée
+(registre `JIT_Access_Ledger.csv` d'IAM-JIT-PAM).
+
+- 154 accès (1 de moins) ; le groupe de rôle n'a plus de membre permanent.
+
 ## 2026-12-16-6
 
 Après `Disable-OrphanAccount.ps1 -SamAccountName test-user -Apply` (ticket `REM-2026-021`) : compte de test sans
