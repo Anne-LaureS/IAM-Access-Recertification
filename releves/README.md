@@ -14,6 +14,16 @@ révocations décidées par la campagne. La campagne close et ses fichiers, à l
 
 L'audit se fait en lecture seule avec le compte de service du JIT, retiré du coffre (retrait consigné).
 
+## Faire un nouveau relevé
+
+```powershell
+.\New-Releve.ps1     # depuis la racine du dépôt ; lecture seule sur l'AD
+```
+
+Le script crée le dossier daté avec les quatre fichiers ci-dessus. Il n'écrase rien, et supprime le dossier si l'audit
+est incomplet. Lancer ensuite `Get-IdentityRisk.ps1` (IAM-Governance-Roadmap). Un relevé régulier, chaque semaine par
+exemple, donne une évolution dans le temps et permet de constater les délais dépassés.
+
 ## Appliquer les révocations hors délai
 
 ```powershell
