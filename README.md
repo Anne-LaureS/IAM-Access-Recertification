@@ -583,6 +583,8 @@ Puis le traitement de la campagne par `Complete-CertificationCampaign.ps1` : 14 
 
 ![Traitement de la campagne : 15 accès à révoquer](screenshots/campaign-completion.png)
 
+**Nouveau relevé** : [`New-Releve.ps1`](New-Releve.ps1) audite l'annuaire en lecture seule, vérifie les révocations et crée le dossier daté.
+
 **Application des retards** : [`Invoke-Revocation.ps1`](Invoke-Revocation.ps1) retire dans l'AD les accès dont la
 révocation est hors délai, en simulation tant que `-Apply` n'est pas donné
 ([mode d'emploi](releves/README.md)).
@@ -745,6 +747,7 @@ donner le même dans les deux.
 | [`Nhi.Tests.ps1`](tests/Nhi.Tests.ps1) | Chaque règle de `nhi-policy.json` sur un jeu fictif : propriétaire conforme, équipe, parti, absent ; compte de service non déclaré ; secret ancien, hors coffre ; jamais utilisé, inutilisé ; compte de test actif ; sensibilité (accès Très élevé, privilèges établis) et niveau de risque ; jetons Okta (super administrateur, réseau) et applications de service (secret client, clés multiples, clé ancienne) ; humains exclus ; tri et colonnes de décision |
 | [`Regression.Tests.ps1`](tests/Regression.Tests.ps1) | La chaîne complète rejouée sur les données d'exemple : chaque fichier versionné (violations SoD, rôles alibi, comptes dormants, campagne, révocations, preuve d'audit) en est exactement le résultat. Ces fichiers alimentent le [dashboard des KPI du programme](https://anne-laures.github.io/IAM-Governance-Roadmap/kpi.html) : un changement de comportement est vu avant que les chiffres publiés ne divergent |
 | [`Revocation.Tests.ps1`](tests/Revocation.Tests.ps1) | `Invoke-Revocation.ps1` sur un annuaire factice : rien sans `-Apply`, seules les lignes hors délai, aucun choix entre homonymes ; `Disable-OrphanAccount.ps1` : seuls les rôles applicatifs sont retirés, puis le compte est désactivé et le retrait consigné |
+| [`Releve.Tests.ps1`](tests/Releve.Tests.ps1) | `New-Releve.ps1` avec des outils d'audit factices : quatre fichiers, seuls les comptes désactivés, aucun écrasement, rien de laissé si l'audit est incomplet |
 | [`Quality.Tests.ps1`](tests/Quality.Tests.ps1) | Analyse statique (PSScriptAnalyzer) de tous les scripts, zéro avertissement avec les réglages de [`PSScriptAnalyzerSettings.psd1`](PSScriptAnalyzerSettings.psd1), et encodage UTF-8 avec BOM (sans lui, Windows PowerShell 5.1 lit mal les accents) |
 
 Le contenu des fichiers est comparé ligne à ligne, sans tenir compte de leur ordre : à score égal,
