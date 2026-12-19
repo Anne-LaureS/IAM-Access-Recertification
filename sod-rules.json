@@ -1,4 +1,4 @@
-﻿[
+[
   {
     "RuleName": "Comptabilité — Admin Comptabilite + accès ERP",
     "Access1": "Comptabilite:Comptabilite-Admin",
@@ -113,8 +113,8 @@
     "Access2": "KYC-LCBFT:KYC-Validateur",
     "Archetype": "A1",
     "Level": "Critique",
-    "Status": "À valider",
-    "Comment": "Proposée par Find-CandidateSoDRules.ps1 : instruire une alerte ou un dossier KYC puis valider soi-même l'identité et le risque client. À confirmer par le propriétaire de KYC-LCBFT."
+    "Status": "Validée",
+    "Comment": "Proposée par Find-CandidateSoDRules.ps1 : instruire une alerte ou un dossier KYC puis valider soi-même l'identité et le risque client. Validée le 2026-12-19."
   },
   {
     "RuleName": "Risques — Admin + Analyste",
@@ -140,8 +140,8 @@
     "Access2": "IAM-Portail:IAM-ApprobateurAcces",
     "Archetype": "A2",
     "Level": "Critique",
-    "Status": "À valider",
-    "Comment": "Proposée par Find-CandidateSoDRules.ps1 : attribuer un accès et approuver la demande correspondante permet de s'accorder soi-même un privilège. À confirmer par le propriétaire d'IAM-Portail."
+    "Status": "Validée",
+    "Comment": "Proposée par Find-CandidateSoDRules.ps1 : attribuer un accès et approuver la demande correspondante permet de s'accorder soi-même un privilège. Validée le 2026-12-19."
   },
   {
     "RuleName": "IAM — Création de comptes + Approbateur des accès",
@@ -149,8 +149,8 @@
     "Access2": "IAM-Portail:IAM-ApprobateurAcces",
     "Archetype": "A7",
     "Level": "Élevé",
-    "Status": "À valider",
-    "Comment": "Proposée par Find-CandidateSoDRules.ps1 : créer un compte puis approuver ses accès permet de créer un compte fictif doté de droits. À confirmer par le propriétaire d'IAM-Portail."
+    "Status": "Validée",
+    "Comment": "Proposée par Find-CandidateSoDRules.ps1 : créer un compte puis approuver ses accès permet de créer un compte fictif doté de droits. Validée le 2026-12-19."
   },
   {
     "RuleName": "ERP — Modification des tiers + Approbateur",
@@ -158,8 +158,8 @@
     "Access2": "ERP:ERP-Approbateur",
     "Archetype": "A3",
     "Level": "Élevé",
-    "Status": "À valider",
-    "Comment": "Proposée par Find-CandidateSoDRules.ps1 : modifier les coordonnées bancaires d'un fournisseur puis approuver ses commandes ouvre la voie au détournement de paiements. À confirmer par le propriétaire de l'ERP."
+    "Status": "Validée",
+    "Comment": "Proposée par Find-CandidateSoDRules.ps1 : modifier les coordonnées bancaires d'un fournisseur puis approuver ses commandes ouvre la voie au détournement de paiements. Validée le 2026-12-19."
   },
   {
     "RuleName": "ITSM — Déploiement + Approbateur des changements",
@@ -167,7 +167,7 @@
     "Access2": "ITSM:ITSM-ApprobateurChangement",
     "Archetype": "A5",
     "Level": "Élevé",
-    "Status": "À valider",
-    "Comment": "Proposée par Find-CandidateSoDRules.ps1 : déployer en production et approuver son propre changement supprime le contrôle du changement. À confirmer par le propriétaire de l'ITSM."
+    "Status": "Validée",
+    "Comment": "Proposée par Find-CandidateSoDRules.ps1 : déployer en production et approuver son propre changement supprime le contrôle du changement. Validée le 2026-12-19."
   }
 ]
