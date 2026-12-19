@@ -81,7 +81,7 @@
     {
       "Application": "IAM-Portail",
       "Criticality": "Élevé",
-      "Criteria": "données sensibles",
+      "Criteria": "données sensibles, règle SoD validée",
       "Note": "Demandes et attribution des accès de tous les salariés"
     },
     {
