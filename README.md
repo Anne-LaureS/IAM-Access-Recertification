@@ -511,6 +511,23 @@ règles que la campagne (reviewer sans auto-revue, risque, priorité), un décle
 date de l'évènement RH et une **échéance à 5 jours** (`-DueDays`). La recommandation part de la raison
 du mouvement (« Révoquer, sauf justification : accès non prévu pour… »), complétée des faits relevés
 avant le mouvement. La micro-campagne se traite ensuite avec `Complete-CertificationCampaign.ps1`.
+### 🧊 8. Sceller une campagne close
+
+Une campagne close est une preuve d'audit : ses décisions, ses règles et ses chiffres ne doivent plus
+changer. Le scellement fige l'empreinte SHA-256 de chaque fichier du dossier de campagne.
+
+```powershell
+.\Seal-Campaign.ps1 -CampaignFolder .\campagne-2     # écrit campagne-2\SEAL.json (une seule fois)
+.\Test-CampaignSeal.ps1 -CampaignFolder .\campagne-2 # signale tout fichier modifié, retiré ou ajouté
+```
+
+- `SEAL.json` contient les empreintes, les décomptes (lignes, approuvées, révoquées, non traitées),
+  une empreinte propre aux règles copiées dans `regles/`, la date, l'opérateur et le commit Git.
+- Les fins de ligne ne comptent pas : la même campagne garde la même empreinte sous Windows ou ailleurs.
+- Une campagne déjà scellée est refusée : le scellement ne s'écrase pas. Une correction après clôture
+  passe par un nouveau fichier daté (additif), jamais par la modification d'un fichier scellé.
+- Le scellement est une décision : il se lance à la main, après la clôture et la vérification.
+- Les tests vérifient toute campagne scellée du dépôt : si un de ses fichiers change, la CI échoue.
 ## 📊 Exemple de bout en bout
 
 Les données d'exemple ([`sample-data/`](sample-data)) sont un audit réel du **lab Active Directory
