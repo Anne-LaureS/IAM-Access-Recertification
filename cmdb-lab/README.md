@@ -12,7 +12,7 @@ Deux services Docker, exposés uniquement sur la machine locale (`127.0.0.1`) :
 | `cmdb` | catalogue des applications et des outils d'administration des accès : propriétaire, suppléant (nom, login, adresse), critères de criticité déclarés par le métier, périmètre administré. Interface web et API HTTP | http://localhost:8090 |
 | `mailhog` | serveur SMTP de test : reçoit les relances de recertification et les affiche dans une boîte web, sans jamais les remettre | http://localhost:8025 (SMTP : `localhost:1025`) |
 
-Les données sont **fictives** (personnes du lab AD).
+Les données sont celles d'un **lab expérimental** (personnes du lab AD).
 
 ## 🚀 Démarrage
 

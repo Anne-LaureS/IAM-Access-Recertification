@@ -1,5 +1,5 @@
 ﻿# Revue des identités non humaines (Get-NonHumanIdentityReview.ps1) : chaque règle de nhi-policy.json
-# sur un petit jeu fictif où chaque cas figure une fois, au 2026-11-29.
+# sur un petit jeu expérimental où chaque cas figure une fois, au 2026-11-29.
 
 BeforeAll {
     . (Join-Path $PSScriptRoot 'TestHelpers.ps1')
