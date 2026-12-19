@@ -1,5 +1,5 @@
 {
-  "Comment": "Catalogue des applications du lab (données fictives) : propriétaire, suppléant et critères de criticité déclarés par le métier. Source de vérité de app-criteria.json et app-owners.json, régénérés par Sync-FromCmdb.ps1.",
+  "Comment": "Catalogue des applications du lab (données du lab expérimental) : propriétaire, suppléant et critères de criticité déclarés par le métier. Source de vérité de app-criteria.json et app-owners.json, régénérés par Sync-FromCmdb.ps1.",
   "Updated": "2026-11-29",
   "AccessCommittee": {
     "Name": "Comité des accès (RSSI)",

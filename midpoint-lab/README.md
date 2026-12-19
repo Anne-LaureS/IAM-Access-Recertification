@@ -16,7 +16,7 @@ que les scripts PowerShell de ce dépôt traitent à la main. L'objectif est de 
 approches** : ce que chacune détecte, comment elle trace et comment elle remédie, sur un annuaire et des
 règles identiques.
 
-midPoint se lance en une commande, avec des données **fictives**. La comparaison suppose un annuaire
+midPoint se lance en une commande, avec des données de **lab expérimental**. La comparaison suppose un annuaire
 Active Directory de test, qui n'est pas fourni.
 
 ## 📊 Résultat : scripts PowerShell contre midPoint
@@ -123,7 +123,7 @@ adresse.
 
 Configuration et diagnostic : [docs/okta-sso.md](docs/okta-sso.md).
 
-Une prise en main de midPoint sur un CSV fictif (import, corrélation, rôles, campagne de certification,
+Une prise en main de midPoint sur un CSV de lab expérimental (import, corrélation, rôles, campagne de certification,
 départ) est décrite dans [docs/exercices.md](docs/exercices.md).
 
 ## 🔑 Compte de service du connecteur : sous coffre, rotation coordonnée

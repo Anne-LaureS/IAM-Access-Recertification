@@ -125,7 +125,7 @@ $ownLines = foreach ($a in $sorted) {
     '    { "Application": ' + (ConvertTo-JsonValue $a.Name) + ', "Owner": ' + (ConvertTo-JsonValue $a.Owner.Name) + ', "OwnerEmail": ' + (ConvertTo-JsonValue $a.Owner.Email) +
     ', "Backup": ' + (ConvertTo-JsonValue $a.Backup.Name) + ', "BackupEmail": ' + (ConvertTo-JsonValue $a.Backup.Email) + ' }'
 }
-$ownText = "{`n  `"Comment`": " + (ConvertTo-JsonValue "Propriétaire et suppléant de chaque application : ils revoient les accès de la campagne de recertification. Personnes fictives du lab. Règle d'attribution (New-CertificationCampaign.ps1) : le propriétaire revoit ; s'il est lui-même le titulaire de l'accès, la ligne passe au suppléant ; si le suppléant l'est aussi, au comité des accès. $stamp") +
+$ownText = "{`n  `"Comment`": " + (ConvertTo-JsonValue "Propriétaire et suppléant de chaque application : ils revoient les accès de la campagne de recertification. Personnes du lab expérimental. Règle d'attribution (New-CertificationCampaign.ps1) : le propriétaire revoit ; s'il est lui-même le titulaire de l'accès, la ligne passe au suppléant ; si le suppléant l'est aussi, au comité des accès. $stamp") +
     ",`n  `"AccessCommittee`": " + (ConvertTo-JsonValue $committee.Name) + ",`n  `"AccessCommitteeEmail`": " + (ConvertTo-JsonValue $committee.Email) +
     ",`n  `"Applications`": [`n" + ($ownLines -join ",`n") + "`n  ]`n}`n"
 

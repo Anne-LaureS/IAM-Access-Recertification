@@ -1,10 +1,10 @@
 [← Retour au README](../README.md)
 
-# 🎯 Prise en main de midPoint : 5 exercices sur un CSV fictif
+# 🎯 Prise en main de midPoint : 5 exercices sur un CSV expérimental
 
 ## 👥 Jeu de données
 
-`data/utilisateurs.csv` contient 12 personnes fictives (domaine `example.test`), construites avec des
+`data/utilisateurs.csv` contient 12 personnes de test d'un lab expérimental (domaine `example.test`), construites avec des
 cas que l'on rencontre dans des données RH réelles :
 
 | Cas | Ce qu'il permet de tester |

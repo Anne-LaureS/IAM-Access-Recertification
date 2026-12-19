@@ -1,4 +1,4 @@
-﻿# Vérifie, une à une, les règles documentées dans le README, sur un petit annuaire fictif construit
+﻿# Vérifie, une à une, les règles documentées dans le README, sur un petit annuaire expérimental construit
 # pour l'occasion : chaque cas attendu y figure exactement une fois.
 #
 #   Paie      (impact financier)          Paie-Initiateur : Alice, Bruno ; Paie-Validateur : Alice, Chloé
