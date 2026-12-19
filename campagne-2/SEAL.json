@@ -1,0 +1,479 @@
+{
+  "schema": 1,
+  "campaign": "campagne-2",
+  "sealedOn": "2026-12-19 21:06:18",
+  "sealedBy": "Anne-Laure",
+  "gitCommit": "00bf2d047fb34d03fad0677ad91cebece6d14727",
+  "workingTreeDirty": false,
+  "counts": {
+    "lines": 173,
+    "approved": 37,
+    "revoked": 6,
+    "untreated": 130
+  },
+  "rulesSha256": "b314aef77f7f645c9d074e7491dbc20f3a565541a40b31337f0ff72c9d24abb5",
+  "manifestSha256": "d9542f484993d09761258ca8b7270491348371ecc3819057b4b05b35c82cda17",
+  "fileCount": 92,
+  "files": [
+    {
+      "path": "CertificationCampaign.csv",
+      "sha256": "2e5604c11a9db7b059719ce8c652d9d7af9d517953d1e6a64e5acce059a82a49",
+      "bytes": 41074
+    },
+    {
+      "path": "SoD_Violations.csv",
+      "sha256": "64794166a70279f0b09b8879dfab6f0809a88449389c1f90ef3e190bfdf74c69",
+      "bytes": 3991
+    },
+    {
+      "path": "cloture/Campaign_Evidence.json",
+      "sha256": "00442dee13d0f8f56e3a9a6069481d55316392670e5eb52150849c13f767b501",
+      "bytes": 16537
+    },
+    {
+      "path": "cloture/Remediation_Actions.csv",
+      "sha256": "590b9d8f92fea856d2d9b6c6a7fa5f5bc08e98e591f01dfe3273592d63d802b9",
+      "bytes": 20081
+    },
+    {
+      "path": "cloture/Review_Quality.csv",
+      "sha256": "a1c878e4852cd8ea47227cf24db10d6f8cdde8ab1c310c126e029fc3415fe5c4",
+      "bytes": 1628
+    },
+    {
+      "path": "cloture/Untreated_Actions.csv",
+      "sha256": "92be38c3a2018b1be344cf36ae9e8e84fbae6725937e06a25ae4d649b7e64d80",
+      "bytes": 22746
+    },
+    {
+      "path": "regles/admin-tools.json",
+      "sha256": "30de2ee8db5af36e2c7a2b506bd162948f7574992003d39e7c77873a1f7fa5af",
+      "bytes": 2448
+    },
+    {
+      "path": "regles/app-criteria.json",
+      "sha256": "728da72d409522568bc2f8fa31eaf3332de0f342513df8ea14d639fdda68b2f2",
+      "bytes": 3996
+    },
+    {
+      "path": "regles/app-criticality.json",
+      "sha256": "e294410a88ef9367db07f742f826f1cd9bfc560696ce6e387356c7a775557364",
+      "bytes": 6662
+    },
+    {
+      "path": "regles/app-owners.json",
+      "sha256": "b1d917a75d5fa913c4f459b9e63f346e75d660abbc7f1dc9a8604f237f1da3be",
+      "bytes": 4095
+    },
+    {
+      "path": "regles/LISEZ-MOI.md",
+      "sha256": "21243a9a47b0fe0694057194ce5313e5645001599f4058e2481bca672d0146b0",
+      "bytes": 1677
+    },
+    {
+      "path": "regles/sod-exceptions.json",
+      "sha256": "6fddbff0ee1cca01c53b023631a8b47f55ba1c5ba6fcc7446e3c7029e5f376cd",
+      "bytes": 1305
+    },
+    {
+      "path": "regles/sod-rules.json",
+      "sha256": "639b3a5ba13a9018960f3435c1942dfb7f66a6a2e60c51d8d86cada13b85fbd7",
+      "bytes": 7504
+    },
+    {
+      "path": "relances/Alexis_Maillard.csv",
+      "sha256": "382ef0a01d15b9ef0c049e91ea55705f7b98c2a271f2f1022cc78bb57e363dc8",
+      "bytes": 225
+    },
+    {
+      "path": "relances/Alexis_Maillard.txt",
+      "sha256": "04f7b0ab14e612f134ca2f32fda0cfbb6786016a0078b5eb4a48b19412430af4",
+      "bytes": 772
+    },
+    {
+      "path": "relances/Arthur_Colas.csv",
+      "sha256": "68cab001b03e21bc20383574facedfaa7a3f98f6379f93631ec381b21954d7bd",
+      "bytes": 627
+    },
+    {
+      "path": "relances/Arthur_Colas.txt",
+      "sha256": "a64d95bcadbabd8939e9a2f70fb34a312d0139f1a3cd19bc572dacb2cfe98ba0",
+      "bytes": 912
+    },
+    {
+      "path": "relances/Bertrand_Caron.csv",
+      "sha256": "4f452e87b977119df6a1fc7a4b7807147d45df6b58bc0da65ecd7d709c5a6dee",
+      "bytes": 288
+    },
+    {
+      "path": "relances/Bertrand_Caron.txt",
+      "sha256": "a397b651d67e3b2c86b5d677fd77dd80ffd00e1aacd9ed6b7f745f345144ab7a",
+      "bytes": 770
+    },
+    {
+      "path": "relances/Camille_Roussel.csv",
+      "sha256": "33d8572a6bdd43f4d82f1691100dd2075da0be02626f940d8c4cf29e7716d811",
+      "bytes": 873
+    },
+    {
+      "path": "relances/Camille_Roussel.txt",
+      "sha256": "e1fc80bb8583b79188495e58c02b07618b69725e02b5b8fd6c964af8bf42459d",
+      "bytes": 896
+    },
+    {
+      "path": "relances/cbenali.csv",
+      "sha256": "38c9076842c4229b1158f2d8650487641dd3c805e098328083927df442d0cb20",
+      "bytes": 200
+    },
+    {
+      "path": "relances/cbenali.txt",
+      "sha256": "c2ef9aa1b8522e3e207f882ec43b8c2b66564890ead6dd6624c86d3822caab77",
+      "bytes": 756
+    },
+    {
+      "path": "relances/Clara_Picard.csv",
+      "sha256": "7d6bf4ae705ad08eea2937f1299b89301a3d27d6b382ae687b00e3ea0996ec87",
+      "bytes": 220
+    },
+    {
+      "path": "relances/Clara_Picard.txt",
+      "sha256": "f1beec59d0c4c1e124d7216efc33c4eadcb46f62eb51610380110578d2748331",
+      "bytes": 766
+    },
+    {
+      "path": "relances/Damien_Roy.csv",
+      "sha256": "dd66c932c9ac351b77a508fef5b0b8b28a1093db949f73387e7752becd327bc5",
+      "bytes": 440
+    },
+    {
+      "path": "relances/Damien_Roy.txt",
+      "sha256": "d1b57fbf902ff979a7cba0b4343615b1d3f27a44ec9dee15290df852a9d7b26f",
+      "bytes": 907
+    },
+    {
+      "path": "relances/Emma_Bonnet.csv",
+      "sha256": "1602dd19b5a2c5b80ba16b0634a8f1f9ccc8b84dcba6ddb53c95d8900ff51a44",
+      "bytes": 265
+    },
+    {
+      "path": "relances/Emma_Bonnet.txt",
+      "sha256": "04c30207a745f756d97099b1e67056b7998d85e7426e771cf0cf1957d37c61ec",
+      "bytes": 764
+    },
+    {
+      "path": "relances/Hector_Bertin.csv",
+      "sha256": "90ccaa4bd80d1546fc108db4eb02a26f7354462b6c2e83a5eb1b9c489e4329ef",
+      "bytes": 966
+    },
+    {
+      "path": "relances/Hector_Bertin.txt",
+      "sha256": "dcee2f0aadb4d55ad31cfb0171d51da2eea52d08a956f3289adeb7b38c67f519",
+      "bytes": 900
+    },
+    {
+      "path": "relances/Ines_Mercier.csv",
+      "sha256": "2c2bd0459aec52ea50ddbc693f0baa59561bcccd977ce6d135e44792fad14b87",
+      "bytes": 523
+    },
+    {
+      "path": "relances/Ines_Mercier.txt",
+      "sha256": "37b62a1497745beaffe2bc864c789f4577e429813f0758a20cb043360edc76ad",
+      "bytes": 863
+    },
+    {
+      "path": "relances/Jade_Moulin.csv",
+      "sha256": "927b3862df5e0fcc1964fbf12fd667f693ef94ee84b1363d5a2678d752875b75",
+      "bytes": 212
+    },
+    {
+      "path": "relances/Jade_Moulin.txt",
+      "sha256": "0a9d6aef79f6e737bf5baddb70624aeb91cf191243e2b1b61eedd2d3f0aae023",
+      "bytes": 764
+    },
+    {
+      "path": "relances/Jules_Barre.csv",
+      "sha256": "eea7c2a6b6e6a21664737b4ea057c6ea6ef728510b147ff74ca7f347b206bbde",
+      "bytes": 1237
+    },
+    {
+      "path": "relances/Jules_Barre.txt",
+      "sha256": "2b733e0ee6239a2939c53edaba527d75d0096709fd294e85adf8313d6adb3aa9",
+      "bytes": 1167
+    },
+    {
+      "path": "relances/Julien_Roche.csv",
+      "sha256": "1529c3decba93d6b70d749755012f761ca32fe9a8ccd3134cacb0be30a590c05",
+      "bytes": 260
+    },
+    {
+      "path": "relances/Julien_Roche.txt",
+      "sha256": "6ed6e372b904048bdc6c9d0efa60006dc2b9c89ef8803b4610b803cb2ba06c4c",
+      "bytes": 766
+    },
+    {
+      "path": "relances/kdiallo.csv",
+      "sha256": "57b1ab985cea65542fe78c325fe2f485d63f27237fbe86cfcc3ffa201b4b4285",
+      "bytes": 187
+    },
+    {
+      "path": "relances/kdiallo.txt",
+      "sha256": "eaf4cba40ebbaeb0864e729ae0e3c24a84ff2ecd3f87a18e04a6aeb0958c21c3",
+      "bytes": 756
+    },
+    {
+      "path": "relances/Laura_Carpentier.csv",
+      "sha256": "cae3626be95a6f67724fe194bb9c999bf9d0e6d392d6399e2d31d461e4bfba26",
+      "bytes": 555
+    },
+    {
+      "path": "relances/Laura_Carpentier.txt",
+      "sha256": "2f08685b325cf1a9287eca3b2c755c7a86375981b6ce238cc4ed604196ebeedf",
+      "bytes": 1007
+    },
+    {
+      "path": "relances/Lena_Faure.csv",
+      "sha256": "15d2f5df7c2a762c7fff063f0e7f00d28df1a2702e04b2fc9cde204ceb1ed313",
+      "bytes": 319
+    },
+    {
+      "path": "relances/Lena_Faure.txt",
+      "sha256": "83c4fe597627cf10139ca4ceaf0ae02dcc3f65a8695ef75fc0a65250b030414b",
+      "bytes": 762
+    },
+    {
+      "path": "relances/lrousseau.csv",
+      "sha256": "5fb7cb77387c4f1514af4cdc603bdb7e2f4a17247b3856251a92443509bf7471",
+      "bytes": 319
+    },
+    {
+      "path": "relances/lrousseau.txt",
+      "sha256": "a21bc88ec6765539d365174bb6d0273b4870bb76bf32f87a51f45d48a4681f4d",
+      "bytes": 760
+    },
+    {
+      "path": "relances/Lucas_Baron.csv",
+      "sha256": "41207c22214e0bda65113c9bc63d3958d15ff2b9ca76007da76b9bccc536ad06",
+      "bytes": 1713
+    },
+    {
+      "path": "relances/Lucas_Baron.txt",
+      "sha256": "4707719258f636b216215546da307144f9c7edbec6738dcc097aaae7eedae8df",
+      "bytes": 1312
+    },
+    {
+      "path": "relances/Lucie_Gaillard.csv",
+      "sha256": "f93bf4f0d6447edd5e74340822f4a6e6c6453e706953551766f34b47c15de803",
+      "bytes": 278
+    },
+    {
+      "path": "relances/Lucie_Gaillard.txt",
+      "sha256": "e6b67c58a80a78af81d854b351e15fd9032537c24faff8aebf0bf0141edeb5d3",
+      "bytes": 770
+    },
+    {
+      "path": "relances/Manon_Marechal.csv",
+      "sha256": "0b498393b91e0a475163017a1d69d81a3f701c79764b2f9958090f0e7afd829a",
+      "bytes": 202
+    },
+    {
+      "path": "relances/Manon_Marechal.txt",
+      "sha256": "85b36aa0cb4ec2ad7a98c8eb2f8dab9cd9fcfac49d0950e8ad587e81474cf7ad",
+      "bytes": 770
+    },
+    {
+      "path": "relances/Marion_Riviere.csv",
+      "sha256": "fd4a29e8bdf24f44e217cddbdaafd5671beed4d66b39c760ffc5f9dad6164d69",
+      "bytes": 1240
+    },
+    {
+      "path": "relances/Marion_Riviere.txt",
+      "sha256": "b6c9055ee4735fed1a9f2c9a03b22d1228c23aa8c3fa6676a6ec1b50f121e4d6",
+      "bytes": 1210
+    },
+    {
+      "path": "relances/Mathis_Leroy.csv",
+      "sha256": "b48c0c3aaa37ded09abaca3c65a56208a7dad686d92dfdb17473cb9ee5bb0b4e",
+      "bytes": 337
+    },
+    {
+      "path": "relances/Mathis_Leroy.txt",
+      "sha256": "0be6f0234782366f7f806a053c8a434adf048f935086bf99fd0e259205e4c59a",
+      "bytes": 766
+    },
+    {
+      "path": "relances/Maxime_Chevalier.csv",
+      "sha256": "713148b135539ee4515a79ed115aaf21330647cb28ee55caf5269e6a7a09b0cf",
+      "bytes": 1599
+    },
+    {
+      "path": "relances/Maxime_Chevalier.txt",
+      "sha256": "8be21918935f8e1c339ccac14b0d56e95ae275c6e911430135822aa5b872a654",
+      "bytes": 931
+    },
+    {
+      "path": "relances/mmartin.csv",
+      "sha256": "d7fe57a8104e69db5e5f3fcca72f96a9cc6f4acf051489c9a571e22976661934",
+      "bytes": 384
+    },
+    {
+      "path": "relances/mmartin.txt",
+      "sha256": "cbf6525ccd84d5de7b7ffdc3cf843da8bc6eb4d9e328548f6bd84b47e26454d9",
+      "bytes": 911
+    },
+    {
+      "path": "relances/Nicolas_Aubert.csv",
+      "sha256": "25efdf214b045ffc9fc4cc47160e83ed7dfce35e712d7c11e9ed34a72550fd63",
+      "bytes": 964
+    },
+    {
+      "path": "relances/Nicolas_Aubert.txt",
+      "sha256": "0d5a4479e9591d8162f398b9b3eb11fb1c51843dfa0fd5269b0cab64d6fefd07",
+      "bytes": 1059
+    },
+    {
+      "path": "relances/Nicolas_Perrin.csv",
+      "sha256": "5a9811c7172f3bcd43342f87fca0cde9321a5bc178b8821426993ecb78837d39",
+      "bytes": 598
+    },
+    {
+      "path": "relances/Nicolas_Perrin.txt",
+      "sha256": "60916e5fce83545cf9f7ecfaa9af1d1fb132f237f82895a6ac1a5ca3533fdd48",
+      "bytes": 1036
+    },
+    {
+      "path": "relances/Olivier_Bourgeois.csv",
+      "sha256": "4b16f8c31110104c2a2300ec62f5488f563b9c671033f77f9e27df385406ae66",
+      "bytes": 3675
+    },
+    {
+      "path": "relances/Olivier_Bourgeois.txt",
+      "sha256": "ef01ff4ba45c3aa8837ccc96698d335927f3f871edd9b2a39a2c7e58a79ad38b",
+      "bytes": 1354
+    },
+    {
+      "path": "relances/Pauline_Renard.csv",
+      "sha256": "e25849fabfe464bfa8bb42d68abdf50869655a0fcebb34e0ca05145a8648c29b",
+      "bytes": 517
+    },
+    {
+      "path": "relances/Pauline_Renard.txt",
+      "sha256": "32a5073da029015a5a362ce62c2bda7fee94470d40398bfd4844d1f99eeeadc9",
+      "bytes": 770
+    },
+    {
+      "path": "relances/pbernard.csv",
+      "sha256": "81b47eea2bb6e7c58cad7b10668810005ab31e7a53a1830d8092221e6de3e103",
+      "bytes": 354
+    },
+    {
+      "path": "relances/pbernard.txt",
+      "sha256": "0fcb6021efb60bdb2fc7c90e6afbaba8961fb48a55a91c05a5615946452ba16b",
+      "bytes": 883
+    },
+    {
+      "path": "relances/Reminders.csv",
+      "sha256": "c220ac712e9e89e209655c93c5b8e8864bd24d90e83de0142fd4d3ef9dad51f8",
+      "bytes": 4828
+    },
+    {
+      "path": "relances/rmoreau.csv",
+      "sha256": "85576e6207ceae87af4db209cc272e7c2e899bc0a922fdc4bcd3d8c8c76f65cf",
+      "bytes": 1400
+    },
+    {
+      "path": "relances/rmoreau.txt",
+      "sha256": "16929e75dea404594cffcc4bf411d4522d1cd57a52b29acd1d41ae3fb0302d01",
+      "bytes": 1266
+    },
+    {
+      "path": "relances/Sabrina_Lopes.csv",
+      "sha256": "3bab250b82adb0fb298dbdc1bad091852f241e8ba4f6d4430e07920e288bd4a9",
+      "bytes": 490
+    },
+    {
+      "path": "relances/Sabrina_Lopes.txt",
+      "sha256": "18ec1c3055b42a0525c9baf1d79cb3c1621226bd6737b0da51c88ecd98d3141f",
+      "bytes": 768
+    },
+    {
+      "path": "relances/sfontaine.csv",
+      "sha256": "98891fb35ac6d9277c934fa12b519f8882b8949905b3b4a8a53d3d89ebb9c1ef",
+      "bytes": 299
+    },
+    {
+      "path": "relances/sfontaine.txt",
+      "sha256": "420015e75ae4b2042947e1f951dd9ad7aea1c26798c6a42a0c1db8f18e49e7d0",
+      "bytes": 760
+    },
+    {
+      "path": "relances/Sofia_Brunet.csv",
+      "sha256": "2ba33491d526e43c748eaa8619276448e00467c2d12b910b88ab76c49a1e6704",
+      "bytes": 1192
+    },
+    {
+      "path": "relances/Sofia_Brunet.txt",
+      "sha256": "a25a3afd7e894cca6de560c5fe01205483de01cd53341f1afe74af16017672e6",
+      "bytes": 1012
+    },
+    {
+      "path": "relances/Stella_Laporte.csv",
+      "sha256": "386a0f7559f5425aceeea1a8863a5c79f9f27a128871785c8cb9e3c7aeeab17f",
+      "bytes": 1102
+    },
+    {
+      "path": "relances/Stella_Laporte.txt",
+      "sha256": "58b57bd6b467f00ec7ff405bee674247e923c61c0cd6856e25ccee5a840e717f",
+      "bytes": 869
+    },
+    {
+      "path": "relances/tgirard.csv",
+      "sha256": "9c732f4889b43c598eed687c72fb3f7899f3d62f92539bd43122b37ffd1bbf9e",
+      "bytes": 201
+    },
+    {
+      "path": "relances/tgirard.txt",
+      "sha256": "98193c646fc7367cc3a397c6c044158a2f46246785ea950ee7b4ffa543f16460",
+      "bytes": 756
+    },
+    {
+      "path": "relances/tnoel.csv",
+      "sha256": "5290dd51e6f5567d60d196b6f2a0faf8d2d46f9211e94f13160737a2507ab8c6",
+      "bytes": 196
+    },
+    {
+      "path": "relances/tnoel.txt",
+      "sha256": "5d6ae5756197f20e7b6f35663112f88670cf6c80b022a63263767402807d4438",
+      "bytes": 752
+    },
+    {
+      "path": "relances/Victor_Navarro.csv",
+      "sha256": "d6c760df1bfd4784020fc22ecedc95a7c70c9f5f423a0bf9ecc1817ca8ec029b",
+      "bytes": 692
+    },
+    {
+      "path": "relances/Victor_Navarro.txt",
+      "sha256": "84211adf5ba4338b05ecd7dc60171761eb84faec77c0713c7472ebeee8062bfe",
+      "bytes": 770
+    },
+    {
+      "path": "relances/vlefevre.csv",
+      "sha256": "c59e6f314acc3bb9cbb6463b730dbdf7c7d7400cd956554901cf63c85e72b1fa",
+      "bytes": 251
+    },
+    {
+      "path": "relances/vlefevre.txt",
+      "sha256": "e3979c316afc0c68b1e0e853c51de7272c6e060f5367b0bed072b04e58596f51",
+      "bytes": 758
+    },
+    {
+      "path": "relances/ymichel.csv",
+      "sha256": "5465baed275a927df300f77edade6e76367b18c51741ed3c7cd489fd3b55baa1",
+      "bytes": 366
+    },
+    {
+      "path": "relances/ymichel.txt",
+      "sha256": "33ab70ee269d99df72932ea1d857ecd62204c20ad1c9baafed44d41866aeddd8",
+      "bytes": 756
+    }
+  ]
+}
