@@ -1,0 +1,168 @@
+{
+  "Comment": "GÉNÉRÉ par Update-AppCriticality.ps1 à partir de app-criteria.json, de l'audit des rôles et de sod-rules.json : ne pas modifier à la main, modifier les critères.",
+  "Levels": {
+    "Très élevé": "Impact financier direct (paiement, crédit, trésorerie, cartes) ou obligation réglementaire forte (LCB-FT). Recertification semestrielle, écarts corrigés sous 15 jours.",
+    "Élevé": "Données sensibles, rôles à privilèges ou règle SoD validée. Recertification semestrielle, écarts corrigés sous 30 jours.",
+    "Non sensible": "Aucun des critères. Recertification annuelle, écarts corrigés sous 30 jours."
+  },
+  "Applications": [
+    {
+      "Application": "CoreBanking",
+      "Criticality": "Très élevé",
+      "Criteria": "impact financier, données sensibles, rôles à privilèges, règle SoD validée",
+      "Note": "Tenue des comptes clients"
+    },
+    {
+      "Application": "Credit",
+      "Criticality": "Très élevé",
+      "Criteria": "impact financier, données sensibles, rôles à privilèges, règle SoD validée",
+      "Note": "Octroi de financements"
+    },
+    {
+      "Application": "ERP",
+      "Criticality": "Très élevé",
+      "Criteria": "impact financier, données sensibles, rôles à privilèges, règle SoD validée",
+      "Note": "Commandes et fournisseurs"
+    },
+    {
+      "Application": "KYC-LCBFT",
+      "Criticality": "Très élevé",
+      "Criteria": "réglementaire (LCB-FT), données sensibles, rôles à privilèges, règle SoD validée",
+      "Note": "Connaissance client et lutte anti-blanchiment"
+    },
+    {
+      "Application": "Monetique",
+      "Criticality": "Très élevé",
+      "Criteria": "impact financier, données sensibles, rôles à privilèges",
+      "Note": "Gestion des cartes et oppositions"
+    },
+    {
+      "Application": "Paiements-SEPA",
+      "Criticality": "Très élevé",
+      "Criteria": "impact financier, rôles à privilèges, règle SoD validée",
+      "Note": "Émission et validation des virements"
+    },
+    {
+      "Application": "Tresorerie-Marches",
+      "Criticality": "Très élevé",
+      "Criteria": "impact financier, rôles à privilèges, règle SoD validée",
+      "Note": "Opérations de marché et règlements"
+    },
+    {
+      "Application": "Achats",
+      "Criticality": "Élevé",
+      "Criteria": "rôles à privilèges, règle SoD validée",
+      "Note": "Engagement des dépenses"
+    },
+    {
+      "Application": "Comptabilite",
+      "Criticality": "Élevé",
+      "Criteria": "données sensibles, rôles à privilèges, règle SoD validée",
+      "Note": "Écritures comptables"
+    },
+    {
+      "Application": "CRM",
+      "Criticality": "Élevé",
+      "Criteria": "données sensibles, rôles à privilèges, règle SoD validée",
+      "Note": "Données clients"
+    },
+    {
+      "Application": "DevOps",
+      "Criticality": "Élevé",
+      "Criteria": "rôles à privilèges, règle SoD validée",
+      "Note": "Pipelines de mise en production"
+    },
+    {
+      "Application": "Helpdesk",
+      "Criticality": "Élevé",
+      "Criteria": "rôles à privilèges",
+      "Note": "Traitement des tickets utilisateurs"
+    },
+    {
+      "Application": "IAM-Portail",
+      "Criticality": "Élevé",
+      "Criteria": "données sensibles, règle SoD validée",
+      "Note": "Demandes et attribution des accès de tous les salariés"
+    },
+    {
+      "Application": "ITSM",
+      "Criticality": "Élevé",
+      "Criteria": "rôles à privilèges, règle SoD validée",
+      "Note": "Administration de l'infrastructure"
+    },
+    {
+      "Application": "Juridique",
+      "Criticality": "Élevé",
+      "Criteria": "données sensibles, rôles à privilèges",
+      "Note": "Dossiers juridiques confidentiels"
+    },
+    {
+      "Application": "RH",
+      "Criticality": "Élevé",
+      "Criteria": "données sensibles, rôles à privilèges",
+      "Note": "Données personnelles des salariés"
+    },
+    {
+      "Application": "Risques",
+      "Criticality": "Élevé",
+      "Criteria": "données sensibles, rôles à privilèges",
+      "Note": "Indicateurs et limites de risque"
+    },
+    {
+      "Application": "SecOps",
+      "Criticality": "Élevé",
+      "Criteria": "rôles à privilèges, règle SoD validée",
+      "Note": "Outils de sécurité et journaux"
+    },
+    {
+      "Application": "SIRH",
+      "Criticality": "Élevé",
+      "Criteria": "données sensibles, rôles à privilèges, règle SoD validée",
+      "Note": "Données personnelles des salariés"
+    },
+    {
+      "Application": "Support-N3",
+      "Criticality": "Élevé",
+      "Criteria": "rôles à privilèges",
+      "Note": "Accès technique aux environnements"
+    },
+    {
+      "Application": "Marketing",
+      "Criticality": "Non sensible",
+      "Criteria": "aucun critère",
+      "Note": "Campagnes marketing"
+    }
+  ],
+  "AdminTools": [
+    {
+      "Application": "Bastion",
+      "Criticality": "Très élevé",
+      "Criteria": "attribue ou ouvre des accès : toutes les applications de l'annuaire, dont Très élevé (CoreBanking, Credit, ERP…) ; données sensibles",
+      "Note": "Bastion d'administration (Apache Guacamole) : sessions RDP sur le contrôleur de domaine, mot de passe injecté depuis le coffre"
+    },
+    {
+      "Application": "Coffre et JIT",
+      "Criticality": "Très élevé",
+      "Criteria": "attribue ou ouvre des accès : toutes les applications de l'annuaire, dont Très élevé (CoreBanking, Credit, ERP…) ; données sensibles",
+      "Note": "Accès juste-à-temps aux groupes à privilège et coffre des secrets des comptes de service et d'administration"
+    },
+    {
+      "Application": "midPoint",
+      "Criticality": "Très élevé",
+      "Criteria": "attribue ou ouvre des accès : toutes les applications de l'annuaire, dont Très élevé (CoreBanking, Credit, ERP…) ; données sensibles",
+      "Note": "Outil IGA : attribue et retire les rôles, écrit dans l'annuaire"
+    },
+    {
+      "Application": "Okta",
+      "Criticality": "Très élevé",
+      "Criteria": "attribue ou ouvre des accès : midPoint, Bastion, Wazuh, CoreBanking, CRM, Marketing, dont Très élevé (Bastion, CoreBanking, midPoint) ; données sensibles",
+      "Note": "Fournisseur d'identité : SSO et MFA de midPoint, du bastion, de Wazuh et des applications du lab"
+    },
+    {
+      "Application": "Wazuh",
+      "Criticality": "Élevé",
+      "Criteria": "données sensibles",
+      "Note": "SIEM : journaux de sécurité de l'annuaire et d'Okta, alertes de contournement (RDP hors bastion, privilège hors JIT)"
+    }
+  ]
+}
