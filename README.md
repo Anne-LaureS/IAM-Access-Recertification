@@ -754,6 +754,83 @@ Après remédiation, dans le [dashboard des KPI du programme](https://anne-laure
 
 <img src="screenshots/nhi-dashboard.png" alt="KPI du programme après remédiation : 7 identités conformes sur 13, 2 désactivées, 4 à traiter avec leur propriétaire" width="520">
 
+## 🗂️ Structure du repo
+
+```text
+IAM-Access-Recertification/
+├── .github/                                     # CI GitHub Actions (tests 5.1 et 7) (2 fichiers)
+├── campagne-2/                                  # campagne 2 (close et scellée)
+│   ├── cloture/                                 # liste des révocations, qualité, preuve d'audit (4 fichiers)
+│   ├── regles/                                  # copie des règles appliquées (7 fichiers)
+│   ├── relances/                                # messages de relance (79 fichiers)
+│   ├── CertificationCampaign.csv                # lignes et décisions
+│   ├── SEAL.json                                # sceau : empreinte SHA-256 de chaque fichier
+│   └── SoD_Violations.csv                       # violations SoD
+├── cmdb-lab/                                    # mini-CMDB du lab (propriétaires, criticité) (6 fichiers)
+├── micro-certifications/                        # micro-certifications des Movers (1 fichier)
+├── midpoint-lab/                                # lab midPoint (comparaison avec un outil IGA) (63 fichiers)
+├── nhi/                                         # revue des identités non humaines (5 fichiers)
+├── releves/                                     # relevés datés de l'annuaire (39 fichiers)
+├── sample-data/                                 # données du lab pour rejouer la chaîne (14 fichiers)
+├── screenshots/                                 # captures (12 fichiers)
+├── tests/                                       # tests Pester
+│   ├── Nhi.Tests.ps1                            # identités non humaines
+│   ├── Quality.Tests.ps1                        # analyse statique de tous les scripts (PSScriptAnalyzer)
+│   ├── Regression.Tests.ps1                     # chaîne rejouée, campagne 2 avec ses règles
+│   ├── Releve.Tests.ps1                         # relevé daté
+│   ├── Revocation.Tests.ps1                     # révocations hors délai, compte orphelin
+│   ├── Rules.Tests.ps1                          # criticité, SoD, campagne, clôture
+│   ├── Seal.Tests.ps1                           # scellement des campagnes
+│   └── TestHelpers.ps1                          # doublures communes aux tests
+├── .gitattributes                               # fins de ligne
+├── admin-tools.json                             # outils d'administration des accès
+├── Alibi_Roles_Candidates.csv                   # rôles alibi candidats
+├── app-criteria.json                            # critères de criticité
+├── app-criticality.json                         # criticité par application
+├── app-owners.json                              # propriétaires et suppléants
+├── Build-HrReferential.ps1                      # construit le référentiel RH du lab
+├── Campaign_Evidence.json                       # preuve d'audit de la campagne 1
+├── CampaignSeal.Common.ps1                      # fonctions communes du scellement
+├── Candidate_SoD_Rules_Archetypes_Evidence.csv  # preuves des règles par archétype
+├── Candidate_SoD_Rules_Archetypes.json          # règles candidates par archétype
+├── Candidate_SoD_Rules_Evidence.csv             # preuves des règles candidates
+├── Candidate_SoD_Rules.json                     # règles SoD candidates
+├── CertificationCampaign.csv                    # campagne 1 : une ligne par personne et accès
+├── Complete-CertificationCampaign.ps1           # clôture : révocations, qualité de la revue, preuve d'audit
+├── Disable-OrphanAccount.ps1                    # désactive un compte orphelin
+├── Dormant_Accounts.csv                         # comptes dormants
+├── Find-AlibiRoles.ps1                          # repère les rôles définis mais peu ou pas utilisés (alibi)
+├── Find-CandidateSoDRules.ps1                   # propose des règles SoD à partir des cumuls réels
+├── Find-CrossAppAdminOverlap.ps1                # repère les cumuls d'un rôle d'administration entre applications (règles SoD candidates)
+├── Find-DormantAccounts.ps1                     # repère les comptes dormants
+├── Find-SoDViolations.ps1                       # détecte les violations SoD, dérogations et échéances comprises
+├── Get-NonHumanIdentityReview.ps1               # revue des identités non humaines
+├── Invoke-Revocation.ps1                        # applique les retraits de groupe (aperçu, puis -Apply)
+├── LICENSE                                      # Licence MIT
+├── New-CertificationCampaign.ps1                # génère la campagne : reviewer, score, priorité
+├── New-MoverMicroCertification.ps1              # micro-certification d'un Mover
+├── New-Releve.ps1                               # relevé daté de l'annuaire, en lecture seule
+├── New-ReviewReminders.ps1                      # relances par reviewer (fichiers, envoi SMTP en option)
+├── nhi-policy.json                              # politique des identités non humaines
+├── PSScriptAnalyzerSettings.psd1                # réglages de l'analyse statique
+├── README.md                                    # ce document
+├── Remediation_Actions.csv                      # révocations de la campagne 1 et leurs échéances
+├── Remediation_Execution_Log.csv                # retraits exécutés (tickets)
+├── Remediation_Verification.csv                 # vérification des révocations
+├── Review_Quality.csv                           # qualité de la revue
+├── Seal-Campaign.ps1                            # scelle une campagne close (SEAL.json)
+├── SoD_Violations.csv                           # violations SoD de la campagne 1
+├── sod-archetypes.json                          # archétypes de rôles pour les règles SoD
+├── sod-exceptions.json                          # dérogations SoD datées
+├── sod-rules-examples.json                      # exemples de règles
+├── sod-rules.json                               # règles SoD validées
+├── Sync-FromCmdb.ps1                            # fait de la CMDB la source de vérité des applications
+├── Test-CampaignSeal.ps1                        # vérifie qu'une campagne scellée est intacte
+├── Test-RemediationApplied.ps1                  # compare les révocations décidées à l'annuaire
+├── Untreated_Actions.csv                        # lignes non traitées et décision par défaut
+└── Update-AppCriticality.ps1                    # déduit la criticité des applications
+```
+
 ## ✅ Tests
 
 Chaque push et chaque pull request lancent les tests ([`tests/`](tests/), Pester) sous **Windows
