@@ -571,8 +571,14 @@ avec les mêmes règles :
 
 Les 4 lignes et les 3 violations Critique en moins sont exactement les révocations vérifiées : les
 cumuls Paiements de `David Fabre`, Trésorerie d'`Elodie Loiseau` et Admin Coeur bancaire +
-validateur Paiements de `Cecile Durand`, et l'ancien accès CRM de `Hugo Guerin`. C'est le début d'un
-historique : un suivi dans le temps demande des campagnes réellement menées à leur terme.
+validateur Paiements de `Cecile Durand`, et l'ancien accès CRM de `Hugo Guerin`. C'est le début d'un historique, et la campagne 2 a été menée à son terme.
+
+**Campagne 2 menée à son terme (19/12/2026).** Les décisions ont été saisies dans le cockpit PilotIAM (le responsable de
+l'application décide, l'équipe IAM approuve), puis la campagne a été close et scellée : 173 lignes, 37 approuvées, 6 révocations
+décidées, 130 non traitées (91 révocations par défaut, échues à 15 ou 30 jours, et 39 escalades). Cinq cumuls SoD ont été levés
+par une révocation (`Bastien Henry`, `Maxime Chevalier`, `Lucie Gaillard`, `Julie Masson`, `Zoe Petit`) ; huit cumuls maintenus par
+approbation ressortent dans `campagne-2/cloture/Review_Quality.csv`. Les six retraits du jour (`REM-2026-084` à `089`) sont vérifiés
+par le relevé du soir (`releves/2026-12-19-2`). Le dossier est scellé par `campagne-2/SEAL.json` (92 fichiers).
 
 Le **référentiel RH** ([`HR_Referential.csv`](sample-data/HR_Referential.csv), 97 comptes) est
 reconstruit par `Build-HrReferential.ps1` à partir d'un état de base (24 personnes), des flux RH de
@@ -768,6 +774,7 @@ donner le même dans les deux.
 | [`Regression.Tests.ps1`](tests/Regression.Tests.ps1) | La chaîne complète rejouée sur les données d'exemple : chaque fichier versionné (violations SoD, rôles alibi, comptes dormants, campagne, révocations, preuve d'audit) en est exactement le résultat. Ces fichiers alimentent le [dashboard des KPI du programme](https://anne-laures.github.io/IAM-Governance-Roadmap/kpi.html) : un changement de comportement est vu avant que les chiffres publiés ne divergent |
 | [`Revocation.Tests.ps1`](tests/Revocation.Tests.ps1) | `Invoke-Revocation.ps1` sur un annuaire factice : rien sans `-Apply`, seules les lignes hors délai, aucun choix entre homonymes ; `Disable-OrphanAccount.ps1` : seuls les rôles applicatifs sont retirés, puis le compte est désactivé et le retrait consigné |
 | [`Releve.Tests.ps1`](tests/Releve.Tests.ps1) | `New-Releve.ps1` avec des outils d'audit factices : quatre fichiers, seuls les comptes désactivés, aucun écrasement, rien de laissé si l'audit est incomplet |
+| [`Seal.Tests.ps1`](tests/Seal.Tests.ps1) | Le scellement : empreinte de chaque fichier, refus d'un second scellement, détection d'un fichier modifié, retiré ou ajouté, et contrôle de toute campagne scellée du dépôt |
 | [`Quality.Tests.ps1`](tests/Quality.Tests.ps1) | Analyse statique (PSScriptAnalyzer) de tous les scripts, zéro avertissement avec les réglages de [`PSScriptAnalyzerSettings.psd1`](PSScriptAnalyzerSettings.psd1), et encodage UTF-8 avec BOM (sans lui, Windows PowerShell 5.1 lit mal les accents) |
 
 Le contenu des fichiers est comparé ligne à ligne, sans tenir compte de leur ordre : à score égal,
