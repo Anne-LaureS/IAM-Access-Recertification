@@ -119,3 +119,25 @@ Describe 'Revue des identités non humaines rejouée sur le relevé du 2026-11-2
         Assert-SameRows $out (Join-Path $script:RepoRoot 'nhi\NHI_Review.csv')
     }
 }
+
+Describe 'Campagne 2 rejouée avec ses propres règles (campagne-2/regles)' {
+    BeforeAll {
+        $R = $script:RepoRoot; $G = "$R\campagne-2\regles"
+        $Audit2 = Join-Path $R 'sample-data\apres-remediation\Audit_ResolveNested.csv'
+        $Out2 = Join-Path $TestDrive 'campagne2'; New-Item -ItemType Directory $Out2 -Force | Out-Null
+        Push-Location $Out2
+        Invoke-Quiet 'Find-SoDViolations.ps1' @{
+            AuditCsv = $Audit2; SoDRulesJson = "$G\sod-rules.json"; ExceptionsJson = "$G\sod-exceptions.json"
+            AppCriticalityJson = "$G\app-criticality.json"; AsOf = [datetime]'2026-11-28' }
+        Invoke-Quiet 'New-CertificationCampaign.ps1' @{
+            AuditCsv = $Audit2; AppCriticalityJson = "$G\app-criticality.json"; AppOwnersJson = "$G\app-owners.json"
+            SoDViolationsCsv = "$Out2\SoD_Violations.csv"; DormantAccountsCsv = "$R\Dormant_Accounts.csv"
+            PreviousCampaignCsv = "$R\campagne-2\CertificationCampaign.csv"; OutputCsv = "$Out2\CertificationCampaign.csv" }
+        Pop-Location
+    }
+    It 'reproduit campagne-2/SoD_Violations.csv' { Assert-SameRows "$Out2\SoD_Violations.csv" "$R\campagne-2\SoD_Violations.csv" }
+    It 'reproduit campagne-2/CertificationCampaign.csv, décisions comprises' { Assert-SameRows "$Out2\CertificationCampaign.csv" "$R\campagne-2\CertificationCampaign.csv" }
+    It 'garde dans son dossier les règles validées le 2026-12-19' {
+        @(Import-Csv "$R\campagne-2\SoD_Violations.csv" -Encoding UTF8 | Where-Object Status -ne 'Validée').Count | Should -Be 2
+    }
+}

@@ -5,9 +5,11 @@ Bonjour,
 
 La campagne de recertification des accès est ouverte. Merci de décider chacune des lignes ci-jointes avant le 28/12/2026.
 
-Lignes à décider : 8 sur 8, dont 2 de priorité Haute (à traiter en premier).
+Lignes à décider : 8 sur 8, dont 4 de priorité Haute (à traiter en premier).
 Priorité Haute :
   - hlemoine / ERP-Admin : Révoquer l'un des deux rôles du cumul (ERP — Admin ERP + accès Comptabilite)
+  - Gaspard Fleury / ERP-Approbateur : Révoquer l'un des deux rôles du cumul (ERP — Modification des tiers + Approbateur)
+  - Gaspard Fleury / ERP-ModificationTiers : Révoquer l'un des deux rôles du cumul (ERP — Modification des tiers + Approbateur)
   - jdupont / ERP-Utilisateur : Révoquer l'un des deux rôles du cumul (Comptabilité — Admin Comptabilite + accès ERP)
 
 Pour chaque ligne : Decision = Approve ou Revoke, DecidedOn = date de la décision, Comment si l'accès est maintenu malgré une recommandation de révocation.
