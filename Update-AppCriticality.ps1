@@ -172,7 +172,7 @@ $out = [ordered]@{
 }
 if ($toolsOut.Count) { $out.AdminTools = $toolsOut }
 $utf8 = New-Object System.Text.UTF8Encoding($false)
-[IO.File]::WriteAllText((Join-Path (Get-Location) $OutputJson), ($out | ConvertTo-Json -Depth 5), $utf8)
+[IO.File]::WriteAllText($(if ([IO.Path]::IsPathRooted($OutputJson)) { $OutputJson } else { Join-Path (Get-Location) $OutputJson }), ($out | ConvertTo-Json -Depth 5), $utf8)
 
 Write-Host "=== Criticité déduite pour $($result.Count) applications -> $OutputJson ===" -ForegroundColor Green
 $result | Group-Object Criticality | Sort-Object { $order[$_.Name] } |
