@@ -25,7 +25,7 @@ Puis ouvrir http://localhost:8090 dans le navigateur.
 
 ## 🖥️ Interface
 
-Le catalogue des 21 applications, avec une synthèse, une recherche (application ou personne) et des
+Le catalogue des applications (21 à l'origine, une de plus à chaque application intégrée au lab), avec une synthèse, une recherche (application ou personne) et des
 filtres par critère déclaré :
 
 ![Catalogue des applications dans l'interface de la CMDB](../screenshots/cmdb-interface-catalogue.png)
@@ -82,7 +82,7 @@ Exemple, testé depuis l'API : le propriétaire de Marketing change, et des donn
 déclarées.
 
 ```
-CMDB http://localhost:8090 : 21 applications, 5 outils d'administration des accès (catalogue mis à jour le 2026-11-29)
+CMDB http://localhost:8090 : 22 applications, 5 outils d'administration des accès (catalogue mis à jour le 2026-12-20)
   ~ Marketing : SensitiveData False -> True (relancer Update-AppCriticality.ps1)
   ~ Marketing : propriétaire ymichel -> tgirard
   ~ Marketing : suppléant tgirard -> ymichel
@@ -115,6 +115,6 @@ python -B cmdb-lab/tests/test_server.py
 
 - Pas d'authentification ni d'historique des modifications : acceptable pour un service qui n'écoute
   que sur `127.0.0.1`, pas pour une vraie CMDB, qui trace qui a changé quoi.
-- Pas de création ni de suppression d'application depuis l'interface : le périmètre des 21
-  applications vient de l'audit de l'annuaire.
+- Pas de création ni de suppression d'application depuis l'interface : le périmètre des
+  applications vient de l'audit de l'annuaire (21 à l'origine ; HealthSide, créée le 20/12/2026 par `New-LabApplication.ps1`, est la 22e).
 - MailHog garde les messages en mémoire : ils disparaissent à l'arrêt du conteneur.

@@ -59,7 +59,10 @@ class CmdbApi(unittest.TestCase):
     def test_etat_compte_applications_et_outils(self):
         status, body = self.call("GET", "/api/health")
         self.assertEqual(status, 200)
-        self.assertEqual((body["applications"], body["adminTools"]), (21, 5))
+        # Le catalogue du dépôt grandit avec les applications du lab : le test compte ce que le fichier contient.
+        with open(os.path.join(LAB, "cmdb-data.json"), encoding="utf-8") as f:
+            expected = json.load(f)
+        self.assertEqual((body["applications"], body["adminTools"]), (len(expected["Applications"]), len(expected["AdminTools"])))
 
     def test_une_application_sans_tenir_compte_de_la_casse(self):
         status, body = self.call("GET", "/api/applications/paiements-sepa")
