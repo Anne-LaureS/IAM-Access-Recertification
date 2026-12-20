@@ -1,5 +1,5 @@
 {
-  "Comment": "Propriétaire et suppléant de chaque application : ils revoient les accès de la campagne de recertification. Personnes du lab expérimental. Règle d'attribution (New-CertificationCampaign.ps1) : le propriétaire revoit ; s'il est lui-même le titulaire de l'accès, la ligne passe au suppléant ; si le suppléant l'est aussi, au comité des accès. Généré par Sync-FromCmdb.ps1 depuis la CMDB (http://localhost:8090, catalogue du 2026-11-29) : ne pas modifier à la main, modifier la CMDB.",
+  "Comment": "Propriétaire et suppléant de chaque application : ils revoient les accès de la campagne de recertification. Personnes du lab expérimental. Règle d'attribution (New-CertificationCampaign.ps1) : le propriétaire revoit ; s'il est lui-même le titulaire de l'accès, la ligne passe au suppléant ; si le suppléant l'est aussi, au comité des accès. Généré par Sync-FromCmdb.ps1 depuis la CMDB (http://localhost:8090, catalogue du 2026-12-20) : ne pas modifier à la main, modifier la CMDB.",
   "AccessCommittee": "Comité des accès (RSSI)",
   "AccessCommitteeEmail": "comite-acces@society.local",
   "Applications": [
@@ -23,6 +23,7 @@
     { "Application": "Support-N3", "Owner": "Bertrand Caron", "OwnerEmail": "bcaron@society.local", "Backup": "Julien Roche", "BackupEmail": "jroche@society.local" },
     { "Application": "Helpdesk", "Owner": "Lucie Gaillard", "OwnerEmail": "lgaillard@society.local", "Backup": "Mathis Leroy", "BackupEmail": "mleroy@society.local" },
     { "Application": "Marketing", "Owner": "ymichel", "OwnerEmail": "ymichel@society.local", "Backup": "tgirard", "BackupEmail": "tgirard@society.local" },
-    { "Application": "IAM-Portail", "Owner": "Lucas Baron", "OwnerEmail": "lbaron@society.local", "Backup": "Hamza Cherif", "BackupEmail": "hcherif@society.local" }
+    { "Application": "IAM-Portail", "Owner": "Lucas Baron", "OwnerEmail": "lbaron@society.local", "Backup": "Hamza Cherif", "BackupEmail": "hcherif@society.local" },
+    { "Application": "HealthSide", "Owner": "Danielle Mirosmenil", "OwnerEmail": "dmirosmenil@society.local", "Backup": "Mathis Leroy", "BackupEmail": "mleroy@society.local" }
   ]
 }

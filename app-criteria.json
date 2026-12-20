@@ -1,5 +1,5 @@
 {
-  "Comment": "Critères de criticité DÉCLARÉS par le métier ou le propriétaire de l'application : ce que l'annuaire ne peut pas dire. Les deux autres critères (rôles à privilèges, règle SoD validée) sont détectés par Update-AppCriticality.ps1, qui en déduit app-criticality.json. Généré par Sync-FromCmdb.ps1 depuis la CMDB (http://localhost:8090, catalogue du 2026-11-29) : ne pas modifier à la main, modifier la CMDB.",
+  "Comment": "Critères de criticité DÉCLARÉS par le métier ou le propriétaire de l'application : ce que l'annuaire ne peut pas dire. Les deux autres critères (rôles à privilèges, règle SoD validée) sont détectés par Update-AppCriticality.ps1, qui en déduit app-criticality.json. Généré par Sync-FromCmdb.ps1 depuis la CMDB (http://localhost:8090, catalogue du 2026-12-20) : ne pas modifier à la main, modifier la CMDB.",
   "Levels": {
     "Très élevé": "Impact financier direct (paiement, crédit, trésorerie, cartes) ou obligation réglementaire forte (LCB-FT). Recertification semestrielle, écarts corrigés sous 15 jours.",
     "Élevé": "Données sensibles, rôles à privilèges ou règle SoD validée. Recertification semestrielle, écarts corrigés sous 30 jours.",
@@ -26,6 +26,7 @@
     { "Application": "Support-N3", "FinancialImpact": false, "Regulatory": "", "SensitiveData": false, "Note": "Accès technique aux environnements" },
     { "Application": "Helpdesk", "FinancialImpact": false, "Regulatory": "", "SensitiveData": false, "Note": "Traitement des tickets utilisateurs" },
     { "Application": "Marketing", "FinancialImpact": false, "Regulatory": "", "SensitiveData": false, "Note": "Campagnes marketing" },
-    { "Application": "IAM-Portail", "FinancialImpact": false, "Regulatory": "", "SensitiveData": true, "Note": "Demandes et attribution des accès de tous les salariés" }
+    { "Application": "IAM-Portail", "FinancialImpact": false, "Regulatory": "", "SensitiveData": true, "Note": "Demandes et attribution des accès de tous les salariés" },
+    { "Application": "HealthSide", "FinancialImpact": false, "Regulatory": "RGPD, données de santé, secret médical", "SensitiveData": true, "Note": "Santé des employés : dossiers à caractère très secret" }
   ]
 }
