@@ -155,11 +155,49 @@ foreach ($m in $memberPairs) {
     else { Write-Journal 'Membre' "$($m.Login) -> $($m.Group)" 'EXISTE' }
 }
 
-# Fiche de la CMDB : ajoutée en dernier, quand l'annuaire est en place.
+# Fiche de la CMDB : ajoutée en dernier, quand l'annuaire est en place. Insertion dans le texte, sans réécrire le fichier :
+# ConvertTo-Json reformate tout le catalogue (indentation, apostrophes) et noie le changement dans le diff.
 if ($cmdb) {
-    $cmdb.Applications = @($cmdb.Applications) + [pscustomobject]$entry
-    $cmdb.Updated = (Get-Date).ToString('yyyy-MM-dd')
-    [IO.File]::WriteAllText($CmdbDataJson, (($cmdb | ConvertTo-Json -Depth 8) + "`n"), (New-Object Text.UTF8Encoding($false)))
+    function ConvertTo-JsonString([string]$Value) { '"' + $Value.Replace('\', '\\').Replace('"', '\"') + '"' }
+    function ConvertTo-JsonBool($Value) { if ($Value) { 'true' } else { 'false' } }
+    $bc = $entry.BusinessCriteria; $o = $entry.Owner; $bk = $entry.Backup
+    $lines = @(
+        '    {',
+        ('      "Name": ' + (ConvertTo-JsonString $entry.Name) + ','),
+        ('      "Description": ' + (ConvertTo-JsonString $entry.Description) + ','),
+        ('      "Status": ' + (ConvertTo-JsonString $entry.Status) + ','),
+        '      "BusinessCriteria": {',
+        ('        "FinancialImpact": ' + (ConvertTo-JsonBool $bc.FinancialImpact) + ','),
+        ('        "Regulatory": ' + (ConvertTo-JsonString $bc.Regulatory) + ','),
+        ('        "SensitiveData": ' + (ConvertTo-JsonBool $bc.SensitiveData)),
+        '      },',
+        '      "Owner": {',
+        ('        "Name": ' + (ConvertTo-JsonString $o.Name) + ','),
+        ('        "Login": ' + (ConvertTo-JsonString $o.Login) + ','),
+        ('        "Email": ' + (ConvertTo-JsonString $o.Email)),
+        '      },',
+        '      "Backup": {',
+        ('        "Name": ' + (ConvertTo-JsonString $bk.Name) + ','),
+        ('        "Login": ' + (ConvertTo-JsonString $bk.Login) + ','),
+        ('        "Email": ' + (ConvertTo-JsonString $bk.Email)),
+        '      }',
+        '    }')
+    $block = $lines -join "`n"
+    $raw = [IO.File]::ReadAllText($CmdbDataJson, [Text.Encoding]::UTF8)
+    $eol = if ($raw.Contains("`r`n")) { "`r`n" } else { "`n" }
+    $raw = $raw.Replace("`r`n", "`n")
+    # Fin du tableau « Applications » : crochet fermant correspondant, en ignorant ceux des chaînes.
+    $start = $raw.IndexOf('"Applications"'); $open = if ($start -ge 0) { $raw.IndexOf('[', $start) } else { -1 }
+    $depth = 0; $inStr = $false; $end = -1
+    for ($i = $open; $open -ge 0 -and $i -lt $raw.Length; $i++) {
+        $c = $raw[$i]
+        if ($inStr) { if ($c -eq '\') { $i++ } elseif ($c -eq '"') { $inStr = $false }; continue }
+        if ($c -eq '"') { $inStr = $true } elseif ($c -eq '[') { $depth++ } elseif ($c -eq ']') { $depth--; if ($depth -eq 0) { $end = $i; break } }
+    }
+    if ($end -lt 0) { throw "Tableau Applications introuvable dans $CmdbDataJson : fiche à inscrire à la main." }
+    $raw = $raw.Substring(0, $end).TrimEnd() + ",`n" + $block + "`n  " + $raw.Substring($end)
+    $raw = [regex]::Replace($raw, '("Updated":\s*)"[^"]*"', ('$1"' + (Get-Date).ToString('yyyy-MM-dd') + '"'), 1)
+    [IO.File]::WriteAllText($CmdbDataJson, $raw.Replace("`n", $eol), (New-Object Text.UTF8Encoding($false)))
     Write-Journal 'CMDB' $CmdbDataJson 'CRÉÉ'
 } else { Write-Warning "Catalogue CMDB introuvable ($CmdbDataJson) : fiche à inscrire à la main." }
 

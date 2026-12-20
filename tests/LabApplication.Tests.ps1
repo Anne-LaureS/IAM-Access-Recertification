@@ -81,6 +81,20 @@ Describe 'Nouvelle application du lab' {
         ($j | Select-Object -First 1).CreatedBy | Should -Be 'LAB\operateur'
     }
 
+    It 'inscrit la fiche en une insertion de texte : le reste du catalogue garde sa mise en forme' {
+        $orig = "{`n  `"Comment`": `"L'équipe d'accès`",`n  `"Updated`": `"2026-11-29`",`n  `"Applications`": [`n    {`n      `"Name`": `"Achats`",`n      `"Description`": `"Dépenses de l'entreprise [x]`"`n    }`n  ],`n  `"AdminTools`": []`n}`n"
+        [IO.File]::WriteAllText($script:Cmdb, $orig.Replace("`n", "`r`n"), (New-Object Text.UTF8Encoding($false)))
+        Invoke-Tool -Apply -Confirmation 'CREER Fidelite'
+        $new = [IO.File]::ReadAllText($script:Cmdb)
+        $new | Should -Match "`r`n" -Because 'les fins de ligne du fichier sont conservées'
+        $kept = ($orig.Replace("`n", "`r`n") -split "`r`n") | Where-Object { $_ -and $_ -notmatch 'Updated' }
+        foreach ($l in $kept) { $new | Should -Match ([regex]::Escape($l)) -Because "ligne conservée : $l" }
+        $new | Should -Match '"Updated": "\d{4}-\d{2}-\d{2}"'
+        $c = $new | ConvertFrom-Json
+        @($c.Applications).Name | Should -Be @('Achats', 'Fidelite')
+        $c.AdminTools | Should -BeNullOrEmpty
+    }
+
     It 'laisse tel quel un groupe qui existe déjà, sans le recréer' {
         $global:Groups['Fidelite-Lecture'] = @('jdupont'); $global:Ous = @('Fidelite')
         Invoke-Tool -Apply -Confirmation 'CREER Fidelite'

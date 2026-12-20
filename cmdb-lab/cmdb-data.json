@@ -1,6 +1,6 @@
 {
   "Comment": "Catalogue des applications du lab (données du lab expérimental) : propriétaire, suppléant et critères de criticité déclarés par le métier. Source de vérité de app-criteria.json et app-owners.json, régénérés par Sync-FromCmdb.ps1.",
-  "Updated": "2026-11-29",
+  "Updated": "2026-12-20",
   "AccessCommittee": {
     "Name": "Comité des accès (RSSI)",
     "Email": "comite-acces@society.local"
@@ -429,6 +429,26 @@
         "Name": "Alexis Maillard",
         "Login": "amaillard",
         "Email": "amaillard@society.local"
+      }
+    },
+    {
+      "Name": "HealthSide",
+      "Description": "Santé des employés : dossiers à caractère très secret",
+      "Status": "En production",
+      "BusinessCriteria": {
+        "FinancialImpact": false,
+        "Regulatory": "RGPD, données de santé, secret médical",
+        "SensitiveData": true
+      },
+      "Owner": {
+        "Name": "Danielle Mirosmenil",
+        "Login": "dmirosmenil",
+        "Email": "dmirosmenil@society.local"
+      },
+      "Backup": {
+        "Name": "Mathis Leroy",
+        "Login": "mleroy",
+        "Email": "mleroy@society.local"
       }
     }
   ],
