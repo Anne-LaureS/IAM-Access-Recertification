@@ -83,6 +83,7 @@ IAM-Access-Recertification/
 │   ├── SEAL.json                                # sceau : empreinte SHA-256 de chaque fichier
 │   └── SoD_Violations.csv                       # violations SoD
 ├── cmdb-lab/                                    # mini-CMDB du lab (propriétaires, criticité) (6 fichiers)
+├── mesures/                                     # série de mesures des campagnes, en ajout seulement (1 fichier)
 ├── micro-certifications/                        # micro-certifications des Movers (1 fichier)
 ├── midpoint-lab/                                # lab midPoint (comparaison avec un outil IGA) (63 fichiers)
 ├── nhi/                                         # revue des identités non humaines (5 fichiers)
@@ -100,6 +101,7 @@ IAM-Access-Recertification/
 │   └── TestHelpers.ps1                          # doublures communes aux tests
 ├── .gitattributes                               # fins de ligne
 ├── admin-tools.json                             # outils d'administration des accès
+├── Add-CampaignMetrics.ps1                      # ajoute le point d'une campagne à la série de mesures
 ├── Alibi_Roles_Candidates.csv                   # rôles alibi candidats
 ├── app-criteria.json                            # critères de criticité
 ├── app-criticality.json                         # criticité par application
@@ -123,6 +125,7 @@ IAM-Access-Recertification/
 ├── Get-NonHumanIdentityReview.ps1               # revue des identités non humaines
 ├── Invoke-Revocation.ps1                        # applique les retraits de groupe (aperçu, puis -Apply)
 ├── LICENSE                                      # Licence MIT
+├── New-Campaign.ps1                             # crée campagne-N avec une copie datée des règles
 ├── New-CertificationCampaign.ps1                # génère la campagne : reviewer, score, priorité
 ├── New-MoverMicroCertification.ps1              # micro-certification d'un Mover
 ├── New-Releve.ps1                               # relevé daté de l'annuaire, en lecture seule
@@ -607,6 +610,25 @@ changer. Le scellement fige l'empreinte SHA-256 de chaque fichier du dossier de 
   passe par un nouveau fichier daté (additif), jamais par la modification d'un fichier scellé.
 - Le scellement est une décision : il se lance à la main, après la clôture et la vérification.
 - Les tests vérifient toute campagne scellée du dépôt : si un de ses fichiers change, la CI échoue.
+### 🆕 9. Ouvrir la campagne suivante et garder la série de mesures
+
+Une campagne par mois. `New-Campaign.ps1` crée `campagne-N/` avec **sa propre copie des règles** (`regles/`) et enchaîne les
+scripts existants en lisant cette copie : une règle validée plus tard s'applique à la campagne suivante, jamais à celle-ci.
+Aucune écriture dans l'annuaire, et un dossier existant n'est jamais écrasé.
+
+```powershell
+.\New-Releve.ps1                                   # relevé daté de l'annuaire (lecture seule)
+.\New-Campaign.ps1 -Numero 3 -AsOf 2027-01-11      # campagne-3 : feuille, cumuls SoD, règles copiées, LISEZ-MOI
+# ... la campagne se déroule, puis : clôture, vérification, scellement (section 8)
+.\Add-CampaignMetrics.ps1 -CampaignFolder .\campagne-3 -AsOf 2027-01-31 -Annotation 'nouvelle application'
+```
+
+- `regles/LISEZ-MOI.md` garde la date, l'audit lu et l'empreinte SHA-256 de chaque règle copiée.
+- [`mesures/Campaign_Metrics.csv`](mesures/Campaign_Metrics.csv) : **une ligne par campagne**, écrite à la clôture et jamais recalculée
+  (lignes, décisions, taux de traitement, score de risque, priorités, cumuls SoD, comptes dormants, applications, empreinte du
+  scellement, annotation). Un mois de plus, un point de plus : aucun point ancien ne bouge. Une campagne déjà présente est refusée.
+- La série contient pour l'instant la campagne 1 (audit d'origine, non scellée) et la campagne 2 (close et scellée le 19/12/2026).
+
 ## 📊 Exemple de bout en bout
 
 Les données d'exemple ([`sample-data/`](sample-data)) sont un audit réel du **lab Active Directory
@@ -630,10 +652,10 @@ Sortie réelle obtenue en exécutant les 4 scripts à la suite :
 | [`Find-SoDViolations.ps1`](Find-SoDViolations.ps1) | [`SoD_Violations.csv`](SoD_Violations.csv) — **21 violations** pour 20 personnes (10 Critique, 11 Élevé), au 2026-11-28. 19 relèvent des règles validées et ont une échéance, dont 11 issues des règles bancaires et 5 validées le 19/12/2026 (`Sofia Brunet`, `Lucie Gaillard`, `Zoe Petit`, `Gaspard Fleury`, `Mehdi Kaci`) : Paiements initiateur + validateur (`David Fabre`, `Bastien Henry`), Crédit analyste + décisionnaire (`Maxime Chevalier`), Trésorerie front + back office (`Elodie Loiseau`), Admin Coeur bancaire + validateur Paiements (`Bastien Henry`, `Cecile Durand`), etc. `Cecile Durand` n'a cet accès Admin que **par un groupe imbriqué** : elle n'apparaît pas sans `-ResolveNested`. 2 relèvent des règles « À valider » et sont remontées sans échéance : `Fabien Guillot` (Risques) et `Lucas Baron` (SecOps). Dérogations d'exemple : celle de `Nicolas Aubert` est active (échéance reportée au 2027-04-30), celle d'`Enzo Riou` est expirée, celle de `Bastien Henry` est non recevable (règle Critique) |
 | [`Find-AlibiRoles.ps1`](Find-AlibiRoles.ps1) | [`Alibi_Roles_Candidates.csv`](Alibi_Roles_Candidates.csv) — **26 candidats** : 2 rôles vides (`Credit-Legacy-Admin`, `PAM-Privileged-Test`) et 24 quasi-vides à 1 membre, essentiellement des rôles Admin tenus par un seul administrateur, à arbitrer en revue plutôt qu'à supprimer (dont `IAM-CreationComptes` et `ERP-ModificationTiers`, tout juste créés) |
 | [`Find-DormantAccounts.ps1`](Find-DormantAccounts.ps1) | [`Dormant_Accounts.csv`](Dormant_Accounts.csv) — **8 constats sur 7 comptes** (101 comptes examinés, référentiel RH simulé de 97 lignes) : 4 orphelins (`legacy-admin`, `old-user01`, `old-user02`, `test-user`), 2 leavers encore actifs (`former-employee`, `stagiaire-2023`), 1 compte désactivé avec accès (`old-user01`) et 1 dormant réel (un compte personnel de l'annuaire, 148 jours sans connexion). Les 3 leavers traités par JML (désactivés, sans groupe) ne ressortent pas : c'est le bon comportement |
-| [`New-CertificationCampaign.ps1`](New-CertificationCampaign.ps1) | [`CertificationCampaign.csv`](CertificationCampaign.csv) — **177 lignes** à revoir (1 par personne/accès, 92 personnes) : 96 sur des applications Très élevé, 77 Élevé, 4 Non sensible (revue annuelle). La campagne semestrielle (`-Criticality 'Très élevé','Élevé'`) en compte 173. **39 reviewers** : 148 lignes vont au propriétaire, 29 à son suppléant parce que le propriétaire est lui-même le titulaire (par exemple `Nicolas Aubert`, propriétaire d'ITSM, dont les accès ITSM sont revus par `Pauline Renard`). **34 lignes de priorité Haute** (cumuls SoD sans dérogation, comptes orphelins ou leavers, rôles Admin sur une application Très élevé), 28 Moyenne, 115 Basse ; 62 lignes portent une recommandation. Seules les lignes liées aux violations SoD et à un mover mal traité (`Hugo Guerin`) sont décidées ici, à titre d'exemple : 29 décisions, datées du jour où elles ont été prises (15 et 24/09/2026), reprises avec `-PreviousCampaignCsv` |
+| [`New-CertificationCampaign.ps1`](New-CertificationCampaign.ps1) | [`CertificationCampaign.csv`](CertificationCampaign.csv) — **177 lignes** à revoir (1 par personne/accès, 92 personnes) : 96 sur des applications Très élevé, 77 Élevé, 4 Non sensible (revue annuelle). La campagne semestrielle (`-Criticality 'Très élevé','Élevé'`) en compte 173. **39 reviewers** : 148 lignes vont au propriétaire, 29 à son suppléant parce que le propriétaire est lui-même le titulaire (par exemple `Nicolas Aubert`, propriétaire d'ITSM, dont les accès ITSM sont revus par `Pauline Renard`). **44 lignes de priorité Haute** (cumuls SoD sans dérogation, comptes orphelins ou leavers, rôles Admin sur une application Très élevé), 18 Moyenne, 115 Basse ; 62 lignes portent une recommandation. Seules les lignes liées aux violations SoD et à un mover mal traité (`Hugo Guerin`) sont décidées ici, à titre d'exemple : 29 décisions, datées du jour où elles ont été prises (15 et 24/09/2026), reprises avec `-PreviousCampaignCsv` |
 | [`Complete-CertificationCampaign.ps1`](Complete-CertificationCampaign.ps1) | [`Remediation_Actions.csv`](Remediation_Actions.csv) — **15 révocations** (14 approuvés, 148 non traités), campagne close le 2026-11-28 : 12 à traiter sous 15 jours (application Très élevé ou rôle Admin), 3 sous 30 jours. [`Review_Quality.csv`](Review_Quality.csv) : **aucun constat** sur les 29 décisions (aucune auto-revue, toutes datées avant l'échéance, aucun cumul validé maintenu sans dérogation). [`Untreated_Actions.csv`](Untreated_Actions.csv) : à la clôture, les 148 lignes non traitées donneraient **88 révocations par défaut** (79 sur une application Très élevé, 9 rôles à privilèges) et **60 escalades** ; la règle n'est pas appliquée ici, la campagne d'exemple n'ayant pas de vrais reviewers. [`Campaign_Evidence.json`](Campaign_Evidence.json) : empreintes SHA-256 et avancement par reviewer (par exemple `Olivier Bourgeois`, propriétaire de CoreBanking : 30 lignes, 4 décidées, 2 lignes Haute restantes) |
 | [`Test-RemediationApplied.ps1`](Test-RemediationApplied.ps1) | [`Remediation_Verification.csv`](Remediation_Verification.csv) — 4 des 15 révocations ont été exécutées sur le contrôleur de domaine du lab le 2026-11-28 (tickets `REM-2026-001` à `004`), puis l'annuaire a été audité à nouveau ([`sample-data/apres-remediation/`](sample-data/apres-remediation)). Première vérification : **3 vérifiées** (`David Fabre`, `Elodie Loiseau`, `Hugo Guerin` : accès disparus), **1 échec** : `Cecile Durand` a été retirée du groupe `CoreBanking-Admin`, la commande n'a signalé aucune erreur et le ticket a été clos, mais elle n'en était pas membre directe ; son accès passait par `G-ROLE-COREBANKING-ADMIN`. Après correction dans ce groupe (ticket `REM-2026-005`), seconde vérification : **4 vérifiées**, aucun échec. **11 en attente**, dans le délai (échéances du 13 et du 28/12/2026). Depuis ces retraits, l'annuaire du lab n'est plus celui de [`sample-data/LDAP_Applications_Roles_Audit.csv`](sample-data/LDAP_Applications_Roles_Audit.csv) : les autres sorties de ce tableau restent calculées sur l'audit d'origine, l'audit d'après exécution est rangé à part |
-| [`New-ReviewReminders.ps1`](New-ReviewReminders.ps1) | [`campagne-2/relances/`](campagne-2/relances) — seconde campagne ouverte le 2026-11-28, échéance le 2026-12-28 : **39 relances de lancement, envoyées** à la boîte de test MailHog (une par reviewer, lignes en pièce jointe), 173 lignes dont 28 de priorité Haute. Les plus chargés : `Olivier Bourgeois` (CoreBanking, 29 lignes dont 5 Haute) et `Marion Riviere` (Paiements-SEPA, 11 dont 5 Haute). Testé aussi au 04/01/2027 (escalade) : la ligne de `Jules Barre` part au comité, pas à `Jules Barre`, suppléant de Paiements-SEPA |
+| [`New-ReviewReminders.ps1`](New-ReviewReminders.ps1) | [`campagne-2/relances/`](campagne-2/relances) — seconde campagne ouverte le 2026-11-28, échéance le 2026-12-28 : **39 relances de lancement, envoyées** à la boîte de test MailHog (une par reviewer, lignes en pièce jointe), 173 lignes dont 38 de priorité Haute. Les plus chargés : `Olivier Bourgeois` (CoreBanking, 29 lignes dont 5 Haute) et `Marion Riviere` (Paiements-SEPA, 11 dont 5 Haute). Testé aussi au 04/01/2027 (escalade) : la ligne de `Jules Barre` part au comité, pas à `Jules Barre`, suppléant de Paiements-SEPA |
 | [`New-MoverMicroCertification.ps1`](New-MoverMicroCertification.ps1) | [`micro-certifications/MoverMicroCertification_2026-11-28.csv`](micro-certifications/MoverMicroCertification_2026-11-28.csv) — 2 mouvements simulés sur l'annuaire du lab (`Invoke-JMLBatch.ps1 -WhatIf`, aucune modification) : `Maxime Chevalier` (Crédit vers Risques) garderait `Credit-Decisionnaire`, revu par `Nicolas Perrin` puisque Maxime Chevalier est lui-même propriétaire de Credit ; `Julie Masson` (Agences vers Back-Office) garderait `KYC-Validateur`, en cumul avec `CoreBanking-Operateur`, qu'elle a déjà et que le Back-Office justifie. **2 lignes de priorité Haute, à décider sous 5 jours** au lieu d'attendre la prochaine campagne |
 
 **Deux campagnes successives.** La seconde campagne ([`campagne-2/`](campagne-2)) est générée sur
@@ -644,7 +666,7 @@ avec les mêmes règles :
 |---|---|---|
 | Lignes à revoir | 177 | 173 |
 | Violations SoD | 21 (10 Critique) | 18 (7 Critique) |
-| Lignes de priorité Haute | 34 | 28 |
+| Lignes de priorité Haute | 44 | 38 |
 | Lignes avec une recommandation | 62 | 56 |
 | Reviewers | 39 | 39 |
 
