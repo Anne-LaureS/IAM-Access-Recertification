@@ -5,7 +5,7 @@ révocations décidées par la campagne. La campagne close et ses fichiers, à l
 
 | Fichier | Contenu |
 |---|---|
-| `Audit_Direct.csv` | membres directs des 21 applications (`Get-LdapAppRoleAudit.ps1`) |
+| `Audit_Direct.csv` | membres directs des applications auditées (`Get-LdapAppRoleAudit.ps1`) |
 | `Audit_ResolveNested.csv` | membres effectifs, groupes imbriqués compris |
 | `Remediation_Verification.csv` | révocations vérifiées, en attente ou hors délai (`Test-RemediationApplied.ps1`) |
 | `Accounts_Inventory.csv` | si un compte a été désactivé : logins désactivés seulement (`Get-LdapAccountInventory.ps1`) |

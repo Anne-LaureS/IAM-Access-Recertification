@@ -188,7 +188,7 @@ d'ERP, qui le classent Très élevé dans toute la chaîne :
 <img src="screenshots/cmdb-interface-fiche-erp.png" alt="Fiche ERP modifiée dans l'interface de la CMDB" width="460">
 
 **Outils d'administration des accès.** midPoint, le bastion, le coffre et le JIT, Okta et Wazuh sont aussi dans
-la CMDB, à part des 21 applications métier : propriétaire, suppléant, dépôt, et ce qu'ils administrent. Ils
+la CMDB, à part des 22 applications métier : propriétaire, suppléant, dépôt, et ce qu'ils administrent. Ils
 n'entrent pas dans les campagnes de recertification métier, mais `Update-AppCriticality.ps1` les classe : un
 outil qui attribue ou ouvre des accès hérite de la criticité la plus haute de ce qu'il administre (« * » :
 toutes les applications de l'annuaire ; Okta, qui ouvre midPoint et le bastion, hérite de leur criticité).
@@ -654,7 +654,7 @@ suppléant, critères métier) : sans fiche, l'application n'entre pas dans la c
 
 Les données d'exemple ([`sample-data/`](sample-data)) sont un audit réel du **lab Active Directory
 enrichi** décrit dans [LDAP-App-Role-Audit](https://github.com/Anne-LaureS/LDAP-App-Role-Audit) et
-[IAM-JML-Lifecycle](https://github.com/Anne-LaureS/IAM-JML-Lifecycle) : 21 applications, 88 lignes
+[IAM-JML-Lifecycle](https://github.com/Anne-LaureS/IAM-JML-Lifecycle) : 21 applications au 19/12/2026 (22 avec HealthSide, créée le 20/12/2026), 88 lignes
 d'audit, 67 rôles, 92 personnes. L'audit a été produit avec `-ResolveNested`, qui remplace les groupes
 imbriqués par les personnes qu'ils contiennent ; sans cette option, les accès obtenus via un profil
 `G-ROLE-*` ne seraient pas vus. Les règles SoD sont dans [`sod-rules.json`](sod-rules.json) (19 règles :
