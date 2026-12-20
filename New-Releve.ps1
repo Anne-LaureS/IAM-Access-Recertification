@@ -28,7 +28,10 @@
     Révocations décidées par la campagne.
 
 .PARAMETER AppIds
-    Applications auditées.
+    Applications auditées. Par défaut, celles de app-owners.json (le catalogue de la CMDB du lab).
+
+.PARAMETER AppOwnersJson
+    Catalogue des applications (app-owners.json par défaut).
 
 .PARAMETER AsOf
     Date du relevé (aujourd'hui par défaut).
@@ -44,8 +47,8 @@ param(
     [string]$AuditToolPath,
     [string]$JitPath,
     [string]$RemediationCsv,
-    [string[]]$AppIds = @('CRM', 'ERP', 'SIRH', 'Comptabilite', 'RH', 'Juridique', 'Marketing', 'Support-N3', 'CoreBanking', 'Credit', 'KYC-LCBFT',
-        'Paiements-SEPA', 'Tresorerie-Marches', 'Risques', 'Monetique', 'Achats', 'ITSM', 'SecOps', 'DevOps', 'Helpdesk', 'IAM-Portail'),
+    [string[]]$AppIds,
+    [string]$AppOwnersJson,
     [ValidatePattern('^\d{4}-\d{2}-\d{2}$')]
     [string]$AsOf = (Get-Date -Format 'yyyy-MM-dd')
 )
@@ -55,6 +58,13 @@ if (-not $ReleveRoot)     { $ReleveRoot = Join-Path $PSScriptRoot 'releves' }
 if (-not $AuditToolPath)  { $AuditToolPath = Join-Path $PSScriptRoot '..\LDAP-App-Role-Audit' }
 if (-not $JitPath)        { $JitPath = Join-Path $PSScriptRoot '..\IAM-JIT-PAM' }
 if (-not $RemediationCsv) { $RemediationCsv = Join-Path $PSScriptRoot 'Remediation_Actions.csv' }
+# Applications auditées : celles du catalogue (app-owners.json, synchronisé depuis la CMDB), pour qu'une application intégrée
+# au lab entre dans le relevé sans modifier ce script.
+if (-not $AppIds) {
+    if (-not $AppOwnersJson) { $AppOwnersJson = Join-Path $PSScriptRoot 'app-owners.json' }
+    $AppIds = @((Get-Content -LiteralPath $AppOwnersJson -Raw -Encoding UTF8 | ConvertFrom-Json).Applications | ForEach-Object { $_.Application })
+    if (-not $AppIds.Count) { throw "Aucune application dans $AppOwnersJson : passe -AppIds." }
+}
 
 if (-not $Credential) {
     Push-Location $JitPath

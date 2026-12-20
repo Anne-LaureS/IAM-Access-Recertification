@@ -44,6 +44,14 @@ Describe 'Relevé daté' {
         @(Get-ChildItem $root -Directory | ForEach-Object Name | Sort-Object) | Should -Be @('2026-02-01', '2026-02-01-2')
     }
 
+    It 'sans -AppIds, audite les applications du catalogue (une application intégrée au lab entre dans le relevé)' {
+        $root = Join-Path $TestDrive 'd'
+        $owners = Join-Path $TestDrive 'app-owners.json'
+        '{"Applications":[{"Application":"Ancienne"},{"Application":"HealthSide"}]}' | Set-Content $owners -Encoding UTF8
+        & $Tool -Credential $Cred -ReleveRoot $root -AuditToolPath $Fake -RemediationCsv $Actions -AppOwnersJson $owners -AsOf '2026-02-01' 6> $null
+        @((Import-Csv (Join-Path $root '2026-02-01\Audit_Direct.csv') -Encoding UTF8).Application | Sort-Object) | Should -Be @('Ancienne', 'HealthSide')
+    }
+
     It 'supprime le dossier si l''audit est incomplet' {
         $root = Join-Path $TestDrive 'c'
         { Invoke-Releve $root @('App', 'Absente') } | Should -Throw '*Audit incomplet*'
