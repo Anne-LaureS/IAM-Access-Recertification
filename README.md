@@ -32,7 +32,7 @@ PowerShell 7+.
 Le risque traité (en rouge), ce que fait le dépôt, ce qu'il apporte. Une couleur par dépôt, la même dans tout le portfolio.
 
 ```mermaid
-%%{init: {"themeVariables":{"fontSize":"20px"},"flowchart":{"wrappingWidth":220,"rankSpacing":22,"nodeSpacing":22,"padding":8}}}%%
+%%{init: {"themeVariables":{"fontSize":"20px"},"flowchart":{"wrappingWidth":220,"rankSpacing":8,"nodeSpacing":10,"padding":3}}}%%
 flowchart LR
   R["❓ Les accès s'accumulent :<br/>cumuls incompatibles, rôles inutiles,<br/>départs oubliés, comptes techniques<br/>sans propriétaire"]:::risk
   subgraph IN[" "]
@@ -41,10 +41,10 @@ flowchart LR
     CMDB["CMDB de lab<br/>propriétaires, criticité"]:::rec
     NHI["⏱️ IAM-JIT-PAM · 🔑 Okta<br/>coffre, applications de service"]:::pam
   end
-  D["Détecter<br/>SoD, rôles alibi, dormants,<br/>identités non humaines"]:::rec
-  C["Campagne priorisée par risque<br/>un reviewer par ligne,<br/>relances par courrier"]:::rec
-  PI["🎛️ PilotIAM, dépôt séparé<br/>le responsable décide,<br/>l'équipe IAM approuve"]:::pilot
-  X["Décider puis vérifier<br/>révocations contrôlées<br/>dans l'annuaire, preuves"]:::rec
+  D["Détecter<br/>SoD, rôles alibi,<br/>dormants, identités<br/>non humaines"]:::rec
+  C["Campagne priorisée<br/>par risque, un reviewer<br/>par ligne, relances<br/>par courrier"]:::rec
+  PI["🎛️ PilotIAM<br/>dépôt séparé<br/>le responsable décide,<br/>l'équipe IAM approuve"]:::pilot
+  X["Décider puis vérifier<br/>révocations contrôlées<br/>dans l'annuaire,<br/>preuves"]:::rec
   JML["🔄 IAM-JML-Lifecycle<br/>exécute les retraits"]:::jml
   GOV["🧭 KPI du programme"]:::gov
   V["✅ Chaque accès revu par son<br/>propriétaire, chaque écart a une<br/>échéance, chaque retrait une preuve"]:::value
