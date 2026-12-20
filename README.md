@@ -32,7 +32,7 @@ PowerShell 7+.
 Le risque traité (en rouge), ce que fait le dépôt, ce qu'il apporte. Une couleur par dépôt, la même dans tout le portfolio.
 
 ```mermaid
-%%{init: {"flowchart":{"wrappingWidth":220}}}%%
+%%{init: {"themeVariables":{"fontSize":"20px"},"flowchart":{"wrappingWidth":220,"rankSpacing":22,"nodeSpacing":22,"padding":8}}}%%
 flowchart LR
   R["❓ Les accès s'accumulent :<br/>cumuls incompatibles, rôles inutiles,<br/>départs oubliés, comptes techniques<br/>sans propriétaire"]:::risk
   subgraph IN[" "]
@@ -43,6 +43,7 @@ flowchart LR
   end
   D["Détecter<br/>SoD, rôles alibi, dormants,<br/>identités non humaines"]:::rec
   C["Campagne priorisée par risque<br/>un reviewer par ligne,<br/>relances par courrier"]:::rec
+  PI["🎛️ PilotIAM, dépôt séparé<br/>le responsable décide,<br/>l'équipe IAM approuve"]:::pilot
   X["Décider puis vérifier<br/>révocations contrôlées<br/>dans l'annuaire, preuves"]:::rec
   JML["🔄 IAM-JML-Lifecycle<br/>exécute les retraits"]:::jml
   GOV["🧭 KPI du programme"]:::gov
@@ -51,7 +52,7 @@ flowchart LR
   AUD --> D
   CMDB --> D
   NHI --> D
-  D --> C --> X --> V
+  D --> C --> PI --> X --> V
   X --> JML
   X --> GOV
   style IN fill:none,stroke:none
@@ -65,6 +66,7 @@ flowchart LR
   classDef okta fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1f2328
   classDef bind fill:#fce7f3,stroke:#db2777,stroke-width:2px,color:#1f2328
   classDef k8s fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#1f2328
+  classDef pilot fill:#e4dcff,stroke:#7a5cff,stroke-width:2px,color:#1f2328
   classDef gov fill:#e2e8f0,stroke:#475569,stroke-width:2px,color:#1f2328
 ```
 
