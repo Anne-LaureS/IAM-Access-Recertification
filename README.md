@@ -127,6 +127,7 @@ IAM-Access-Recertification/
 ├── LICENSE                                      # Licence MIT
 ├── New-Campaign.ps1                             # crée campagne-N avec une copie datée des règles
 ├── New-CertificationCampaign.ps1                # génère la campagne : reviewer, score, priorité
+├── New-LabApplication.ps1                       # crée une application du lab (OU, rôles, fiche CMDB) : aperçu, puis -Apply
 ├── New-MoverMicroCertification.ps1              # micro-certification d'un Mover
 ├── New-Releve.ps1                               # relevé daté de l'annuaire, en lecture seule
 ├── New-ReviewReminders.ps1                      # relances par reviewer (fichiers, envoi SMTP en option)
@@ -628,6 +629,26 @@ Aucune écriture dans l'annuaire, et un dossier existant n'est jamais écrasé.
   (lignes, décisions, taux de traitement, score de risque, priorités, cumuls SoD, comptes dormants, applications, empreinte du
   scellement, annotation). Un mois de plus, un point de plus : aucun point ancien ne bouge. Une campagne déjà présente est refusée.
 - La série contient pour l'instant la campagne 1 (audit d'origine, non scellée) et la campagne 2 (close et scellée le 19/12/2026).
+
+### 🏗️ 10. Intégrer une nouvelle application du lab
+
+Chaque mois, le lab peut accueillir une application de plus, pour que la campagne s'élargisse sans rien réécrire.
+`New-LabApplication.ps1` crée l'OU et les rôles dans l'annuaire du lab et inscrit la fiche à la CMDB (propriétaire,
+suppléant, critères métier) : sans fiche, l'application n'entre pas dans la campagne.
+
+```powershell
+# aperçu : rien n'est créé, ni dans l'annuaire ni dans la CMDB
+.\New-LabApplication.ps1 -Application Fidelite -Description 'Programme de fidélité' `
+    -OwnerLogin slopes -OwnerName 'Sabrina Lopes' -BackupLogin droy -BackupName 'Damien Roy'
+# création : compte demandé à l'écran, puis confirmation écrite « CREER Fidelite »
+.\New-LabApplication.ps1 ... -Members 'jdupont:Lecture' -Apply
+.\Sync-FromCmdb.ps1; .\New-Releve.ps1; .\New-Campaign.ps1 -Numero 4 -AsOf 2027-02-08
+```
+
+- **Garde-fous** : lab expérimental uniquement (contrôleur `*.society.local`), confirmation écrite, propriétaire, suppléant et membres vérifiés
+  avant la première écriture, nom déjà inscrit refusé, objets existants laissés tels quels, rien supprimé.
+- Chaque création est consignée dans `releves/Application_Creation_Log.csv` ; la fiche CMDB est ajoutée en dernier.
+- Les tests utilisent un annuaire factice : le script n'a pas été lancé avec `-Apply` sur le contrôleur du lab.
 
 ## 📊 Exemple de bout en bout
 
