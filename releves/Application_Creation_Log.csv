@@ -1,0 +1,6 @@
+﻿"CreatedOn","CreatedBy","Application","What","Object","Status"
+"2026-12-20 03:37","SOCIETY\Administrateur","HealthSide","OU","OU=HealthSide,OU=Applications,DC=society,DC=local","CRÉÉ"
+"2026-12-20 03:37","SOCIETY\Administrateur","HealthSide","Groupe","HealthSide-Lecture","CRÉÉ"
+"2026-12-20 03:37","SOCIETY\Administrateur","HealthSide","Groupe","HealthSide-Gestionnaire","CRÉÉ"
+"2026-12-20 03:37","SOCIETY\Administrateur","HealthSide","Groupe","HealthSide-Admin","CRÉÉ"
+"2026-12-20 03:37","SOCIETY\Administrateur","HealthSide","CMDB","C:\Scripts\IAM-Access-Recertification\cmdb-lab\cmdb-data.json","CRÉÉ"
