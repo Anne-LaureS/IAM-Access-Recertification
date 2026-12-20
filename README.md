@@ -657,6 +657,24 @@ par une révocation (`Bastien Henry`, `Maxime Chevalier`, `Lucie Gaillard`, `Jul
 approbation ressortent dans `campagne-2/cloture/Review_Quality.csv`. Les six retraits du jour (`REM-2026-084` à `089`) sont vérifiés
 par le relevé du soir (`releves/2026-12-19-2`). Le dossier est scellé par `campagne-2/SEAL.json` (92 fichiers).
 
+**Ce que la campagne 2 a changé, lu dans les tableaux de bord.** L'état « Au départ » (relevé du 16/12/2026, avant les
+corrections) n'est jamais écrasé ; la colonne « Aujourd'hui » est le relevé du 19/12/2026, après la campagne 2.
+
+| Sur 92 identités ([AccessRisk](https://anne-laures.github.io/IAM-Governance-Roadmap/accessrisk/)) | Au départ (16/12) | Aujourd'hui (19/12) |
+|---|---|---|
+| Critiques | 4 | **0** |
+| Élevées | 5 | **0** |
+| Modérées | 19 | **8** |
+| Faibles | 64 | 84 |
+| Révocations hors délai | 9 | **0** |
+| Cumuls SoD encore présents | 21 (audit du 28/11) | **3** (0 Critique), 18 levés |
+
+Les 18 cumuls de `campagne-2/SoD_Violations.csv` sont l'état figé au lancement ; les tableaux de bord recomptent les cumuls
+sur le dernier relevé de l'annuaire (`Find-SoDViolations.ps1` sur `releves/2026-12-19-2`) : il en reste 3 (`Fabien Guillot`,
+`Lucas Baron`, `Mehdi Kaci`), restent à traiter à la campagne suivante. Les KPI du programme suivent la même règle (dernière campagne,
+dernier relevé) et une commande, `Update-Dashboards.ps1` dans [IAM-Governance-Roadmap](https://github.com/Anne-LaureS/IAM-Governance-Roadmap),
+les met à jour ; un test de fraîcheur fait échouer la CI si ces chiffres sont périmés.
+
 Le **référentiel RH** ([`HR_Referential.csv`](sample-data/HR_Referential.csv), 97 comptes) est
 reconstruit par `Build-HrReferential.ps1` à partir d'un état de base (24 personnes), des flux RH de
 [IAM-JML-Lifecycle](https://github.com/Anne-LaureS/IAM-JML-Lifecycle) (57 arrivées, 3 départs) et d'un
