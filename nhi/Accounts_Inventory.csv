@@ -1,7 +1,7 @@
 "SamAccountName","Name","OU","Enabled","WhenCreated","LastLogon","PasswordLastSet","Description","Department","GroupCount"
 "Administrateur","Administrateur","CN=Users,DC=society,DC=local","True","2026-04-29","2026-11-28","2026-05-02","Compte d’utilisateur d’administration","","5"
 "Invité","Invité","CN=Users,DC=society,DC=local","False","2026-04-29","","","Compte d’utilisateur invité","","1"
-"kamenjah","Kamenjah","CN=Users,DC=society,DC=local","True","2026-04-29","2026-04-29","2026-04-29","","","3"
+"compte-perso","compte-perso","CN=Users,DC=society,DC=local","True","2026-04-29","2026-04-29","2026-04-29","","","3"
 "krbtgt","krbtgt","CN=Users,DC=society,DC=local","False","2026-04-29","","2026-05-02","Compte de service du centre de distribution de clés","","1"
 "svc-midpoint","svc-midpoint","CN=Users,DC=society,DC=local","True","2026-10-11","2026-11-28","2026-11-29","Compte de service midPoint (lecture seule, lab)","","0"
 "adm-bastion-dc","adm-bastion-dc","OU=Admins,DC=society,DC=local","True","2026-11-29","2026-11-29","2026-11-29","Compte d'administration du DC réservé au bastion : mot de passe dans le coffre, injecté par Guacamole, changé après chaque session. Aucun humain ne le connaît.","","1"
