@@ -61,9 +61,12 @@ l'après-midi, pris entre deux séries de retraits, est resté dans le cockpit (
 
 - 87 accès (6 de moins).
 - Vérification des 97 révocations de la campagne 2 : 86 accès absents de l'annuaire et 11 en attente (échéance du
-  03/01/2027). Les 86 sont marqués « Vérifiée, non tracée » parce que la vérification lancée depuis le cockpit lit son
-  propre journal (`PilotIAM/data/execution-log.csv`), qui ne contient pas les tickets consignés ici : les retraits sont
-  bien tracés, dans `Remediation_Execution_Log.csv`.
+  03/01/2027). Sur les 86, **83 sont vérifiées avec leur ticket** ; 3 n'en ont pas : les retraits hors campagne de
+  `former-employee` et `old-user02` (voir 2026-12-16) et celui d'`adm-cbonnin`, dont le ticket `REM-2026-022` porte sur
+  le groupe imbriqué `G-ROLE-COREBANKING-ADMIN`.
+- Vérification refaite le 21/12/2026 en lisant tous les journaux : la première, lancée depuis le cockpit, ne lisait que
+  celui du cockpit et marquait les 86 « non tracées ». `New-Releve.ps1`, `Test-RemediationApplied.ps1` et le cockpit
+  lisent désormais tous les journaux d'exécution.
 
 ## 📅 2026-12-16-9
 

@@ -35,7 +35,8 @@
     (Facultatif) Même audit, membres directs seulement : distingue accès direct et indirect.
 
 .PARAMETER ExecutionLogCsv
-    (Facultatif) Exécutions déclarées : Person, Application, Role, ExecutedOn, ExecutedBy, Ticket.
+    (Facultatif) Un ou plusieurs journaux d'exécutions déclarées : Person, Application, Role, ExecutedOn,
+    ExecutedBy, Ticket. Tous sont lus : un retrait consigné dans l'un d'eux compte comme tracé.
 
 .PARAMETER AsOf
     Date de vérification, comparée aux échéances (aujourd'hui par défaut).
@@ -57,14 +58,14 @@ param(
 
     [string]$DirectAuditCsv,
 
-    [string]$ExecutionLogCsv,
+    [string[]]$ExecutionLogCsv,
 
     [datetime]$AsOf = (Get-Date),
 
     [string]$OutputCsv = "Remediation_Verification.csv"
 )
 
-foreach ($f in @($RemediationCsv, $AuditCsv, $DirectAuditCsv, $ExecutionLogCsv)) {
+foreach ($f in @($RemediationCsv, $AuditCsv, $DirectAuditCsv) + @($ExecutionLogCsv)) {
     if ($f -and -not (Test-Path $f)) {
         Write-Host "Fichier introuvable : $f" -ForegroundColor Red
         exit 1
@@ -98,8 +99,8 @@ function Test-Member { param([string[]]$Members, [string]$Person)
 $nested = Get-MemberIndex $AuditCsv
 $direct = if ($DirectAuditCsv) { Get-MemberIndex $DirectAuditCsv } else { $null }
 $declared = @{}
-if ($ExecutionLogCsv) {
-    foreach ($e in (Import-Csv $ExecutionLogCsv)) {
+foreach ($logFile in @($ExecutionLogCsv | Where-Object { $_ })) {
+    foreach ($e in (Import-Csv $logFile)) {
         foreach ($k in (Get-PersonKeys $e.Person)) { $declared["$k|$($e.Role)"] = $e }
     }
 }
