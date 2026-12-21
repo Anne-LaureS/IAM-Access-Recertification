@@ -619,7 +619,7 @@ Aucune écriture dans l'annuaire et un dossier existant n'est jamais écrasé.
 
 ```powershell
 .\New-Releve.ps1                                   # relevé daté de l'annuaire (lecture seule)
-.\New-Campaign.ps1 -Numero 3 -AsOf 2027-01-11      # campagne-3 : feuille, cumuls SoD, règles copiées, LISEZ-MOI
+.\New-Campaign.ps1 -Numero 3 -AsOf 2027-01-05      # campagne-3 : feuille, cumuls SoD, règles copiées, LISEZ-MOI
 # ... la campagne se déroule, puis : clôture, vérification, scellement (section 8)
 .\Add-CampaignMetrics.ps1 -CampaignFolder .\campagne-3 -AsOf 2027-01-31 -Annotation 'nouvelle application'
 ```
@@ -648,13 +648,13 @@ suppléant, critères métier) : sans fiche, l'application n'entre pas dans la c
 - **Garde-fous** : lab expérimental uniquement (contrôleur `*.society.local`), confirmation écrite, propriétaire, suppléant et membres vérifiés
   avant la première écriture, nom déjà inscrit refusé, objets existants laissés tels quels, rien supprimé.
 - Chaque création est consignée dans `releves/Application_Creation_Log.csv` ; la fiche CMDB est ajoutée en dernier.
-- Les tests utilisent un annuaire factice : le script n'a pas été lancé avec `-Apply` sur le contrôleur du lab.
+- Lancé en écriture sur le contrôleur du lab le 20/12/2026 pour créer `HealthSide` par anticipation (OU, trois groupes, fiche CMDB : journal `releves/Application_Creation_Log.csv`) : l'application entre dans la campagne de janvier 2027 (campagne 3). Les tests, eux, utilisent un annuaire factice.
 
 ## 📊 Exemple de bout en bout
 
 Les données d'exemple ([`sample-data/`](sample-data)) sont un audit réel du **lab Active Directory
 enrichi** décrit dans [LDAP-App-Role-Audit](https://github.com/Anne-LaureS/LDAP-App-Role-Audit) et
-[IAM-JML-Lifecycle](https://github.com/Anne-LaureS/IAM-JML-Lifecycle) : 21 applications au 19/12/2026 (22 avec HealthSide, créée le 20/12/2026), 88 lignes
+[IAM-JML-Lifecycle](https://github.com/Anne-LaureS/IAM-JML-Lifecycle) : 21 applications au 19/12/2026 (22 avec HealthSide, créée par anticipation le 20/12/2026 pour la campagne de janvier 2027), 88 lignes
 d'audit, 67 rôles, 92 personnes. L'audit a été produit avec `-ResolveNested`, qui remplace les groupes
 imbriqués par les personnes qu'ils contiennent ; sans cette option, les accès obtenus via un profil
 `G-ROLE-*` ne seraient pas vus. Les règles SoD sont dans [`sod-rules.json`](sod-rules.json) (19 règles :
@@ -759,7 +759,7 @@ compte que personne ne revendique et le désactive, en simulation tant que `-App
 **9 révocations hors délai**. Elles ont été appliquées, puis les retraits encore en attente : **15 révocations
 vérifiées, aucune en attente**. Ont suivi la neutralisation de cinq comptes (orphelin, personnes parties, compte de
 test), le remplacement d'un privilège permanent par le juste-à-temps, puis la révocation par défaut de **61 accès jamais
-revus**, vérifiés un par un. L'annuaire passe de 171 à 93 accès. Les rôles d'administration et les comptes de service
+revus**, vérifiés un par un. L'annuaire passe de 171 à 93 accès, puis à 87 après les six retraits de la campagne 2 (19/12/2026). Les rôles d'administration et les comptes de service
 restent à traiter. Les fichiers de la campagne close ne changent pas.
 
 ## 🧪 Comparaison avec un outil IGA
