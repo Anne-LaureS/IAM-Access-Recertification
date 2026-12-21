@@ -36,6 +36,10 @@
 .PARAMETER AsOf
     Date du relevé (aujourd'hui par défaut).
 
+.PARAMETER ExecutionLogCsv
+    Journaux d'exécution lus par la vérification. Par défaut : celui du dossier des relevés et celui de ce dépôt
+    (releves\Remediation_Execution_Log.csv, où le cockpit PilotIAM consigne les retraits approuvés), s'ils existent.
+
 .EXAMPLE
     .\New-Releve.ps1
 #>
@@ -50,7 +54,8 @@ param(
     [string[]]$AppIds,
     [string]$AppOwnersJson,
     [ValidatePattern('^\d{4}-\d{2}-\d{2}$')]
-    [string]$AsOf = (Get-Date -Format 'yyyy-MM-dd')
+    [string]$AsOf = (Get-Date -Format 'yyyy-MM-dd'),
+    [string[]]$ExecutionLogCsv
 )
 
 $ErrorActionPreference = 'Stop'
@@ -97,8 +102,11 @@ try {
 
     $check = @{ RemediationCsv = $RemediationCsv; AuditCsv = (Join-Path $out 'Audit_ResolveNested.csv'); DirectAuditCsv = (Join-Path $out 'Audit_Direct.csv')
         AsOf = $AsOf; OutputCsv = (Join-Path $out 'Remediation_Verification.csv') }
-    $log = Join-Path $ReleveRoot 'Remediation_Execution_Log.csv'
-    if (Test-Path -LiteralPath $log) { $check.ExecutionLogCsv = $log }
+    if (-not $ExecutionLogCsv) {
+        $ExecutionLogCsv = @((Join-Path $ReleveRoot 'Remediation_Execution_Log.csv'), (Join-Path $PSScriptRoot 'releves\Remediation_Execution_Log.csv'))
+    }
+    $logs = @($ExecutionLogCsv | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | ForEach-Object { (Resolve-Path -LiteralPath $_).Path } | Select-Object -Unique)
+    if ($logs.Count) { $check.ExecutionLogCsv = $logs }
     & (Join-Path $PSScriptRoot 'Test-RemediationApplied.ps1') @check 6> $null
 
     # L'inventaire complet reste dans le dossier temporaire : seuls les logins désactivés sont conservés.
