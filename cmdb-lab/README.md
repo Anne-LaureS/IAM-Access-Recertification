@@ -116,5 +116,5 @@ python -B cmdb-lab/tests/test_server.py
 - Pas d'authentification ni d'historique des modifications : acceptable pour un service qui n'écoute
   que sur `127.0.0.1`, pas pour une vraie CMDB, qui trace qui a changé quoi.
 - Pas de création ni de suppression d'application depuis l'interface : le périmètre des
-  applications vient de l'audit de l'annuaire (21 à l'origine ; HealthSide, créée le 20/12/2026 par `New-LabApplication.ps1`, est la 22e).
+  applications vient de l'audit de l'annuaire (21 à l'origine ; HealthSide, créée par anticipation le 20/12/2026 par `New-LabApplication.ps1` pour la campagne de janvier 2027, est la 22e).
 - MailHog garde les messages en mémoire : ils disparaissent à l'arrêt du conteneur.

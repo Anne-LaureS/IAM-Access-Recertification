@@ -93,7 +93,7 @@ un mapping *inbound* (`activation/administrativeStatus`, tel quel) le reporte su
 
 ## 🔎 Comparaison avec les scripts PowerShell : les comptes à risque
 
-Le script `Find-DormantAccounts.ps1` a été relancé sur l'annuaire du jour (inventaire de 102 comptes,
+Le script `Find-DormantAccounts.ps1` a été relancé sur l'annuaire du 11/10/2026 (inventaire de 102 comptes,
 audit des rôles de 20 applications, référentiel RH simulé de 97 lignes) : **10 constats sur 8 comptes**.
 
 **Première mesure : midPoint seul.** Avec l'AD comme unique source, midPoint retrouve les 8 comptes dans

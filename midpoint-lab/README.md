@@ -21,8 +21,8 @@ Active Directory de test, qui n'est pas fourni.
 
 ## 📊 Résultat : scripts PowerShell contre midPoint
 
-Les mêmes contrôles, sur le même annuaire de test : 102 comptes dans l'inventaire des scripts, 108 lus
-par midPoint (6 comptes machine en plus), 61 groupes d'application.
+Les mêmes contrôles, sur le même annuaire de test, relevé le 11/10/2026 (20 applications à cette date) : 102 comptes
+dans l'inventaire des scripts, 108 lus par midPoint (6 comptes machine en plus), 61 groupes d'application.
 
 Un accès est **direct** quand la personne est membre du groupe de l'application, **indirect** quand elle
 est membre d'un autre groupe lui-même inclus dans celui de l'application (groupes imbriqués). Les scripts
@@ -233,7 +233,7 @@ désaccord entre mot de passe et base.
 
 ## 📸 État final
 
-124 utilisateurs (113 actifs), 74 rôles dont 67 issus des groupes de l'annuaire, 3 ressources (Active
+Au 29/11/2026 : 124 utilisateurs (113 actifs), 74 rôles dont 67 issus des groupes de l'annuaire, 3 ressources (Active
 Directory, référentiel RH, source CSV de la prise en main) ; connexion par Okta avec deux facteurs.
 
 ![Tableau de bord final](captures/61-tableau-de-bord-final.png)

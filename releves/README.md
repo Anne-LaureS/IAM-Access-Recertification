@@ -53,6 +53,18 @@ reste le relevé suivant : nouvel audit, puis `Test-RemediationApplied.ps1` avec
 Le compte n'est pas supprimé. Au relevé suivant, ajouter `Accounts_Inventory.csv`
 (`Get-LdapAccountInventory.ps1`) pour qu'AccessRisk constate la désactivation.
 
+## 📅 2026-12-19-2
+
+Relevé du soir de la clôture de la campagne 2, lancé depuis le cockpit PilotIAM (page Campagne), après les 6 retraits
+décidés par les responsables et approuvés par l'équipe IAM (tickets `REM-2026-084` à `REM-2026-089`). Le relevé de
+l'après-midi, pris entre deux séries de retraits, est resté dans le cockpit (`PilotIAM/data/releves/2026-12-19`).
+
+- 87 accès (6 de moins).
+- Vérification des 97 révocations de la campagne 2 : 86 accès absents de l'annuaire et 11 en attente (échéance du
+  03/01/2027). Les 86 sont marqués « Vérifiée, non tracée » parce que la vérification lancée depuis le cockpit lit son
+  propre journal (`PilotIAM/data/execution-log.csv`), qui ne contient pas les tickets consignés ici : les retraits sont
+  bien tracés, dans `Remediation_Execution_Log.csv`.
+
 ## 📅 2026-12-16-9
 
 Après `Disable-OrphanAccount.ps1 -SamAccountName old-user02 -Apply` : dernier compte orphelin du lab, désactivé. Il
