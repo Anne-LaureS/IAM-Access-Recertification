@@ -104,7 +104,7 @@ if (Test-Path -LiteralPath $CmdbDataJson) {
     if (@($cmdb.Applications | Where-Object Name -eq $Application).Count) { throw "L'application $Application est déjà inscrite à la CMDB ($CmdbDataJson)." }
 }
 
-Write-Host "Application : $Application — $Description"
+Write-Host "Application : $Application, $Description"
 Write-Host "  OU        : $appDn"
 foreach ($g in $roleNames) { Write-Host "  Groupe    : $g (global, sécurité)" }
 foreach ($m in $memberPairs) { Write-Host "  Membre    : $($m.Login) -> $($m.Group)" }

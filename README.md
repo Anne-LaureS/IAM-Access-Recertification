@@ -18,13 +18,13 @@ recertification type SailPoint IdentityIQ. Elle **ferme la boucle** de l'audit d
 4. **Traiter** la campagne remplie en actions de remédiation concrètes (accès à révoquer)
 
 Prend en entrée le CSV produit par [LDAP-App-Role-Audit](https://github.com/Anne-LaureS/LDAP-App-Role-Audit)
-(ou tout export au même format Application/Role/Members). La suite logique — exécuter
+(ou tout export au même format Application/Role/Members). La suite logique : exécuter
 réellement les révocations décidées ici (et plus largement gérer le cycle de vie des comptes,
-Joiner/Mover/Leaver) — est traitée par
+Joiner/Mover/Leaver) : est traitée par
 [IAM-JML-Lifecycle](https://github.com/Anne-LaureS/IAM-JML-Lifecycle).
 
 Contrairement à `LDAP-App-Role-Audit`, ces scripts ne dépendent d'aucune fonctionnalité
-Windows — pur traitement CSV/JSON, testable et utilisable sous Windows, Linux ou macOS avec
+Windows : pur traitement CSV/JSON, testable et utilisable sous Windows, Linux ou macOS avec
 PowerShell 7+.
 
 ## 🗺️ En un coup d'œil
@@ -157,15 +157,15 @@ IAM-Access-Recertification/
 |---|---|---|---|
 | 0 | [`Find-CrossAppAdminOverlap.ps1`](Find-CrossAppAdminOverlap.ps1) | *(optionnel)* Amorce des règles SoD candidates quand `sod-rules.json` n'existe pas encore | `Candidate_SoD_Rules.json`, `Candidate_SoD_Rules_Evidence.csv` |
 | 00 | [`Sync-FromCmdb.ps1`](Sync-FromCmdb.ps1) | Interroge la CMDB ([`cmdb-lab/`](cmdb-lab)), signale les écarts (propriétaire, suppléant, critères) et régénère les fichiers des applications et des outils d'administration des accès | `app-criteria.json`, `app-owners.json`, `admin-tools.json` |
-| 0a | [`Update-AppCriticality.ps1`](Update-AppCriticality.ps1) | Déduit la criticité de chaque application de critères déclarés et détectés, et celle des outils d'administration des accès de ce qu'ils administrent | `app-criticality.json` |
+| 0a | [`Update-AppCriticality.ps1`](Update-AppCriticality.ps1) | Déduit la criticité de chaque application de critères déclarés et détectés et celle des outils d'administration des accès de ce qu'ils administrent | `app-criticality.json` |
 | 0b | [`Find-CandidateSoDRules.ps1`](Find-CandidateSoDRules.ps1) | *(optionnel)* Propose des règles SoD candidates au sein d'une même application, par archétypes de conflits entre familles de rôles ([`sod-archetypes.json`](sod-archetypes.json)) | `Candidate_SoD_Rules_Archetypes.json`, `Candidate_SoD_Rules_Archetypes_Evidence.csv` |
-| — | *(revue métier des candidats, puis écriture de `sod-rules.json`)* | | |
+| - | *(revue métier des candidats, puis écriture de `sod-rules.json`)* | | |
 | 1 | [`Find-SoDViolations.ps1`](Find-SoDViolations.ps1) | Détecte les personnes cumulant deux accès déclarés incompatibles, avec niveau de risque, criticité de l'application, dérogation et échéance | `SoD_Violations.csv` |
 | 2 | [`Find-AlibiRoles.ps1`](Find-AlibiRoles.ps1) | Repère les rôles vides ou quasi-vides, candidats à nettoyer | `Alibi_Roles_Candidates.csv` |
 | 2a | [`Build-HrReferential.ps1`](Build-HrReferential.ps1) | *(prépare l'entrée de 2b)* Reconstruit le référentiel RH depuis des sources indépendantes de l'annuaire : état de base du personnel, flux RH rejoués, registre des comptes techniques | `HR_Referential.csv` |
 | 2b | [`Find-DormantAccounts.ps1`](Find-DormantAccounts.ps1) | Détecte les comptes dormants, orphelins, leavers encore actifs et désactivés qui gardent des accès (croise inventaire des comptes, audit des rôles et référentiel RH) | `Dormant_Accounts.csv` |
 | 3 | [`New-CertificationCampaign.ps1`](New-CertificationCampaign.ps1) | Génère une feuille de revue (1 ligne par personne + accès) : reviewer attribué sans auto-revue ([`app-owners.json`](app-owners.json)), signaux de risque, priorité et recommandation par ligne | `CertificationCampaign_AAAA-MM-JJ.csv` |
-| — | *(remplissage manuel des colonnes Decision et DecidedOn par les reviewers)* | | |
+| - | *(remplissage manuel des colonnes Decision et DecidedOn par les reviewers)* | | |
 | 4 | [`Complete-CertificationCampaign.ps1`](Complete-CertificationCampaign.ps1) | Traite la feuille remplie : révocations, contrôle de la qualité de la revue, règle de clôture des lignes non traitées, preuve d'audit | `Remediation_Actions.csv`, `Review_Quality.csv`, `Untreated_Actions.csv`, `Campaign_Evidence.json` |
 | 5 | [`Test-RemediationApplied.ps1`](Test-RemediationApplied.ps1) | Vérifie dans un nouvel audit de l'annuaire que chaque révocation a réellement été faite, contre le journal d'exécution et l'échéance | `Remediation_Verification.csv` |
 | 6 | [`New-ReviewReminders.ps1`](New-ReviewReminders.ps1) | Prépare et, avec `-Send`, envoie par SMTP les relances d'une campagne en cours : un dossier par reviewer (ses lignes, les plus risquées d'abord) et le message, du lancement à l'escalade | `relances/Reminders.csv`, `<reviewer>.csv`, `<reviewer>.txt` |
@@ -176,7 +176,7 @@ IAM-Access-Recertification/
 
 Le catalogue des applications (propriétaire, suppléant, critères de criticité déclarés par le métier) est
 tenu dans une **CMDB de lab**, avec une interface web et une API HTTP ([`cmdb-lab/`](cmdb-lab)) : c'est la
-source de vérité dont `Sync-FromCmdb.ps1` tire `app-criteria.json` et `app-owners.json`, et donc la
+source de vérité dont `Sync-FromCmdb.ps1` tire `app-criteria.json` et `app-owners.json` et donc la
 criticité, les reviewers et les adresses des relances.
 
 ![Catalogue des applications dans la CMDB](screenshots/cmdb-interface-catalogue.png)
@@ -188,7 +188,7 @@ d'ERP, qui le classent Très élevé dans toute la chaîne :
 <img src="screenshots/cmdb-interface-fiche-erp.png" alt="Fiche ERP modifiée dans l'interface de la CMDB" width="460">
 
 **Outils d'administration des accès.** midPoint, le bastion, le coffre et le JIT, Okta et Wazuh sont aussi dans
-la CMDB, à part des 22 applications métier : propriétaire, suppléant, dépôt, et ce qu'ils administrent. Ils
+la CMDB, à part des 22 applications métier : propriétaire, suppléant, dépôt et ce qu'ils administrent. Ils
 n'entrent pas dans les campagnes de recertification métier, mais `Update-AppCriticality.ps1` les classe : un
 outil qui attribue ou ouvre des accès hérite de la criticité la plus haute de ce qu'il administre (« * » :
 toutes les applications de l'annuaire ; Okta, qui ouvre midPoint et le bastion, hérite de leur criticité).
@@ -220,15 +220,15 @@ copier-coller.
 ```
 
 Repère les personnes qui cumulent un rôle contenant `-PrivilegeKeyword` (`Admin` par défaut,
-insensible à la casse/accents) sur **deux applications différentes ou plus**, et génère une
+insensible à la casse/accents) sur **deux applications différentes ou plus** et génère une
 règle SoD candidate par paire, avec la liste des personnes réellement concernées aujourd'hui
-dans `Candidate_SoD_Rules_Evidence.csv` — pour prioriser la validation métier plutôt que de
+dans `Candidate_SoD_Rules_Evidence.csv` : pour prioriser la validation métier plutôt que de
 partir d'une page blanche.
 
 ⚠️ **Portée volontairement limitée** : ce script ne détecte que les cumuls **privilège +
 privilège** (ex: Admin sur l'application A et Admin sur l'application B). Un cumul asymétrique
 (ex: Admin sur une application + simple accès Utilisateur sur une autre) peut tout autant être
-un conflit métier réel, mais dépend du contexte fonctionnel des deux applications — un mot-clé
+un conflit métier réel, mais dépend du contexte fonctionnel des deux applications : un mot-clé
 générique ne peut pas le déterminer sans risquer de multiplier les faux positifs (n'importe qui
 ayant un accès ailleurs se ferait signaler). Ces cas-là restent à repérer manuellement en
 inspectant l'audit, comme pour les 2 autres règles de l'exemple ci-dessous.
@@ -250,18 +250,18 @@ sur des mots-clés cherchés dans le nom et la description des rôles.
 
 | Code | Archétype | Familles opposées | Exemple trouvé dans le lab |
 |---|---|---|---|
-| A1 | Créer / Initier vs Approuver | Création / saisie — Approbation / validation | `KYC-Analyste` + `KYC-Validateur` |
-| A2 | Attribuer un accès vs Approuver la demande | Attribution des accès — Approbation / validation | `IAM-Provisioning` + `IAM-ApprobateurAcces` |
-| A3 | Modifier une donnée de référence vs Valider | Modification de données de référence — Approbation / validation | `ERP-ModificationTiers` + `ERP-Approbateur` |
-| A4 | Administrer vs Auditer / Contrôler | Administration — Contrôle / surveillance | `Security-Admin` + `SecOps-Analyste` |
-| A5 | Déployer vs Approuver le changement | Déploiement / mise en production — Approbation / validation | `ITSM-Deploiement` + `ITSM-ApprobateurChangement` |
-| A6 | Paiement / Règlement vs Approbation | Exécution financière — Approbation / validation | `Paiements-Initiateur` + `Paiements-Validateur` |
-| A7 | Créer des comptes vs Approuver les accès | Création de comptes — Approbation / validation | `IAM-CreationComptes` + `IAM-ApprobateurAcces` |
-| N2 | Administrer vs Exécuter une opération métier | Administration — Exécution financière ou Création / saisie | `CoreBanking-Admin` + `CoreBanking-Operateur` |
-| N3 | Initier vs Clôturer un même flux | Exécution financière — Exécution financière | `Tresorerie-FrontOffice` + `Tresorerie-BackOffice` |
+| A1 | Créer / Initier vs Approuver | Création / saisie vs Approbation / validation | `KYC-Analyste` + `KYC-Validateur` |
+| A2 | Attribuer un accès vs Approuver la demande | Attribution des accès vs Approbation / validation | `IAM-Provisioning` + `IAM-ApprobateurAcces` |
+| A3 | Modifier une donnée de référence vs Valider | Modification de données de référence vs Approbation / validation | `ERP-ModificationTiers` + `ERP-Approbateur` |
+| A4 | Administrer vs Auditer / Contrôler | Administration vs Contrôle / surveillance | `Security-Admin` + `SecOps-Analyste` |
+| A5 | Déployer vs Approuver le changement | Déploiement / mise en production vs Approbation / validation | `ITSM-Deploiement` + `ITSM-ApprobateurChangement` |
+| A6 | Paiement / Règlement vs Approbation | Exécution financière vs Approbation / validation | `Paiements-Initiateur` + `Paiements-Validateur` |
+| A7 | Créer des comptes vs Approuver les accès | Création de comptes vs Approbation / validation | `IAM-CreationComptes` + `IAM-ApprobateurAcces` |
+| N2 | Administrer vs Exécuter une opération métier | Administration vs Exécution financière ou Création / saisie | `CoreBanking-Admin` + `CoreBanking-Operateur` |
+| N3 | Initier vs Clôturer un même flux | Exécution financière vs Exécution financière | `Tresorerie-FrontOffice` + `Tresorerie-BackOffice` |
 
 Chaque candidate porte l'archétype, les deux familles, un niveau proposé, le statut `Candidate`, le
-nombre de personnes qui cumulent déjà les deux rôles, et le nom de la règle existante si la paire est
+nombre de personnes qui cumulent déjà les deux rôles et le nom de la règle existante si la paire est
 déjà au catalogue. Une candidate est à qualifier par le propriétaire de l'application avant d'entrer
 dans `sod-rules.json`.
 
@@ -323,7 +323,7 @@ les campagnes, règle de clôture, catalogue de provisioning d'IAM-JML-Lifecycle
 
 **Dérogations.** [`sod-exceptions.json`](sod-exceptions.json) liste les cumuls acceptés
 temporairement : personne, règle, dates de début et de fin, mesure compensatoire, approbateurs.
-Une dérogation n'est jamais recevable sur une règle Critique, et n'a plus d'effet après sa date de
+Une dérogation n'est jamais recevable sur une règle Critique et n'a plus d'effet après sa date de
 fin. Les trois exemples fournis couvrent les trois cas : active, expirée, non recevable.
 
 **Échéances**, comptées depuis la première détection :
@@ -336,7 +336,7 @@ fin. Les trois exemples fournis couvrent les trois cas : active, expirée, non r
 | Règle « À valider » | aucune, la violation est remontée pour chiffrage |
 
 `-Cumulate` fusionne avec le `SoD_Violations.csv` existant : une violation déjà connue garde sa
-date de première détection, son échéance ne glisse donc pas d'un contrôle à l'autre, et les
+date de première détection, son échéance ne glisse donc pas d'un contrôle à l'autre et les
 violations d'audits précédents (autres périmètres) sont conservées avec leur date `LastSeen`.
 `-AsOf` rejoue le contrôle à une date donnée.
 
@@ -344,7 +344,7 @@ Un `Role` vide dans la clé (`"Application:"`) désigne l'accès direct à l'app
 (pas via un rôle), au même format que la colonne `Role` de l'audit d'entrée.
 
 [`sod-rules-examples.json`](sod-rules-examples.json) est un catalogue de règles SoD classiques
-en entreprise (Finance, Achats, IT, RH, Sécurité, ITIL/SOX) — à adapter avec les vrais noms
+en entreprise (Finance, Achats, IT, RH, Sécurité, ITIL/SOX) : à adapter avec les vrais noms
 d'application/rôle de votre annuaire ; ce ne sont que des exemples génériques, pas exécutables
 tel quel contre `sample-data/`. Les règles réellement utilisées dans l'exemple ci-dessous
 ([`sod-rules.json`](sod-rules.json)) sont, elles, dérivées des cumuls constatés dans
@@ -426,14 +426,14 @@ propriétaire du compte**, pas des confirmations.
     -OutputCsv .\CertificationCampaign.csv
 ```
 
-Produit un CSV (ouvrable dans Excel/LibreOffice) avec une ligne par personne + accès, et les
+Produit un CSV (ouvrable dans Excel/LibreOffice) avec une ligne par personne + accès et les
 colonnes à remplir par le reviewer : `Decision` (`Approve` ou `Revoke`), `DecidedOn` (date de la
 décision) et `Comment`.
 
 **Qui revoit.** Avec `-AppOwnersJson`, le reviewer est attribué d'office : le propriétaire de
 l'application ([`app-owners.json`](app-owners.json), donnée déclarée, personnes du lab expérimental).
 **Personne ne revoit ses propres accès** : si le propriétaire est le titulaire, la ligne passe à son
-suppléant, et si le suppléant l'est aussi, au comité des accès. La colonne `ReviewerRole` dit
+suppléant et si le suppléant l'est aussi, au comité des accès. La colonne `ReviewerRole` dit
 lequel a été retenu.
 
 **Avec quel contexte.** Avec `-SoDViolationsCsv` et `-DormantAccountsCsv`, chaque ligne porte ce qu'il
@@ -466,7 +466,7 @@ semestrielle :
     -SoDViolationsCsv .\SoD_Violations.csv -ClosedOn 2026-11-28 -ReviewDeadline 2026-11-28
 ```
 
-Lit les colonnes `Decision` (insensible à la casse) et `DecidedOn`, et produit quatre fichiers.
+Lit les colonnes `Decision` (insensible à la casse) et `DecidedOn` et produit quatre fichiers.
 
 **1. Révocations** ([`Remediation_Actions.csv`](Remediation_Actions.csv)). Chaque révocation reçoit
 une **échéance**, comptée depuis la clôture de la campagne (`-ClosedOn`, aujourd'hui par défaut) :
@@ -494,7 +494,7 @@ comité des accès (colonne `EscalateTo`). Sans `-ApplyUntreatedPolicy`, ces act
 listées (campagne en cours) ; avec, les révocations par défaut rejoignent `Remediation_Actions.csv`.
 
 **4. Preuve d'audit** ([`Campaign_Evidence.json`](Campaign_Evidence.json)). Dates de clôture et
-d'échéance, règles appliquées, compteurs, avancement de chaque reviewer, et **empreinte SHA-256** de
+d'échéance, règles appliquées, compteurs, avancement de chaque reviewer et **empreinte SHA-256** de
 la campagne revue et de chaque fichier produit. Une modification ultérieure de la campagne close se
 voit en recalculant l'empreinte (`Get-FileHash .\CertificationCampaign.csv`).
 
@@ -615,7 +615,7 @@ changer. Le scellement fige l'empreinte SHA-256 de chaque fichier du dossier de 
 
 Une campagne par mois. `New-Campaign.ps1` crée `campagne-N/` avec **sa propre copie des règles** (`regles/`) et enchaîne les
 scripts existants en lisant cette copie : une règle validée plus tard s'applique à la campagne suivante, jamais à celle-ci.
-Aucune écriture dans l'annuaire, et un dossier existant n'est jamais écrasé.
+Aucune écriture dans l'annuaire et un dossier existant n'est jamais écrasé.
 
 ```powershell
 .\New-Releve.ps1                                   # relevé daté de l'annuaire (lecture seule)
@@ -658,7 +658,7 @@ enrichi** décrit dans [LDAP-App-Role-Audit](https://github.com/Anne-LaureS/LDAP
 d'audit, 67 rôles, 92 personnes. L'audit a été produit avec `-ResolveNested`, qui remplace les groupes
 imbriqués par les personnes qu'ils contiennent ; sans cette option, les accès obtenus via un profil
 `G-ROLE-*` ne seraient pas vus. Les règles SoD sont dans [`sod-rules.json`](sod-rules.json) (19 règles :
-17 validées, dont 3 du lab initial, 9 bancaires et 5 validées le 19/12/2026 (KYC, IAM x2, ERP, ITSM), et 2 « À valider » proposées par
+17 validées, dont 3 du lab initial, 9 bancaires et 5 validées le 19/12/2026 (KYC, IAM x2, ERP, ITSM) et 2 « À valider » proposées par
 `Find-CandidateSoDRules.ps1`). L'application `IAM-Portail` et les rôles `ERP-ModificationTiers`,
 `ITSM-Deploiement` et `ITSM-ApprobateurChangement` ont été ajoutés au lab pour que les archétypes A2, A3,
 A5 et A7 aient un exemple réel. Les anomalies attendues sont listées dans
@@ -668,16 +668,16 @@ Sortie réelle obtenue en exécutant les 4 scripts à la suite :
 
 | Étape | Sortie |
 |---|---|
-| [`Find-CrossAppAdminOverlap.ps1`](Find-CrossAppAdminOverlap.ps1) | [`Candidate_SoD_Rules_Evidence.csv`](Candidate_SoD_Rules_Evidence.csv) — 4 candidats parmi 23 personnes ayant un rôle Admin : `lrousseau` (CRM + SIRH), `Enzo Riou` (CoreBanking + DevOps), `Fabien Guillot` (Monetique + Risques), `Nicolas Aubert` (ITSM + SecOps). Ne détecte que les cumuls Admin + Admin : les cumuls asymétriques (Admin + accès simple) restent à écrire à la main dans `sod-rules.json` |
-| [`Find-CandidateSoDRules.ps1`](Find-CandidateSoDRules.ps1) | [`Candidate_SoD_Rules_Archetypes_Evidence.csv`](Candidate_SoD_Rules_Archetypes_Evidence.csv) — **20 paires candidates** par familles de rôles (17 avec les seuls mots-clés). Les 10 paires du catalogue sont retrouvées, dont les 7 au statut « À valider » ; parmi elles, une paire par archétype ajouté : A2 (`IAM-Provisioning` + `IAM-ApprobateurAcces`), A3 (`ERP-ModificationTiers` + `ERP-Approbateur`), A5 (`ITSM-Deploiement` + `ITSM-ApprobateurChangement`), A7 (`IAM-CreationComptes` + `IAM-ApprobateurAcces`). Les 10 autres sont toutes de type N2 (administrer et exécuter dans la même application, par exemple `Credit-Admin` + `Credit-Analyste`) et ne concernent encore personne |
-| [`Find-SoDViolations.ps1`](Find-SoDViolations.ps1) | [`SoD_Violations.csv`](SoD_Violations.csv) — **21 violations** pour 20 personnes (10 Critique, 11 Élevé), au 2026-11-28. 19 relèvent des règles validées et ont une échéance, dont 11 issues des règles bancaires et 5 validées le 19/12/2026 (`Sofia Brunet`, `Lucie Gaillard`, `Zoe Petit`, `Gaspard Fleury`, `Mehdi Kaci`) : Paiements initiateur + validateur (`David Fabre`, `Bastien Henry`), Crédit analyste + décisionnaire (`Maxime Chevalier`), Trésorerie front + back office (`Elodie Loiseau`), Admin Coeur bancaire + validateur Paiements (`Bastien Henry`, `Cecile Durand`), etc. `Cecile Durand` n'a cet accès Admin que **par un groupe imbriqué** : elle n'apparaît pas sans `-ResolveNested`. 2 relèvent des règles « À valider » et sont remontées sans échéance : `Fabien Guillot` (Risques) et `Lucas Baron` (SecOps). Dérogations d'exemple : celle de `Nicolas Aubert` est active (échéance reportée au 2027-04-30), celle d'`Enzo Riou` est expirée, celle de `Bastien Henry` est non recevable (règle Critique) |
-| [`Find-AlibiRoles.ps1`](Find-AlibiRoles.ps1) | [`Alibi_Roles_Candidates.csv`](Alibi_Roles_Candidates.csv) — **26 candidats** : 2 rôles vides (`Credit-Legacy-Admin`, `PAM-Privileged-Test`) et 24 quasi-vides à 1 membre, essentiellement des rôles Admin tenus par un seul administrateur, à arbitrer en revue plutôt qu'à supprimer (dont `IAM-CreationComptes` et `ERP-ModificationTiers`, tout juste créés) |
-| [`Find-DormantAccounts.ps1`](Find-DormantAccounts.ps1) | [`Dormant_Accounts.csv`](Dormant_Accounts.csv) — **8 constats sur 7 comptes** (101 comptes examinés, référentiel RH simulé de 97 lignes) : 4 orphelins (`legacy-admin`, `old-user01`, `old-user02`, `test-user`), 2 leavers encore actifs (`former-employee`, `stagiaire-2023`), 1 compte désactivé avec accès (`old-user01`) et 1 dormant réel (un compte personnel de l'annuaire, 148 jours sans connexion). Les 3 leavers traités par JML (désactivés, sans groupe) ne ressortent pas : c'est le bon comportement |
-| [`New-CertificationCampaign.ps1`](New-CertificationCampaign.ps1) | [`CertificationCampaign.csv`](CertificationCampaign.csv) — **177 lignes** à revoir (1 par personne/accès, 92 personnes) : 96 sur des applications Très élevé, 77 Élevé, 4 Non sensible (revue annuelle). La campagne semestrielle (`-Criticality 'Très élevé','Élevé'`) en compte 173. **39 reviewers** : 148 lignes vont au propriétaire, 29 à son suppléant parce que le propriétaire est lui-même le titulaire (par exemple `Nicolas Aubert`, propriétaire d'ITSM, dont les accès ITSM sont revus par `Pauline Renard`). **44 lignes de priorité Haute** (cumuls SoD sans dérogation, comptes orphelins ou leavers, rôles Admin sur une application Très élevé), 18 Moyenne, 115 Basse ; 62 lignes portent une recommandation. Seules les lignes liées aux violations SoD et à un mover mal traité (`Hugo Guerin`) sont décidées ici, à titre d'exemple : 29 décisions, datées du jour où elles ont été prises (15 et 24/09/2026), reprises avec `-PreviousCampaignCsv` |
-| [`Complete-CertificationCampaign.ps1`](Complete-CertificationCampaign.ps1) | [`Remediation_Actions.csv`](Remediation_Actions.csv) — **15 révocations** (14 approuvés, 148 non traités), campagne close le 2026-11-28 : 12 à traiter sous 15 jours (application Très élevé ou rôle Admin), 3 sous 30 jours. [`Review_Quality.csv`](Review_Quality.csv) : **aucun constat** sur les 29 décisions (aucune auto-revue, toutes datées avant l'échéance, aucun cumul validé maintenu sans dérogation). [`Untreated_Actions.csv`](Untreated_Actions.csv) : à la clôture, les 148 lignes non traitées donneraient **88 révocations par défaut** (79 sur une application Très élevé, 9 rôles à privilèges) et **60 escalades** ; la règle n'est pas appliquée ici, la campagne d'exemple n'ayant pas de vrais reviewers. [`Campaign_Evidence.json`](Campaign_Evidence.json) : empreintes SHA-256 et avancement par reviewer (par exemple `Olivier Bourgeois`, propriétaire de CoreBanking : 30 lignes, 4 décidées, 2 lignes Haute restantes) |
-| [`Test-RemediationApplied.ps1`](Test-RemediationApplied.ps1) | [`Remediation_Verification.csv`](Remediation_Verification.csv) — 4 des 15 révocations ont été exécutées sur le contrôleur de domaine du lab le 2026-11-28 (tickets `REM-2026-001` à `004`), puis l'annuaire a été audité à nouveau ([`sample-data/apres-remediation/`](sample-data/apres-remediation)). Première vérification : **3 vérifiées** (`David Fabre`, `Elodie Loiseau`, `Hugo Guerin` : accès disparus), **1 échec** : `Cecile Durand` a été retirée du groupe `CoreBanking-Admin`, la commande n'a signalé aucune erreur et le ticket a été clos, mais elle n'en était pas membre directe ; son accès passait par `G-ROLE-COREBANKING-ADMIN`. Après correction dans ce groupe (ticket `REM-2026-005`), seconde vérification : **4 vérifiées**, aucun échec. **11 en attente**, dans le délai (échéances du 13 et du 28/12/2026). Depuis ces retraits, l'annuaire du lab n'est plus celui de [`sample-data/LDAP_Applications_Roles_Audit.csv`](sample-data/LDAP_Applications_Roles_Audit.csv) : les autres sorties de ce tableau restent calculées sur l'audit d'origine, l'audit d'après exécution est rangé à part |
-| [`New-ReviewReminders.ps1`](New-ReviewReminders.ps1) | [`campagne-2/relances/`](campagne-2/relances) — seconde campagne ouverte le 2026-11-28, échéance le 2026-12-28 : **39 relances de lancement, envoyées** à la boîte de test MailHog (une par reviewer, lignes en pièce jointe), 173 lignes dont 38 de priorité Haute. Les plus chargés : `Olivier Bourgeois` (CoreBanking, 29 lignes dont 5 Haute) et `Marion Riviere` (Paiements-SEPA, 11 dont 5 Haute). Testé aussi au 04/01/2027 (escalade) : la ligne de `Jules Barre` part au comité, pas à `Jules Barre`, suppléant de Paiements-SEPA |
-| [`New-MoverMicroCertification.ps1`](New-MoverMicroCertification.ps1) | [`micro-certifications/MoverMicroCertification_2026-11-28.csv`](micro-certifications/MoverMicroCertification_2026-11-28.csv) — 2 mouvements simulés sur l'annuaire du lab (`Invoke-JMLBatch.ps1 -WhatIf`, aucune modification) : `Maxime Chevalier` (Crédit vers Risques) garderait `Credit-Decisionnaire`, revu par `Nicolas Perrin` puisque Maxime Chevalier est lui-même propriétaire de Credit ; `Julie Masson` (Agences vers Back-Office) garderait `KYC-Validateur`, en cumul avec `CoreBanking-Operateur`, qu'elle a déjà et que le Back-Office justifie. **2 lignes de priorité Haute, à décider sous 5 jours** au lieu d'attendre la prochaine campagne |
+| [`Find-CrossAppAdminOverlap.ps1`](Find-CrossAppAdminOverlap.ps1) | [`Candidate_SoD_Rules_Evidence.csv`](Candidate_SoD_Rules_Evidence.csv), 4 candidats parmi 23 personnes ayant un rôle Admin : `lrousseau` (CRM + SIRH), `Enzo Riou` (CoreBanking + DevOps), `Fabien Guillot` (Monetique + Risques), `Nicolas Aubert` (ITSM + SecOps). Ne détecte que les cumuls Admin + Admin : les cumuls asymétriques (Admin + accès simple) restent à écrire à la main dans `sod-rules.json` |
+| [`Find-CandidateSoDRules.ps1`](Find-CandidateSoDRules.ps1) | [`Candidate_SoD_Rules_Archetypes_Evidence.csv`](Candidate_SoD_Rules_Archetypes_Evidence.csv), **20 paires candidates** par familles de rôles (17 avec les seuls mots-clés). Les 10 paires du catalogue sont retrouvées, dont les 7 au statut « À valider » ; parmi elles, une paire par archétype ajouté : A2 (`IAM-Provisioning` + `IAM-ApprobateurAcces`), A3 (`ERP-ModificationTiers` + `ERP-Approbateur`), A5 (`ITSM-Deploiement` + `ITSM-ApprobateurChangement`), A7 (`IAM-CreationComptes` + `IAM-ApprobateurAcces`). Les 10 autres sont toutes de type N2 (administrer et exécuter dans la même application, par exemple `Credit-Admin` + `Credit-Analyste`) et ne concernent encore personne |
+| [`Find-SoDViolations.ps1`](Find-SoDViolations.ps1) | [`SoD_Violations.csv`](SoD_Violations.csv), **21 violations** pour 20 personnes (10 Critique, 11 Élevé), au 2026-11-28. 19 relèvent des règles validées et ont une échéance, dont 11 issues des règles bancaires et 5 validées le 19/12/2026 (`Sofia Brunet`, `Lucie Gaillard`, `Zoe Petit`, `Gaspard Fleury`, `Mehdi Kaci`) : Paiements initiateur + validateur (`David Fabre`, `Bastien Henry`), Crédit analyste + décisionnaire (`Maxime Chevalier`), Trésorerie front + back office (`Elodie Loiseau`), Admin Coeur bancaire + validateur Paiements (`Bastien Henry`, `Cecile Durand`), etc. `Cecile Durand` n'a cet accès Admin que **par un groupe imbriqué** : elle n'apparaît pas sans `-ResolveNested`. 2 relèvent des règles « À valider » et sont remontées sans échéance : `Fabien Guillot` (Risques) et `Lucas Baron` (SecOps). Dérogations d'exemple : celle de `Nicolas Aubert` est active (échéance reportée au 2027-04-30), celle d'`Enzo Riou` est expirée, celle de `Bastien Henry` est non recevable (règle Critique) |
+| [`Find-AlibiRoles.ps1`](Find-AlibiRoles.ps1) | [`Alibi_Roles_Candidates.csv`](Alibi_Roles_Candidates.csv), **26 candidats** : 2 rôles vides (`Credit-Legacy-Admin`, `PAM-Privileged-Test`) et 24 quasi-vides à 1 membre, essentiellement des rôles Admin tenus par un seul administrateur, à arbitrer en revue plutôt qu'à supprimer (dont `IAM-CreationComptes` et `ERP-ModificationTiers`, tout juste créés) |
+| [`Find-DormantAccounts.ps1`](Find-DormantAccounts.ps1) | [`Dormant_Accounts.csv`](Dormant_Accounts.csv), **8 constats sur 7 comptes** (101 comptes examinés, référentiel RH simulé de 97 lignes) : 4 orphelins (`legacy-admin`, `old-user01`, `old-user02`, `test-user`), 2 leavers encore actifs (`former-employee`, `stagiaire-2023`), 1 compte désactivé avec accès (`old-user01`) et 1 dormant réel (un compte personnel de l'annuaire, 148 jours sans connexion). Les 3 leavers traités par JML (désactivés, sans groupe) ne ressortent pas : c'est le bon comportement |
+| [`New-CertificationCampaign.ps1`](New-CertificationCampaign.ps1) | [`CertificationCampaign.csv`](CertificationCampaign.csv), **177 lignes** à revoir (1 par personne/accès, 92 personnes) : 96 sur des applications Très élevé, 77 Élevé, 4 Non sensible (revue annuelle). La campagne semestrielle (`-Criticality 'Très élevé','Élevé'`) en compte 173. **39 reviewers** : 148 lignes vont au propriétaire, 29 à son suppléant parce que le propriétaire est lui-même le titulaire (par exemple `Nicolas Aubert`, propriétaire d'ITSM, dont les accès ITSM sont revus par `Pauline Renard`). **44 lignes de priorité Haute** (cumuls SoD sans dérogation, comptes orphelins ou leavers, rôles Admin sur une application Très élevé), 18 Moyenne, 115 Basse ; 62 lignes portent une recommandation. Seules les lignes liées aux violations SoD et à un mover mal traité (`Hugo Guerin`) sont décidées ici, à titre d'exemple : 29 décisions, datées du jour où elles ont été prises (15 et 24/09/2026), reprises avec `-PreviousCampaignCsv` |
+| [`Complete-CertificationCampaign.ps1`](Complete-CertificationCampaign.ps1) | [`Remediation_Actions.csv`](Remediation_Actions.csv), **15 révocations** (14 approuvés, 148 non traités), campagne close le 2026-11-28 : 12 à traiter sous 15 jours (application Très élevé ou rôle Admin), 3 sous 30 jours. [`Review_Quality.csv`](Review_Quality.csv) : **aucun constat** sur les 29 décisions (aucune auto-revue, toutes datées avant l'échéance, aucun cumul validé maintenu sans dérogation). [`Untreated_Actions.csv`](Untreated_Actions.csv) : à la clôture, les 148 lignes non traitées donneraient **88 révocations par défaut** (79 sur une application Très élevé, 9 rôles à privilèges) et **60 escalades** ; la règle n'est pas appliquée ici, la campagne d'exemple n'ayant pas de vrais reviewers. [`Campaign_Evidence.json`](Campaign_Evidence.json) : empreintes SHA-256 et avancement par reviewer (par exemple `Olivier Bourgeois`, propriétaire de CoreBanking : 30 lignes, 4 décidées, 2 lignes Haute restantes) |
+| [`Test-RemediationApplied.ps1`](Test-RemediationApplied.ps1) | [`Remediation_Verification.csv`](Remediation_Verification.csv), 4 des 15 révocations ont été exécutées sur le contrôleur de domaine du lab le 2026-11-28 (tickets `REM-2026-001` à `004`), puis l'annuaire a été audité à nouveau ([`sample-data/apres-remediation/`](sample-data/apres-remediation)). Première vérification : **3 vérifiées** (`David Fabre`, `Elodie Loiseau`, `Hugo Guerin` : accès disparus), **1 échec** : `Cecile Durand` a été retirée du groupe `CoreBanking-Admin`, la commande n'a signalé aucune erreur et le ticket a été clos, mais elle n'en était pas membre directe ; son accès passait par `G-ROLE-COREBANKING-ADMIN`. Après correction dans ce groupe (ticket `REM-2026-005`), seconde vérification : **4 vérifiées**, aucun échec. **11 en attente**, dans le délai (échéances du 13 et du 28/12/2026). Depuis ces retraits, l'annuaire du lab n'est plus celui de [`sample-data/LDAP_Applications_Roles_Audit.csv`](sample-data/LDAP_Applications_Roles_Audit.csv) : les autres sorties de ce tableau restent calculées sur l'audit d'origine, l'audit d'après exécution est rangé à part |
+| [`New-ReviewReminders.ps1`](New-ReviewReminders.ps1) | [`campagne-2/relances/`](campagne-2/relances), seconde campagne ouverte le 2026-11-28, échéance le 2026-12-28 : **39 relances de lancement, envoyées** à la boîte de test MailHog (une par reviewer, lignes en pièce jointe), 173 lignes dont 38 de priorité Haute. Les plus chargés : `Olivier Bourgeois` (CoreBanking, 29 lignes dont 5 Haute) et `Marion Riviere` (Paiements-SEPA, 11 dont 5 Haute). Testé aussi au 04/01/2027 (escalade) : la ligne de `Jules Barre` part au comité, pas à `Jules Barre`, suppléant de Paiements-SEPA |
+| [`New-MoverMicroCertification.ps1`](New-MoverMicroCertification.ps1) | [`micro-certifications/MoverMicroCertification_2026-11-28.csv`](micro-certifications/MoverMicroCertification_2026-11-28.csv), 2 mouvements simulés sur l'annuaire du lab (`Invoke-JMLBatch.ps1 -WhatIf`, aucune modification) : `Maxime Chevalier` (Crédit vers Risques) garderait `Credit-Decisionnaire`, revu par `Nicolas Perrin` puisque Maxime Chevalier est lui-même propriétaire de Credit ; `Julie Masson` (Agences vers Back-Office) garderait `KYC-Validateur`, en cumul avec `CoreBanking-Operateur`, qu'elle a déjà et que le Back-Office justifie. **2 lignes de priorité Haute, à décider sous 5 jours** au lieu d'attendre la prochaine campagne |
 
 **Deux campagnes successives.** La seconde campagne ([`campagne-2/`](campagne-2)) est générée sur
 l'annuaire audité après les révocations ([`sample-data/apres-remediation/`](sample-data/apres-remediation)),
@@ -693,11 +693,11 @@ avec les mêmes règles :
 
 Les 4 lignes et les 3 violations Critique en moins sont exactement les révocations vérifiées : les
 cumuls Paiements de `David Fabre`, Trésorerie d'`Elodie Loiseau` et Admin Coeur bancaire +
-validateur Paiements de `Cecile Durand`, et l'ancien accès CRM de `Hugo Guerin`. C'est le début d'un historique, et la campagne 2 a été menée à son terme.
+validateur Paiements de `Cecile Durand` et l'ancien accès CRM de `Hugo Guerin`. C'est le début d'un historique et la campagne 2 a été menée à son terme.
 
 **Campagne 2 menée à son terme (19/12/2026).** Les décisions ont été saisies dans le cockpit PilotIAM (le responsable de
 l'application décide, l'équipe IAM approuve), puis la campagne a été close et scellée : 173 lignes, 37 approuvées, 6 révocations
-décidées, 130 non traitées (91 révocations par défaut, échues à 15 ou 30 jours, et 39 escalades). Cinq cumuls SoD ont été levés
+décidées, 130 non traitées (91 révocations par défaut, échues à 15 ou 30 jours et 39 escalades). Cinq cumuls SoD ont été levés
 par une révocation (`Bastien Henry`, `Maxime Chevalier`, `Lucie Gaillard`, `Julie Masson`, `Zoe Petit`) ; huit cumuls maintenus par
 approbation ressortent dans `campagne-2/cloture/Review_Quality.csv`. Les six retraits du jour (`REM-2026-084` à `089`) sont vérifiés
 par le relevé du soir (`releves/2026-12-19-2`). Le dossier est scellé par `campagne-2/SEAL.json` (92 fichiers).
@@ -777,7 +777,7 @@ scripts, journal d'audit et révocation appliquée par l'outil pour midPoint.
 
 Dans midPoint, les règles de [`sod-rules.json`](sod-rules.json) deviennent des **règles d'exclusion
 natives** ([`Set-MidpointSoDPolicies.ps1`](midpoint-lab/Set-MidpointSoDPolicies.ps1)) : les cumuls existants
-sont détectés, et toute nouvelle demande qui créerait un cumul est **soumise à approbation** au lieu
+sont détectés et toute nouvelle demande qui créerait un cumul est **soumise à approbation** au lieu
 d'être appliquée. Le blocage pur a été testé puis écarté, parce qu'il immobilise les comptes déjà en
 violation (détail dans [`midpoint-lab/`](midpoint-lab/README.md), section « Séparation des tâches »).
 
@@ -788,7 +788,7 @@ exactement les **mêmes 18 violations** : le seul écart venait d'un accès par 
 
 La recertification elle-même a été rejouée en **campagne de certification native** sur Paiements-SEPA
 ([`Set-MidpointCertification.ps1`](midpoint-lab/Set-MidpointCertification.ps1)) : la propriétaire des
-rôles décide dans l'écran de revue de midPoint, et à la clôture midPoint **retire lui-même le groupe dans
+rôles décide dans l'écran de revue de midPoint et à la clôture midPoint **retire lui-même le groupe dans
 l'AD**, grâce à un droit d'écriture limité aux membres de ces 4 groupes. Ce que l'outil apporte (écran,
 traçabilité, exécution) et ce qu'il ne fait pas tout seul (auto-revue permise, accès par groupe imbriqué
 hors campagne) : [`midpoint-lab/docs/certification.md`](midpoint-lab/docs/certification.md).
@@ -807,7 +807,7 @@ Le lab, la méthode et les mesures sont dans [`midpoint-lab/`](midpoint-lab/READ
 Comptes de service, comptes de test, secrets du coffre, jetons d'API et applications de service :
 une identité non humaine n'a ni manager ni départ RH, rien ne la fait disparaître toute seule.
 [`Get-NonHumanIdentityReview.ps1`](Get-NonHumanIdentityReview.ps1) les passe en revue selon
-[`nhi-policy.json`](nhi-policy.json), et produit [`nhi/NHI_Review.csv`](nhi/NHI_Review.csv), qui est
+[`nhi-policy.json`](nhi-policy.json) et produit [`nhi/NHI_Review.csv`](nhi/NHI_Review.csv), qui est
 aussi la feuille de recertification : colonnes `Decision` (Conserver, Faire tourner, Désactiver),
 `Comment` et `DecidedOn`, à remplir par le reviewer.
 
@@ -852,8 +852,8 @@ reviewers sont consignées dans la feuille remplie [`nhi/NHI_Certification_2026-
 | `svc-monitoring` | Compte de service de l'annuaire | Propriétaire non nominatif (« IT ») ; Secret hors coffre ; Jamais utilisé | **Moyen** | Conserver |
 | `btest` | Compte de test de l'annuaire | Propriétaire non nominatif (« IT ») ; Compte de test actif | **Moyen** | Désactiver |
 | `svc-vault-test` | Compte de test de l'annuaire | Propriétaire non nominatif (« IT ») ; Compte de test actif ; Jamais utilisé | **Moyen** | Désactiver |
-| `adm-bastion-dc` | Compte de service de l'annuaire | — | **Conforme** | Conserver |
-| `svc-jit-pam` | Compte de service de l'annuaire | — | **Conforme** | Conserver |
+| `adm-bastion-dc` | Compte de service de l'annuaire | - | **Conforme** | Conserver |
+| `svc-jit-pam` | Compte de service de l'annuaire | - | **Conforme** | Conserver |
 
 Ce que la revue faisait ressortir : `svc-batch-sepa` pouvait initier des virements sur une application
 Très élevé sans propriétaire nominatif, avec un secret hors coffre ; `svc-midpoint` écrivait dans
@@ -904,7 +904,7 @@ Après remédiation, dans le [dashboard des KPI du programme](https://anne-laure
 
 Chaque push et chaque pull request lancent les tests ([`tests/`](tests/), Pester) sous **Windows
 PowerShell 5.1 et sous PowerShell 7** : les deux versions diffèrent sur des points qui changent un
-résultat (tableau d'un seul élément, fichier JSON sans BOM, tri des chaînes), et les scripts doivent
+résultat (tableau d'un seul élément, fichier JSON sans BOM, tri des chaînes) et les scripts doivent
 donner le même dans les deux.
 
 | Fichier | Ce qu'il vérifie |
@@ -914,8 +914,8 @@ donner le même dans les deux.
 | [`Regression.Tests.ps1`](tests/Regression.Tests.ps1) | La chaîne complète rejouée sur les données d'exemple : chaque fichier versionné (violations SoD, rôles alibi, comptes dormants, campagne, révocations, preuve d'audit) en est exactement le résultat. Ces fichiers alimentent le [dashboard des KPI du programme](https://anne-laures.github.io/IAM-Governance-Roadmap/kpi.html) : un changement de comportement est vu avant que les chiffres publiés ne divergent |
 | [`Revocation.Tests.ps1`](tests/Revocation.Tests.ps1) | `Invoke-Revocation.ps1` sur un annuaire factice : rien sans `-Apply`, seules les lignes hors délai, aucun choix entre homonymes ; `Disable-OrphanAccount.ps1` : seuls les rôles applicatifs sont retirés, puis le compte est désactivé et le retrait consigné |
 | [`Releve.Tests.ps1`](tests/Releve.Tests.ps1) | `New-Releve.ps1` avec des outils d'audit factices : quatre fichiers, seuls les comptes désactivés, aucun écrasement, rien de laissé si l'audit est incomplet |
-| [`Seal.Tests.ps1`](tests/Seal.Tests.ps1) | Le scellement : empreinte de chaque fichier, refus d'un second scellement, détection d'un fichier modifié, retiré ou ajouté, et contrôle de toute campagne scellée du dépôt |
-| [`Quality.Tests.ps1`](tests/Quality.Tests.ps1) | Analyse statique (PSScriptAnalyzer) de tous les scripts, zéro avertissement avec les réglages de [`PSScriptAnalyzerSettings.psd1`](PSScriptAnalyzerSettings.psd1), et encodage UTF-8 avec BOM (sans lui, Windows PowerShell 5.1 lit mal les accents) |
+| [`Seal.Tests.ps1`](tests/Seal.Tests.ps1) | Le scellement : empreinte de chaque fichier, refus d'un second scellement, détection d'un fichier modifié, retiré ou ajouté et contrôle de toute campagne scellée du dépôt |
+| [`Quality.Tests.ps1`](tests/Quality.Tests.ps1) | Analyse statique (PSScriptAnalyzer) de tous les scripts, zéro avertissement avec les réglages de [`PSScriptAnalyzerSettings.psd1`](PSScriptAnalyzerSettings.psd1) et encodage UTF-8 avec BOM (sans lui, Windows PowerShell 5.1 lit mal les accents) |
 
 Le contenu des fichiers est comparé ligne à ligne, sans tenir compte de leur ordre : à score égal,
 Windows PowerShell 5.1 et PowerShell 7 ne classent pas « IT-Standard » et « ITSM-Deploiement » dans
@@ -930,7 +930,7 @@ Invoke-Pester .\tests
 
 ## 🔐 Sécurité & précautions
 
-- Ces scripts ne se connectent à aucun annuaire — ils ne consomment que des CSV/JSON déjà
+- Ces scripts ne se connectent à aucun annuaire : ils ne consomment que des CSV/JSON déjà
   exportés. Aucune donnée d'authentification en jeu ici (voir
   [LDAP-App-Role-Audit](https://github.com/Anne-LaureS/LDAP-App-Role-Audit) pour la partie
   connexion LDAP).
@@ -938,12 +938,12 @@ Invoke-Pester .\tests
   pour tolérer les variations de saisie manuelle (`Revoke`, `REVOKE`, `revoke `) sans faux
   négatif silencieux.
 - `Find-SoDViolations.ps1` et `New-CertificationCampaign.ps1` ne sautent que les lignes sans
-  aucun membre (`Members` vide) — un `Role` vide reste un accès légitime (accès direct à
+  aucun membre (`Members` vide) : un `Role` vide reste un accès légitime (accès direct à
   l'application) à traiter, pas une ligne à ignorer.
 - Les révocations produites par `Complete-CertificationCampaign.ps1` sont une **liste
-  d'actions à exécuter manuellement** (ou via votre outil de provisioning existant — voir
+  d'actions à exécuter manuellement** (ou via votre outil de provisioning existant : voir
   [IAM-JML-Lifecycle](https://github.com/Anne-LaureS/IAM-JML-Lifecycle), qui peut exécuter ces
-  révocations sur Active Directory) — ce script ne modifie aucun annuaire lui-même.
+  révocations sur Active Directory) : ce script ne modifie aucun annuaire lui-même.
 - **Fichiers `.ps1` et `.json` avec BOM UTF-8** : Windows PowerShell 5.1 lit mal les accents
   sans ce marqueur en tête de fichier (texte corrompu, voire erreur de syntaxe). Si vous
   éditez ces fichiers ou en ajoutez de nouveaux (ex: vos propres règles SoD), sauvegardez-les

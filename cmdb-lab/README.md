@@ -64,7 +64,7 @@ de données.
 | `POST`, `PATCH`, `DELETE` | 405 : pas de création ni de suppression |
 
 Le service ([`cmdb/server.py`](cmdb/server.py), page [`cmdb/static/index.html`](cmdb/static/index.html))
-n'utilise que la bibliothèque standard Python, et la page aucune bibliothèque externe. La fiche de
+n'utilise que la bibliothèque standard Python et la page aucune bibliothèque externe. La fiche de
 Paiements-SEPA, en JSON dans le navigateur (`http://localhost:8090/api/applications/Paiements-SEPA`) :
 
 ![Fiche Paiements-SEPA servie par l'API de la CMDB](../screenshots/cmdb-fiche-paiements-sepa.png)
@@ -75,10 +75,10 @@ La CMDB est la **source de vérité** des applications. [`Sync-FromCmdb.ps1`](..
 l'interroge, signale les écarts avec les fichiers du dépôt, puis régénère `app-criteria.json`
 (critères de criticité), `app-owners.json` (propriétaires, suppléants, adresses) et `admin-tools.json`
 (outils d'administration des accès, classés ensuite par `Update-AppCriticality.ps1`). Ces fichiers
-restent des copies versionnées : une campagne se rejoue sans la CMDB, et l'historique git montre ce
+restent des copies versionnées : une campagne se rejoue sans la CMDB et l'historique git montre ce
 qui a changé dans le catalogue.
 
-Exemple, testé depuis l'API : le propriétaire de Marketing change, et des données sensibles sont
+Exemple, testé depuis l'API : le propriétaire de Marketing change et des données sensibles sont
 déclarées.
 
 ```

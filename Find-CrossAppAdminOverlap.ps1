@@ -1,7 +1,7 @@
 ﻿<#
 .SYNOPSIS
     Amorce des règles SoD candidates en repérant les personnes qui cumulent un rôle à
-    privilège (ex: "Admin") sur plusieurs applications différentes — utile quand l'annuaire
+    privilège (ex: "Admin") sur plusieurs applications différentes : utile quand l'annuaire
     modélise l'accès par paliers génériques (Admin/Standard/Lecture/...) plutôt que par rôles
     d'action fins (VendorCreate/PaymentApproval), où une comparaison de mots-clés au sein d'une
     même application ne trouve rien.
@@ -13,7 +13,7 @@
 
     Contrairement à un cumul au sein d'une même application (souvent normal : un admin a aussi
     accès en lecture à son propre périmètre), cumuler un rôle à privilège sur deux applications
-    sans lien fonctionnel évident concentre deux domaines sensibles chez la même personne — un
+    sans lien fonctionnel évident concentre deux domaines sensibles chez la même personne : un
     signal à faire valider par le métier, pas une violation confirmée.
 
 .PARAMETER AuditCsv
@@ -24,7 +24,7 @@
     Insensible à la casse et aux accents. "Admin" par défaut.
 
 .PARAMETER RulesOutputJson
-    Règles candidates au format sod-rules.json — à relire, corriger et ne copier dans
+    Règles candidates au format sod-rules.json : à relire, corriger et ne copier dans
     sod-rules.json QUE celles validées par le métier.
 
 .PARAMETER EvidenceOutputCsv
@@ -142,12 +142,12 @@ Write-Host ""
 Write-Host "=== $($candidates.Count) paire(s) candidate(s) trouvée(s) ===" -ForegroundColor Yellow
 
 if ($candidates.Count -eq 0) {
-    Write-Host "Aucun cumul cross-application détecté pour le mot-clé '$PrivilegeKeyword' —" -ForegroundColor Green
+    Write-Host "Aucun cumul cross-application détecté pour le mot-clé '$PrivilegeKeyword' -" -ForegroundColor Green
     Write-Host "essayez un autre mot-clé (-PrivilegeKeyword) si vos rôles à privilège en portent un autre." -ForegroundColor Green
     exit 0
 }
 
-# Règles au format sod-rules.json — prêtes à relire puis copier (celles validées) dans sod-rules.json
+# Règles au format sod-rules.json : prêtes à relire puis copier (celles validées) dans sod-rules.json
 $candidates |
     Select-Object RuleName, Access1, Access2, Comment |
     ConvertTo-Json -Depth 5 |

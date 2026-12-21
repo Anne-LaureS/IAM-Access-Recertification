@@ -26,7 +26,7 @@ par midPoint (6 comptes machine en plus), 61 groupes d'application.
 
 Un accès est **direct** quand la personne est membre du groupe de l'application, **indirect** quand elle
 est membre d'un autre groupe lui-même inclus dans celui de l'application (groupes imbriqués). Les scripts
-sont lancés de deux façons : en suivant les accès indirects (option `-ResolveNested`), et sans, ce qui les
+sont lancés de deux façons : en suivant les accès indirects (option `-ResolveNested`) et sans, ce qui les
 place sur le même périmètre que midPoint.
 
 | Contrôle | Scripts PowerShell, accès directs et indirects | Scripts PowerShell, accès directs seulement | midPoint (accès directs) |
@@ -60,7 +60,7 @@ diffèrent par la méthode.
 | Remédiation | liste de révocations à exécuter (`Remediation_Actions.csv`) | révocation appliquée à la clôture |
 | Adaptation | modification du code | interface, puis XML à la main |
 
-Sur la détection, à périmètre égal, les résultats sont les mêmes, et les scripts font mieux tant que la
+Sur la détection, à périmètre égal, les résultats sont les mêmes et les scripts font mieux tant que la
 hiérarchie des groupes n'est pas modélisée dans midPoint. Les lignes traçabilité et remédiation
 s'appuient sur la campagne de certification native (révocation appliquée dans l'AD, journal d'audit).
 
@@ -87,12 +87,12 @@ Aucune violation n'est propre à midPoint. Avant les révocations, la seule diff
 par un groupe imbriqué (`Cecile Durand`, Admin Coeur bancaire) ; sa révocation dans le groupe imbriqué
 fait converger les deux outils.
 
-Deux contrôles préventifs sont possibles ; ils sont comparés sur la règle « Paiements — Initiateur + Validateur » :
+Deux contrôles préventifs sont possibles ; ils sont comparés sur la règle « Paiements : Initiateur + Validateur » :
 
 | Blocage (`enforcement`) : écarté | Approbation (`approval`) : retenue |
 |---|---|
 | ![Refus de l'attribution](captures/66-sod-enforcement-refus.png) | ![Demande en attente d'approbation](captures/67-sod-approbation-en-attente.png) |
-| Le cumul est refusé, mais les comptes **déjà** en violation deviennent impossibles à modifier, même pour les désactiver. | Le cumul attend la décision de l'approbateur ; les comptes existants restent recalculables, et un cumul justifié peut être accordé et tracé. |
+| Le cumul est refusé, mais les comptes **déjà** en violation deviennent impossibles à modifier, même pour les désactiver. | Le cumul attend la décision de l'approbateur ; les comptes existants restent recalculables et un cumul justifié peut être accordé et tracé. |
 
 L'approbation s'applique aux règles validées ; une règle « À valider » est seulement détectée. Le parcours
 complet (règle sur le rôle, violation dans la vue XML, tâche de recalcul) est dans
@@ -102,7 +102,7 @@ complet (règle sur le rôle, violation dans la vue XML, tâche de recalcul) est
 
 La recertification se mène aussi en campagne native dans midPoint, sur Paiements-SEPA
 ([`Set-MidpointCertification.ps1`](Set-MidpointCertification.ps1)) : la propriétaire des rôles décide
-dans l'écran de revue, et à la clôture midPoint **retire lui-même le groupe dans l'AD**, grâce à un
+dans l'écran de revue et à la clôture midPoint **retire lui-même le groupe dans l'AD**, grâce à un
 droit d'écriture limité à l'attribut `member` de ces 4 groupes. Deux révocations (un compte orphelin,
 un leaver encore actif), vérifiées directement dans l'annuaire.
 
@@ -115,7 +115,7 @@ midPoint laisse le propriétaire revoir son propre accès ; un accès par groupe
 
 ## 🔐 Connexion par Okta, avec deux facteurs
 
-midPoint administre les accès de toutes les applications : il est classé Très élevé, et sa connexion
+midPoint administre les accès de toutes les applications : il est classé Très élevé et sa connexion
 passe par **Okta (OpenID Connect) avec deux facteurs** ([`Set-MidpointOktaSso.ps1`](Set-MidpointOktaSso.ps1)).
 L'administration courante se fait sur `/midpoint/auth/okta` ; le mot de passe local `administrator`
 ne reste qu'en accès de secours. Le compte midPoint porte l'identifiant Okta de l'utilisatrice, pas son
@@ -190,7 +190,7 @@ La connexion courante passe par **Okta, avec deux facteurs** : http://localhost:
 
 <img src="captures/76-okta-connexion-midpoint.png" alt="Page de connexion Okta pour Lab - midPoint" width="360">
 
-Le compte local `administrator` sert au premier démarrage, avant la configuration d'Okta, et en accès de
+Le compte local `administrator` sert au premier démarrage, avant la configuration d'Okta et en accès de
 secours sur http://localhost:8888/midpoint. midPoint n'a plus de mot de passe par défaut depuis la
 4.8.1 : il en génère un au premier démarrage, lisible dans ses journaux.
 
@@ -212,7 +212,7 @@ docker compose logs midpoint_server 2>&1 | grep "Administrator initial password"
   l'heure de Windows (voir [docs/active-directory.md](docs/active-directory.md)).
 - Les comptes dormants ne peuvent pas être évalués : l'annuaire de test n'a que 4 dates de connexion.
 - Le connecteur AD **n'écrit que dans les 4 groupes Paiements-SEPA** (attribut `member`) : partout
-  ailleurs, midPoint reste en lecture, et une révocation décidée dans midPoint n'atteint pas l'AD.
+  ailleurs, midPoint reste en lecture et une révocation décidée dans midPoint n'atteint pas l'AD.
 - La connexion par **mot de passe local reste ouverte** en accès de secours : en production, elle serait
   restreinte et surveillée (voir [docs/okta-sso.md](docs/okta-sso.md)).
 - **Auto-revue** : midPoint confie au propriétaire d'un rôle la revue de son propre accès ; à

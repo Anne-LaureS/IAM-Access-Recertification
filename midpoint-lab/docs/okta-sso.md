@@ -1,7 +1,7 @@
 # 🔐 Connexion à midPoint par Okta, avec deux facteurs
 
 midPoint est l'outil le plus sensible du lab : il attribue et retire les rôles, y compris dans
-l'Active Directory. Selon la règle du dépôt, une application Très élevé exige deux facteurs, et un
+l'Active Directory. Selon la règle du dépôt, une application Très élevé exige deux facteurs et un
 outil qui administre les accès hérite de la criticité la plus haute de ce qu'il administre. La
 connexion à midPoint passe donc par Okta (OpenID Connect), sous la politique « Lab - MFA
 obligatoire ».
@@ -14,7 +14,7 @@ obligatoire ».
 | Accès de secours | http://localhost:8888/midpoint | mot de passe local `administrator` |
 
 midPoint propose le fournisseur « okta » ; Okta présente sa page de connexion pour « Lab - midPoint »,
-demande l'identifiant, le mot de passe puis le second facteur, et l'utilisatrice arrive dans midPoint
+demande l'identifiant, le mot de passe puis le second facteur et l'utilisatrice arrive dans midPoint
 avec le rôle Superuser :
 
 <img src="../captures/76-okta-connexion-midpoint.png" alt="Page de connexion Okta pour Lab - midPoint" width="360">
@@ -49,7 +49,7 @@ API :
 déconnexion.
 
 **Adresse de retour propre à midPoint.** Elle a la forme
-`/midpoint/auth/<suffixe>/<module>/authenticate/<registrationId>`, et non `/login/oauth2/code/<id>`
+`/midpoint/auth/<suffixe>/<module>/authenticate/<registrationId>` et non `/login/oauth2/code/<id>`
 comme une application Spring classique ; Okta refuse toute autre adresse (`illegal_redirect_uri`).
 Après déconnexion, midPoint renvoie vers une adresse qu'Okta doit aussi connaître : le script
 enregistre les variantes de l'adresse de midPoint.

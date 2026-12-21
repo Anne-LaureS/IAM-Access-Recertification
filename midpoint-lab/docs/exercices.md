@@ -75,7 +75,7 @@ l'exercice suivant, pas à provisionner des comptes.
 | `Finance - lecture` | amartin, blefevre, cdubois |
 | `IT - admin` | fsimon, gmichel, jfournier |
 
-`kgirard` (Finance) n'a volontairement aucun rôle, et `jfournier`, inactif, garde `IT - admin` : deux
+`kgirard` (Finance) n'a volontairement aucun rôle et `jfournier`, inactif, garde `IT - admin` : deux
 cas destinés à ressortir à la certification.
 
 </details>

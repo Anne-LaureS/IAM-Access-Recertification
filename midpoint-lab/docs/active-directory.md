@@ -7,7 +7,7 @@ Server 2022), le même que celui des autres dépôts de ce compte.
 
 **Joignabilité.** Avant toute configuration, les ports 389 (LDAP) et 636 (LDAPS) du contrôleur ont
 été testés depuis Windows, depuis WSL et **depuis le conteneur midPoint** : ouverts dans les trois
-cas, et le nom `DC1.society.local` est résolu depuis le conteneur.
+cas et le nom `DC1.society.local` est résolu depuis le conteneur.
 
 **Compte de service dédié.** Plutôt que de réutiliser un compte administrateur, un compte
 `svc-midpoint` est créé : membre de « Utilisateurs du domaine » seulement, ce qui suffit à *lire*
@@ -231,16 +231,16 @@ Avant, la seule violation que midPoint ne voit pas porte sur la règle « Admin 
 paiements » : l'accès administrateur de `cdurand` y est indirect, par le groupe imbriqué
 `G-ROLE-COREBANKING-ADMIN`, invisible tant que la hiérarchie n'est pas modélisée. Les révocations
 retirent `Paiements-Validateur` à `dfabre`, `Tresorerie-BackOffice` à `eloiseau`, `CRM-Lecture` à
-`hguerin`, et `cdurand` du groupe imbriqué ; l'import des comptes répercute ces retraits dans midPoint
-(les attributions issues de `memberOf` disparaissent avec le groupe), et les deux outils convergent.
+`hguerin` et `cdurand` du groupe imbriqué ; l'import des comptes répercute ces retraits dans midPoint
+(les attributions issues de `memberOf` disparaissent avec le groupe) et les deux outils convergent.
 
-La SoD est évaluée **nativement** par midPoint (règles d'exclusion), et non par une requête sur les
+La SoD est évaluée **nativement** par midPoint (règles d'exclusion) et non par une requête sur les
 attributions.
 
 ### 🛡️ Contrôle préventif : approbation plutôt que blocage
 
 midPoint propose deux actions préventives sur une règle d'exclusion. Les deux sont comparées sur un
-utilisateur de test (`sod-test`), sur la règle « Paiements — Initiateur + Validateur ».
+utilisateur de test (`sod-test`), sur la règle « Paiements : Initiateur + Validateur ».
 
 **Exemple : le blocage (`enforcement`).** L'attribution de `Paiements-Validateur` à un détenteur de
 `Paiements-Initiateur` est refusée net :
@@ -263,7 +263,7 @@ sans erreur, toutes les violations toujours relevées). Elle est préférée au 
 
 - **plus souple** : elle n'immobilise pas les comptes existants, qui sont traités en campagne de
   recertification selon les délais de `Find-SoDViolations.ps1` ;
-- **adaptative** : un cumul justifié peut être accordé par l'approbateur, et tracé dans le dossier, au lieu
+- **adaptative** : un cumul justifié peut être accordé par l'approbateur et tracé dans le dossier, au lieu
   d'exiger une modification de la règle. C'est le pendant, dans midPoint, de `sod-exceptions.json`.
 
 Le blocage reste disponible (`-PreventiveAction Enforcement`) pour les règles qu'on voudrait rendre

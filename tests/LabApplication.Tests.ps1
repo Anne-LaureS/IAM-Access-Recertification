@@ -49,6 +49,8 @@ Describe 'Nouvelle application du lab' {
     }
 
     It 'avec -Apply sans la bonne confirmation : refus, rien de créé' {
+        # Réponse vide à la question : même résultat en console interactive ou non (CI, -NonInteractive).
+        Mock Read-Host { '' }
         { Invoke-Tool -Apply } | Should -Throw '*CREER Fidelite*'
         { Invoke-Tool -Apply -Confirmation 'creer fidelite' } | Should -Throw '*CREER Fidelite*'
         $global:Calls | Should -BeNullOrEmpty

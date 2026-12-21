@@ -39,7 +39,7 @@ BeforeAll {
 
     Write-Utf8 "$D\sod-rules.json" @'
 [
-  { "RuleName": "Paie — Initiateur + Validateur", "Access1": "Paie:Paie-Initiateur", "Access2": "Paie:Paie-Validateur", "Archetype": "A6", "Level": "Critique", "Status": "Validée" },
+  { "RuleName": "Paie : Initiateur + Validateur", "Access1": "Paie:Paie-Initiateur", "Access2": "Paie:Paie-Validateur", "Archetype": "A6", "Level": "Critique", "Status": "Validée" },
   { "RuleName": "Admin annuaire + Validateur paie", "Access1": "Annuaire:Annuaire-Admin", "Access2": "Paie:Paie-Validateur", "Archetype": "N2", "Level": "Élevé", "Status": "Validée" },
   { "RuleName": "Cantine + Initiateur paie", "Access1": "Cantine:Cantine-Lecture", "Access2": "Paie:Paie-Initiateur", "Archetype": "N3", "Level": "Modéré", "Status": "Validée" },
   { "RuleName": "Dossiers + Validateur paie", "Access1": "Dossiers:Dossiers-Lecture", "Access2": "Paie:Paie-Validateur", "Archetype": "N3", "Level": "Élevé", "Status": "À valider" }
@@ -48,7 +48,7 @@ BeforeAll {
 
     Write-Utf8 "$D\exceptions.json" @'
 [
-  { "Person": "Alice Martin", "RuleName": "Paie — Initiateur + Validateur", "StartDate": "2026-11-01", "EndDate": "2027-01-31",
+  { "Person": "Alice Martin", "RuleName": "Paie : Initiateur + Validateur", "StartDate": "2026-11-01", "EndDate": "2027-01-31",
     "CompensatingControl": "x", "ApprovedBy": "x", "Justification": "x" },
   { "Person": "Chloe Roy", "RuleName": "Admin annuaire + Validateur paie", "StartDate": "2026-11-01", "EndDate": "2026-12-20",
     "CompensatingControl": "x", "ApprovedBy": "x", "Justification": "x" }
@@ -146,7 +146,7 @@ Describe 'Violations SoD : détection, dérogations, échéances' {
     It 'détecte exactement les 4 cumuls du jeu de test' { $sod.Count | Should -Be 4 }
 
     It 'Critique : échéance à 1 jour, dérogation non recevable' {
-        $v = @(Get-Violation 'Alice Martin' 'Paie — Initiateur + Validateur')
+        $v = @(Get-Violation 'Alice Martin' 'Paie : Initiateur + Validateur')
         $v.Count | Should -Be 1
         $v = $v[0]
         $v.Level | Should -Be 'Critique'
@@ -177,7 +177,7 @@ Describe 'Violations SoD : détection, dérogations, échéances' {
             AuditCsv = "$D\audit.csv"; SoDRulesJson = "$D\sod-rules.json"; ExceptionsJson = "$D\exceptions.json"
             AppCriticalityJson = "$D\criticality.json"; OutputCsv = 'sod.csv'; Cumulate = $true; AsOf = [datetime]'2026-12-01' }
         $later = @(Import-Csv "$D\sod.csv" -Encoding UTF8)
-        $v = $later | Where-Object { $_.Person -like 'Alice Martin*' -and $_.RuleName -eq 'Paie — Initiateur + Validateur' }
+        $v = $later | Where-Object { $_.Person -like 'Alice Martin*' -and $_.RuleName -eq 'Paie : Initiateur + Validateur' }
         $v.DetectedOn | Should -Be '2026-11-28' -Because 'avec -Cumulate, la date de première détection est conservée'
         $v.Overdue | Should -Be 'Oui'
         # Remet le fichier dans l'état attendu par les tests suivants.
