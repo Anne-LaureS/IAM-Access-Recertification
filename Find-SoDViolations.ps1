@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Détecte les violations de séparation des tâches (SoD — Separation of Duties) à partir
+    Détecte les violations de séparation des tâches (SoD : Separation of Duties) à partir
     d'un export d'audit d'accès (ex: produit par LDAP-App-Role-Audit), et fixe pour chacune
     un délai de traitement selon le niveau de la règle, la criticité de l'application et
     les dérogations accordées.
@@ -148,7 +148,7 @@ function Get-DueDate([datetime]$detectedOn, [string]$level, [string]$status, [st
 $accessByPerson = @{}
 
 foreach ($row in $auditRows) {
-    # Ne sauter que les lignes sans membre — PAS les lignes à Role vide : un Role vide
+    # Ne sauter que les lignes sans membre, PAS les lignes à Role vide : un Role vide
     # signifie "accès direct à l'application" (pas via un rôle), c'est un accès légitime à
     # part entière, pas une ligne invalide à ignorer. (-not $row.Role) serait vrai pour une
     # chaîne vide et sauterait ces lignes à tort.

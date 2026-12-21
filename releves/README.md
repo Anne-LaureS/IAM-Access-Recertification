@@ -1,6 +1,6 @@
 # 🗓️ Relevés datés de l'annuaire
 
-Un dossier par date : l'audit des rôles applicatifs tel qu'il est **ce jour-là**, et la vérification des
+Un dossier par date : l'audit des rôles applicatifs tel qu'il est **ce jour-là** et la vérification des
 révocations décidées par la campagne. La campagne close et ses fichiers, à la racine, ne changent pas.
 
 | Fichier | Contenu |
@@ -25,7 +25,7 @@ Admin + Analyste sur `Risques` jusqu'au 31/03/2027, malgré la révocation par d
 .\New-Releve.ps1     # depuis la racine du dépôt ; lecture seule sur l'AD
 ```
 
-Le script crée le dossier daté avec les quatre fichiers ci-dessus. Il n'écrase rien, et supprime le dossier si l'audit
+Le script crée le dossier daté avec les quatre fichiers ci-dessus. Il n'écrase rien et supprime le dossier si l'audit
 est incomplet. Lancer ensuite `Get-IdentityRisk.ps1` (IAM-Governance-Roadmap). La cadence retenue est un relevé par
 campagne ou par mois : elle donne une évolution dans le temps et permet de constater les délais dépassés. Les neuf
 relevés du 16/12/2026 sont une exception : chacun prouve l'effet d'une correction.

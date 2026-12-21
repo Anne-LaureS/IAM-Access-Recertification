@@ -1,17 +1,17 @@
 ﻿<#
 .SYNOPSIS
-    Repère les rôles/applications "alibi" — définis dans l'annuaire mais avec peu ou pas de
-    membres réels — à partir d'un export d'audit d'accès.
+    Repère les rôles/applications "alibi" : définis dans l'annuaire mais avec peu ou pas de
+    membres réels : à partir d'un export d'audit d'accès.
 
 .DESCRIPTION
     Un rôle "alibi" (au sens gouvernance IAM) est un rôle créé/documenté à un moment donné
     mais qui n'est plus (ou jamais) réellement utilisé. Sans données d'activité (dernière
     connexion, dernier usage), on ne peut pas le prouver avec certitude à partir du seul LDAP
-    — ce script produit des CANDIDATS à vérifier manuellement, pas une confirmation.
+    : ce script produit des CANDIDATS à vérifier manuellement, pas une confirmation.
 
     Deux niveaux de signalement :
-    - "Vide" (MemberCount = 0) : rôle défini, personne dedans — candidat fort.
-    - "Quasi-vide" (MemberCount <= -MinMemberThreshold, hors 0) : très peu de membres —
+    - "Vide" (MemberCount = 0) : rôle défini, personne dedans, candidat fort.
+    - "Quasi-vide" (MemberCount <= -MinMemberThreshold, hors 0) : très peu de membres :
       candidat à vérifier (accès legacy conservé pour une seule personne qui a changé de poste,
       par exemple).
 
