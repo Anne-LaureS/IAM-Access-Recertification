@@ -83,7 +83,7 @@ $inventory = Join-Path ([IO.Path]::GetTempPath()) "inventaire-$PID.csv"
 $done = $false
 try {
     $audit = Join-Path $AuditToolPath 'Get-LdapAppRoleAudit.ps1'
-    $common = @{ LdapServer = $Server; Port = 389; UseTls = $false; BaseDN = 'OU=Applications,DC=society,DC=local'; AppObjectClass = 'organizationalUnit'
+    $common = @{ LdapServer = $Server; Port = 636; UseTls = $true; BaseDN = 'OU=Applications,DC=society,DC=local'; AppObjectClass = 'organizationalUnit'
         AppNameAttribute = 'ou'; RoleObjectClass = 'group'; MemberAttribute = 'member'; Credential = $Credential; AppIds = $AppIds }
     & $audit @common -OutputCsv (Join-Path $out 'Audit_Direct.csv') 6> $null
     & $audit @common -ResolveNested -OutputCsv (Join-Path $out 'Audit_ResolveNested.csv') 6> $null
